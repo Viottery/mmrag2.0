@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mmrag2-data"
+version = "0.1.0"
+description = "Dataset registry and download tooling for the mmRAG2.0 benchmark."
+readme = "README_data_prep.md"
+requires-python = ">=3.10"
+dependencies = [
+  "PyYAML>=6.0",
+  "datasets>=3.2.0",
+  "huggingface_hub>=0.28.0",
+  "pandas>=2.2.0",
+]
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]

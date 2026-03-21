@@ -1,0 +1,465 @@
+datasets:
+  - slug: natural_questions
+    display_name: Natural Questions
+    group: wiki
+    domain: open
+    modalities: [text]
+    summary: Google Natural Questions, used here as the wiki text benchmark source.
+    notes: The README calls for a filtered subset; this registry pins the public upstream source.
+    artifacts:
+      qa:
+        description: Full Natural Questions QA dataset on Hugging Face.
+        loader: hf_saved
+        primary: true
+        source:
+          kind: hf_dataset
+          repo_id: google-research-datasets/natural_questions
+
+  - slug: wikitablequestions
+    display_name: WikiTableQuestions
+    group: wiki
+    domain: open
+    modalities: [table]
+    summary: Wiki table question answering benchmark.
+    artifacts:
+      qa:
+        description: Hugging Face mirror of WikiTableQuestions.
+        loader: hf_saved
+        primary: true
+        source:
+          kind: hf_dataset
+          repo_id: stanfordnlp/wikitablequestions
+          config_name: random-split-1
+          trust_remote_code: true
+          notes: The dataset repo requires arbitrary Python execution in the HF loader.
+
+  - slug: wikipedia_image_qa
+    display_name: Wikipedia Image QA
+    group: wiki
+    domain: open
+    modalities: [image]
+    summary: Placeholder for the image QA source named in the README.
+    notes: The README only specifies a filtered Wikipedia image QA slice, not a pinned public upstream identifier.
+    artifacts:
+      upstream_placeholder:
+        description: Manual placeholder until the exact upstream dataset is pinned.
+        loader: path
+        primary: true
+        source:
+          kind: manual
+          notes: Add the exact upstream URL or repo once you decide which Wikipedia image QA source to standardize on.
+
+  - slug: lc_quad_2
+    display_name: LC-QuAD 2.0
+    group: wiki
+    domain: graph
+    modalities: [graph]
+    summary: Knowledge graph QA benchmark over Wikidata and DBpedia.
+    artifacts:
+      qa:
+        description: Public Hugging Face mirror of LC-QuAD 2.0.
+        loader: hf_saved
+        primary: true
+        source:
+          kind: hf_dataset
+          repo_id: mohnish/lc_quad
+
+  - slug: qald_9_plus
+    display_name: QALD-9-plus
+    group: wiki
+    domain: graph
+    modalities: [graph]
+    summary: Multilingual KGQA benchmark over DBpedia and Wikidata.
+    artifacts:
+      qa:
+        description: Public Hugging Face mirror of QALD-9-plus.
+        loader: hf_saved
+        primary: true
+        source:
+          kind: hf_dataset
+          repo_id: casey-martin/qald_9_plus
+
+  - slug: bioasq
+    display_name: BioASQ
+    group: science
+    domain: biomedical
+    modalities: [text]
+    summary: Biomedical QA benchmark.
+    notes: Use the normalized task-B export prepared from bigbio/bioasq_task_b. The original BioASQ terms still apply.
+    artifacts:
+      qa:
+        description: Normalized local hf_saved export prepared from bigbio/bioasq_task_b.
+        loader: hf_saved
+        primary: true
+        source:
+          kind: manual
+          repo_id: bigbio/bioasq_task_b
+          notes: Prepare this artifact with scripts/prepare_bioasq_task_b.py from a legacy datasets environment such as datasets==2.19.2. Place the official BioASQ source zip files in data/raw/bioasq/source_files first, then save the normalized output to data/raw/bioasq/qa/hf_saved.
+      corpus:
+        description: Local PubMed corpus derived from the BioASQ document URLs, including metadata and abstracts fetched from NCBI.
+        loader: hf_saved
+        primary: false
+        source:
+          kind: manual
+          notes: Prepare this artifact with scripts/fetch_bioasq_documents.py after the BioASQ QA artifact has been normalized locally.
+
+  - slug: chemlit_qa
+    display_name: ChemLit-QA
+    group: science
+    domain: chemistry
+    modalities: [text]
+    summary: Chemistry RAG evaluation dataset introduced in 2025.
+    notes: The paper describes the dataset as open-source, but I did not find a maintained public dataset repo pinned on 2026-03-18.
+    artifacts:
+      upstream_placeholder:
+        description: Manual placeholder for the ChemLit-QA release.
+        loader: path
+        primary: true
+        source:
+          kind: manual
+          notes: Start from DOI 10.1088/2632-2153/adc2d6 and pin the official data release once available.
+
+  - slug: scifact
+    display_name: SciFact
+    group: science
+    domain: science
+    modalities: [text]
+    summary: Scientific claim verification benchmark with corpus and claims.
+    artifacts:
+      corpus:
+        description: Abstract corpus for SciFact.
+        loader: hf_saved
+        primary: true
+        source:
+          kind: hf_dataset
+          repo_id: allenai/scifact
+          config_name: corpus
+          trust_remote_code: true
+      claims:
+        description: Claim annotations for SciFact.
+        loader: hf_saved
+        primary: false
+        source:
+          kind: hf_dataset
+          repo_id: allenai/scifact
+          config_name: claims
+          trust_remote_code: true
+
+  - slug: scirgen_geo
+    display_name: ScIRGen-Geo
+    group: science
+    domain: geoscience
+    modalities: [text]
+    summary: Geoscience slice of the ScIRGen scientific RAG benchmark.
+    artifacts:
+      qa:
+        description: Public HF dataset for the geoscience subset.
+        loader: hf_saved
+        primary: true
+        source:
+          kind: hf_dataset
+          repo_id: usail-hkust/ScIRGen-Geo
+
+  - slug: scidqa
+    display_name: SciDQA
+    group: science
+    domain: science
+    modalities: [text, table]
+    summary: Deep reading comprehension over scientific papers.
+    artifacts:
+      qa:
+        description: Public HF dataset for SciDQA.
+        loader: hf_saved
+        primary: true
+        source:
+          kind: hf_dataset
+          repo_id: yale-nlp/SciDQA
+
+  - slug: fintextqa
+    display_name: FinTextQA
+    group: finance
+    domain: finance
+    modalities: [text]
+    summary: Long-form financial QA benchmark.
+    notes: The original authors state the full dataset cannot currently be open-sourced because of company compliance and legal constraints.
+    artifacts:
+      repo:
+        description: Public tooling repository from the paper authors.
+        loader: path
+        primary: false
+        source:
+          kind: git_repo
+          url: https://github.com/AlexJJJChen/FinTextQA.git
+      dataset_placeholder:
+        description: Manual placeholder for the restricted dataset.
+        loader: path
+        primary: true
+        source:
+          kind: manual
+          notes: Contact the authors or replace with an approved internal mirror before running benchmark prep.
+
+  - slug: omnieval
+    display_name: OmniEval
+    group: finance
+    domain: finance
+    modalities: [text]
+    summary: Financial-domain RAG benchmark with evaluation data and knowledge corpus.
+    notes: Both HF repos require accepting conditions and sharing contact information.
+    artifacts:
+      qa:
+        description: Auto-generated evaluation set.
+        loader: path
+        primary: true
+        source:
+          kind: hf_snapshot
+          repo_id: RUC-NLPIR/OmniEval-AutoGen-Dataset
+          requires_hf_token: true
+          requires_acceptance: true
+      corpus:
+        description: Financial knowledge corpus.
+        loader: path
+        primary: false
+        source:
+          kind: hf_snapshot
+          repo_id: RUC-NLPIR/OmniEval-KnowledgeCorpus
+          requires_hf_token: true
+          requires_acceptance: true
+
+  - slug: finragbench_v
+    display_name: FinRAGBench-V
+    group: finance
+    domain: finance
+    modalities: [image, table, text, pdf]
+    summary: Multimodal financial RAG benchmark with visual citation labels.
+    artifacts:
+      dataset_repo:
+        description: Full dataset snapshot including PDFs, page images, queries, qrels, and citation labels.
+        loader: path
+        primary: true
+        source:
+          kind: hf_snapshot
+          repo_id: zhaosuifeng/FinRAGBench-V
+
+  - slug: open_australian_legal_qa
+    display_name: Open Australian Legal QA
+    group: legal
+    domain: legal
+    modalities: [text]
+    summary: Australian legal QA dataset synthesized from the Open Australian Legal Corpus.
+    artifacts:
+      qa:
+        description: Question-answer pairs.
+        loader: hf_saved
+        primary: true
+        source:
+          kind: hf_dataset
+          repo_id: isaacus/open-australian-legal-qa
+      corpus:
+        description: Supporting legal corpus for retrieval experiments.
+        loader: hf_saved
+        primary: false
+        source:
+          kind: hf_dataset
+          repo_id: isaacus/open-australian-legal-corpus
+
+  - slug: lexrag
+    display_name: LexRAG
+    group: legal
+    domain: legal
+    modalities: [text]
+    summary: Legal RAG toolkit and benchmark for multi-turn legal consultation.
+    artifacts:
+      repo:
+        description: Public LexRAG repository containing data and pipeline code.
+        loader: path
+        primary: true
+        source:
+          kind: git_repo
+          url: https://github.com/CSHaitao/LexRAG.git
+
+  - slug: legalbench_rag
+    display_name: LegalBench-RAG
+    group: legal
+    domain: legal
+    modalities: [text]
+    summary: Legal retrieval benchmark over complex contract understanding questions.
+    notes: The repo is public, but the published benchmark and corpus are distributed behind a separate download link and license checks.
+    artifacts:
+      repo:
+        description: Public code repository with generation and benchmark scripts.
+        loader: path
+        primary: false
+        source:
+          kind: git_repo
+          url: https://github.com/zeroentropy-ai/legalbenchrag.git
+      benchmark_placeholder:
+        description: Manual placeholder for the hosted benchmark download.
+        loader: path
+        primary: true
+        source:
+          kind: manual
+          notes: Follow the download link in the repo README and ensure you agree to upstream dataset policies.
+
+  - slug: barexam_qa
+    display_name: Bar Exam QA
+    group: legal
+    domain: legal
+    modalities: [text]
+    summary: Legal retrieval and QA benchmark on public MBE questions.
+    artifacts:
+      qa:
+        description: Multiple-choice bar exam QA split.
+        loader: hf_saved
+        primary: true
+        source:
+          kind: hf_dataset
+          repo_id: reglab/barexam_qa
+          config_name: qa
+      passages:
+        description: Passage corpus for retrieval.
+        loader: hf_saved
+        primary: false
+        source:
+          kind: hf_dataset
+          repo_id: reglab/barexam_qa
+          config_name: passages
+
+  - slug: housing_qa
+    display_name: HousingQA
+    group: legal
+    domain: legal
+    modalities: [text]
+    summary: Housing-law benchmark with questions and statute corpus.
+    artifacts:
+      questions:
+        description: Main question set with RAG annotations.
+        loader: hf_saved
+        primary: true
+        source:
+          kind: hf_dataset
+          repo_id: reglab/housing_qa
+          config_name: questions
+          trust_remote_code: true
+      questions_aux:
+        description: Auxiliary question set without statute annotations.
+        loader: hf_saved
+        primary: false
+        source:
+          kind: hf_dataset
+          repo_id: reglab/housing_qa
+          config_name: questions_aux
+          trust_remote_code: true
+      statutes:
+        description: Statute corpus for retrieval evaluation.
+        loader: hf_saved
+        primary: false
+        source:
+          kind: hf_dataset
+          repo_id: reglab/housing_qa
+          config_name: statutes
+          trust_remote_code: true
+
+  - slug: spiqa
+    display_name: SPIQA
+    group: pdf_multimodal
+    domain: science
+    modalities: [image, table, text]
+    summary: Multimodal QA benchmark on scientific papers.
+    artifacts:
+      dataset_repo:
+        description: Full SPIQA dataset snapshot from Hugging Face.
+        loader: path
+        primary: true
+        source:
+          kind: hf_snapshot
+          repo_id: google/spiqa
+
+  - slug: pdf_mvqa
+    display_name: PDF-MVQA
+    group: pdf_multimodal
+    domain: science
+    modalities: [pdf, text, image, table]
+    summary: Benchmark for multimodal information retrieval in PDF-based VQA.
+    artifacts:
+      repo:
+        description: Public code and dataset release repository.
+        loader: path
+        primary: true
+        source:
+          kind: git_repo
+          url: https://github.com/adlnlp/pdfmvqa.git
+
+  - slug: scigraphqa
+    display_name: SciGraphQA
+    group: pdf_multimodal
+    domain: science
+    modalities: [image, table, text]
+    summary: Large-scale synthetic multi-turn QA dataset for scientific graphs.
+    artifacts:
+      qa:
+        description: Public HF release of the 295K train split.
+        loader: hf_saved
+        primary: true
+        source:
+          kind: hf_dataset
+          repo_id: alexshengzhili/SciGraphQA-295K-train
+
+  - slug: chartqa
+    display_name: ChartQA
+    group: pdf_multimodal
+    domain: open
+    modalities: [image, table, text]
+    summary: Chart reasoning QA benchmark.
+    artifacts:
+      qa:
+        description: Public Hugging Face mirror of ChartQA with image columns.
+        loader: hf_saved
+        primary: true
+        source:
+          kind: hf_dataset
+          repo_id: HuggingFaceM4/ChartQA
+
+  - slug: docvqa
+    display_name: DocVQA
+    group: pdf_multimodal
+    domain: document
+    modalities: [image, text]
+    summary: Document VQA benchmark on scanned document images.
+    artifacts:
+      qa:
+        description: Single-page DocVQA questions with document images.
+        loader: hf_saved
+        primary: true
+        source:
+          kind: hf_dataset
+          repo_id: pixparse/docvqa-single-page-questions
+
+  - slug: dochop_qa
+    display_name: DocHop-QA
+    group: pdf_multimodal
+    domain: science
+    modalities: [text, table]
+    summary: Multi-hop QA over multimodal scientific document collections.
+    artifacts:
+      qa:
+        description: Public HF release of DocHop-QA.
+        loader: hf_saved
+        primary: true
+        source:
+          kind: hf_dataset
+          repo_id: anonymousaaai123/DocHopQA_Dataset
+
+  - slug: mrag_bench
+    display_name: MRAG-Bench
+    group: pdf_multimodal
+    domain: multimodal
+    modalities: [image, text]
+    summary: Vision-centric multimodal retrieval benchmark.
+    artifacts:
+      qa_and_corpus:
+        description: HF dataset containing annotated questions and image corpus.
+        loader: hf_saved
+        primary: true
+        source:
+          kind: hf_dataset
+          repo_id: uclanlp/MRAG-Bench
