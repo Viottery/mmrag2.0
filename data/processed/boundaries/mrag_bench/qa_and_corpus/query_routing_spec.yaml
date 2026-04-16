@@ -1,0 +1,112 @@
+version: 1
+name: mrag_bench_qa_and_corpus_query_routing_v1
+dataset: mrag_bench
+artifact: qa_and_corpus
+reader:
+  name: analysis_view
+  options:
+    dataset_slug: mrag_bench
+    artifact_name: qa_and_corpus
+    document_char_limit: 1000
+boundary:
+  description: 用于 query routing 的 general visual retrieval / recognition 子集，要求 query 本身已表现出图像识别、定位或命名意图
+analysis:
+  semantic_view_fields: [query]
+scoring:
+  positive_group_bonus: 0.5
+  negative_group_penalty: 0.3
+  positive_groups:
+    visual_recognition_actions:
+      role: modality
+      weight: 3.0
+      fields: [query]
+      terms:
+        - identify
+        - recognize
+        - classify
+        - locate
+        - spot
+        - find
+        - name this
+        - what is shown
+        - what animal
+        - what object
+        - which animal
+        - which object
+    image_reference_surface:
+      role: modality
+      weight: 2.6
+      fields: [query]
+      terms:
+        - image
+        - photo
+        - picture
+        - shown
+        - in the image
+        - in this image
+        - visual
+    visual_entity_slots:
+      role: semantic
+      weight: 2.8
+      fields: [query]
+      terms:
+        - animal
+        - bird
+        - dog
+        - cat
+        - car
+        - vehicle
+        - fruit
+        - flower
+        - building
+        - landmark
+        - logo
+        - food
+  negative_groups:
+    document_ocr_context:
+      weight: -2.6
+      fields: [query]
+      terms:
+        - invoice
+        - routing
+        - account number
+        - zip code
+        - statement
+        - form
+    table_numeric_context:
+      weight: -2.7
+      fields: [query]
+      terms:
+        - total
+        - highest
+        - lowest
+        - table
+        - attendance
+        - population
+        - league
+        - season
+    scientific_figure_context:
+      weight: -2.4
+      fields: [query]
+      terms:
+        - figure
+        - baseline
+        - ablation
+        - experiment
+        - convergence
+  prototype:
+    enabled: false
+    weight: 8.0
+    fields: [query]
+    positive_texts: []
+    negative_texts: []
+  decision:
+    mode: query_routing
+    keep_min_score: 5.0
+    keep_min_positive_groups: 2
+    keep_min_query_positive_groups: 2
+    keep_min_query_positive_groups_by_role:
+      modality: 1
+    review_min_score: 2.4
+    review_min_positive_groups: 1
+    review_min_query_positive_groups: 1

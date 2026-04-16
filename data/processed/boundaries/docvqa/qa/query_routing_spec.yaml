@@ -1,0 +1,149 @@
+version: 1
+name: docvqa_qa_query_routing_v1
+dataset: docvqa
+artifact: qa
+reader:
+  name: analysis_view
+  options:
+    dataset_slug: docvqa
+    artifact_name: qa
+    document_char_limit: 1200
+boundary:
+  description: 用于 query routing 的 document-centric OCR / form field extraction 子集；允许短 query，只要 query 本身已经明显指向文档字段抽取即可
+analysis:
+  semantic_view_fields: [query]
+scoring:
+  positive_group_bonus: 0.4
+  negative_group_penalty: 0.3
+  positive_groups:
+    document_field_targets:
+      role: semantic
+      weight: 3.2
+      fields: [query]
+      terms:
+        - heading
+        - header
+        - routing
+        - account
+        - invoice
+        - receipt
+        - statement
+        - address
+        - zip
+        - phone
+        - fax
+        - email
+        - amount
+        - total
+        - date
+        - due date
+        - policy
+        - patient
+        - tax
+        - balance
+        - check number
+        - deadline
+        - submission
+        - meeting
+        - grant
+        - grants
+        - award
+        - awards
+        - budget
+        - schedule
+        - institution
+        - investigator
+        - hospital
+        - included
+        - expenses
+        - renovation
+        - merchandise
+        - information
+    extraction_surface_forms:
+      role: modality
+      weight: 2.8
+      fields: [query]
+      terms:
+        - number
+        - no.
+        - #
+        - id
+        - name
+        - address
+        - phone
+        - total
+        - amount
+        - date
+        - due
+        - city
+        - state
+        - zip code
+        - account number
+        - routing number
+        - heading of the page
+        - given in page
+        - what is the deadline
+        - who is receiving
+        - how much is included
+        - what will be included
+        - what is the total
+        - how much
+        - who is
+        - what percent
+    document_local_phrasing:
+      role: modality
+      weight: 2.4
+      fields: [query]
+      terms:
+        - in the document
+        - on the document
+        - on the form
+        - on the invoice
+        - shown on the
+        - shown in the
+        - page
+        - heading
+        - title of the page
+  negative_groups:
+    open_domain_table_context:
+      weight: -2.6
+      fields: [query]
+      terms:
+        - league
+        - season
+        - medals
+        - attendance
+        - population
+    scientific_figure_context:
+      weight: -2.5
+      fields: [query]
+      terms:
+        - figure
+        - graph
+        - plot
+        - baseline
+        - ablation
+        - convergence
+    legal_context:
+      weight: -2.2
+      fields: [query]
+      terms:
+        - eviction
+        - landlord
+        - tenant
+        - statute
+        - court
+  prototype:
+    enabled: false
+    weight: 8.0
+    fields: [query]
+    positive_texts: []
+    negative_texts: []
+  decision:
+    mode: query_routing
+    keep_min_score: 3.6
+    keep_min_positive_groups: 1
+    keep_min_query_positive_groups: 1
+    review_min_score: 1.4
+    review_min_positive_groups: 1
+    review_min_query_positive_groups: 1

@@ -1,0 +1,117 @@
+version: 1
+name: chartqa_qa_chart_reasoning_boundary
+dataset: chartqa
+artifact: qa
+reader:
+  name: analysis_view
+  options:
+    dataset_slug: chartqa
+    artifact_name: qa
+    document_char_limit: 1200
+boundary:
+  description: 图表问答数据集，主干内容围绕 bar/line/pie 等 chart 上的类别读取、数值比较、聚合计算与趋势判断；当前首版边界主要依赖 query 与轻量 visual proxy 可导出的文本代理
+scoring:
+  positive_group_bonus: 0.7
+  negative_group_penalty: 0.3
+  positive_groups:
+    chart_reference_context:
+      weight: 3.0
+      fields: [query, document, title]
+      terms:
+        - chart
+        - graph
+        - plot
+        - bar chart
+        - line chart
+        - pie chart
+        - histogram
+        - x-axis
+        - y-axis
+        - legend
+        - segment
+        - slice
+        - category
+    chart_numeric_reasoning:
+      weight: 3.1
+      fields: [query, answer]
+      terms:
+        - how many
+        - what is the value
+        - total
+        - sum
+        - average
+        - difference
+        - compare
+        - percent
+        - percentage
+        - highest
+        - lowest
+        - largest
+        - smallest
+        - increase
+        - decrease
+        - more than
+        - less than
+    chart_entity_and_measure_slots:
+      weight: 2.3
+      fields: [query, document]
+      terms:
+        - bar
+        - line
+        - category
+        - categories
+        - sales
+        - people
+        - adults
+        - votes
+        - blue
+        - red
+        - green
+        - yellow
+        - leftmost
+        - rightmost
+        - peak
+  negative_groups:
+    document_ocr_context:
+      weight: -2.8
+      fields: [query, document]
+      terms:
+        - invoice
+        - routing number
+        - account number
+        - form
+        - statement
+        - zip code
+        - address
+    scientific_paper_figure_context:
+      weight: -2.4
+      fields: [query, document]
+      terms:
+        - baseline
+        - ablation
+        - reviewer
+        - proposed method
+        - neurips
+        - iclr
+        - experiment setup
+    open_domain_table_context:
+      weight: -2.2
+      fields: [query, document]
+      terms:
+        - table
+        - league
+        - season
+        - population
+        - medals
+        - standings
+  prototype:
+    enabled: false
+    weight: 8.0
+    fields: [query, title, document]
+    positive_texts: []
+    negative_texts: []
+  decision:
+    keep_min_score: 5.8
+    keep_min_positive_groups: 2
+    review_min_score: 3.0
+    review_min_positive_groups: 1

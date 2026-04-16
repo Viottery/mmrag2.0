@@ -1,0 +1,185 @@
+version: 1
+name: scigraphqa_qa_query_routing_v2
+dataset: scigraphqa
+artifact: qa
+reader:
+  name: analysis_view
+  options:
+    dataset_slug: scigraphqa
+    artifact_name: qa
+    document_char_limit: 1600
+boundary:
+  description: 用于 query routing 的 scientific figure QA 子集；第二版补充了 takeaways / implications / significance 等科学图解释问法，并收窄了误伤 scientific 语境的负向词
+analysis:
+  semantic_view_fields: [query]
+scoring:
+  positive_group_bonus: 0.5
+  negative_group_penalty: 0.3
+  positive_groups:
+    scientific_figure_reference:
+      role: modality
+      weight: 3.0
+      fields: [query]
+      terms:
+        - figure
+        - fig.
+        - graph
+        - graphs
+        - plot
+        - curve
+        - curves
+        - diagram
+        - chart
+        - image
+        - panel
+    result_interpretation_style:
+      role: modality
+      weight: 2.6
+      fields: [query]
+      terms:
+        - what does the figure
+        - how does the graph
+        - what trend
+        - illustrate
+        - show
+        - according to the figure
+        - in figure
+        - what does the graph suggest
+        - what does this indicate
+        - what can we infer
+        - what are the implications
+        - what is the significance
+        - what is the purpose
+        - what are the key takeaways
+        - what is the main takeaway
+        - what are the main findings
+        - what are the limitations
+        - what are the overall conclusions
+        - what are some of the key observations
+        - what is the difference between
+        - what are the differences
+        - what are the different
+        - what can be observed
+        - what can we conclude from
+        - what is the main focus
+        - how can the results of the graph be used
+        - represented in the graph
+        - shown in the graph
+        - illustrated in the graph
+        - compared in the graph
+        - observed in the graph
+        - key takeaways
+        - main findings
+        - overall conclusions
+        - key observations
+        - main focus
+        - conclusions
+        - observations
+        - trends
+        - qualitative
+        - significance
+        - implications
+        - limitations
+    experimental_result_semantics:
+      role: semantic
+      weight: 2.8
+      fields: [query]
+      terms:
+        - error
+        - learning rate
+        - convergence
+        - baseline
+        - performance
+        - training
+        - ablation
+        - result
+        - experiment
+        - accuracy
+        - method
+        - model
+        - relationship
+        - effect
+        - impact
+        - correlation
+        - variance
+        - rate
+        - latency
+        - time
+        - distribution
+        - recovery
+        - signal
+    scientific_analysis_semantics:
+      role: semantic
+      weight: 2.4
+      fields: [query]
+      terms:
+        - purpose
+        - implication
+        - implications
+        - significance
+        - takeaway
+        - takeaways
+        - limitation
+        - limitations
+        - infer
+        - indicates
+        - suggest
+        - suggests
+        - conclusion
+        - conclusions
+        - findings
+        - observation
+        - observations
+        - difference
+        - differences
+        - focus
+        - conclude
+        - concluded
+        - represented
+  negative_groups:
+    document_ocr_context:
+      weight: -2.7
+      fields: [query]
+      terms:
+        - invoice
+        - zip code
+        - account number
+        - routing number
+        - phone number
+        - fax number
+        - address
+    open_domain_table_context:
+      weight: -2.5
+      fields: [query]
+      terms:
+        - league
+        - season
+        - attendance
+        - medals
+        - standings
+        - opponent
+        - playoff
+    legal_context:
+      weight: -2.3
+      fields: [query]
+      terms:
+        - eviction
+        - landlord
+        - tenant
+        - statute
+  prototype:
+    enabled: false
+    weight: 8.0
+    fields: [query]
+    positive_texts: []
+    negative_texts: []
+  decision:
+    mode: query_routing
+    keep_min_score: 4.8
+    keep_min_positive_groups: 2
+    keep_min_query_positive_groups: 2
+    keep_min_query_positive_groups_by_role:
+      modality: 1
+    review_min_score: 2.8
+    review_min_positive_groups: 1
+    review_min_query_positive_groups: 1

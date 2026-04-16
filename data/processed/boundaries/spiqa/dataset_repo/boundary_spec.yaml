@@ -1,0 +1,102 @@
+version: 1
+name: spiqa_dataset_repo_scientific_visual_boundary
+dataset: spiqa
+artifact: dataset_repo
+reader:
+  name: analysis_view
+  options:
+    dataset_slug: spiqa
+    artifact_name: dataset_repo
+    include_splits: [train_val, test-A]
+    document_char_limit: 1400
+boundary:
+  description: 科学论文中的 figure/table QA，主干内容围绕 caption、图表说明、方法比较与实验结果解释；当前首版内容边界主要建立在 query、caption 和解释字段的文本代理上
+scoring:
+  positive_group_bonus: 0.7
+  negative_group_penalty: 0.3
+  positive_groups:
+    scientific_visual_reference:
+      weight: 3.0
+      fields: [query, document, title]
+      terms:
+        - figure
+        - table
+        - image
+        - plot
+        - diagram
+        - schematic
+        - caption
+        - panel
+        - chart
+    comparison_and_explanation_style:
+      weight: 3.0
+      fields: [query, answer]
+      terms:
+        - compare
+        - compared
+        - contrast
+        - difference
+        - differences
+        - explain
+        - what does
+        - according to the
+        - which method
+        - converges faster
+        - why
+    scientific_method_context:
+      weight: 2.4
+      fields: [query, document, answer]
+      terms:
+        - method
+        - model
+        - approach
+        - experiment
+        - training
+        - dataset
+        - accuracy
+        - performance
+        - result
+        - architecture
+        - algorithm
+  negative_groups:
+    document_ocr_context:
+      weight: -2.8
+      fields: [query, document]
+      terms:
+        - invoice
+        - routing number
+        - account number
+        - statement
+        - form
+        - zip code
+    open_domain_table_context:
+      weight: -2.4
+      fields: [query, document]
+      terms:
+        - league
+        - season
+        - medals
+        - population
+        - attendance
+        - nation
+    generic_visual_recognition:
+      weight: -2.1
+      fields: [query, document]
+      terms:
+        - what animal
+        - what object
+        - identify
+        - photo
+        - picture
+        - landmark
+  prototype:
+    enabled: false
+    weight: 8.0
+    fields: [query, title, document]
+    positive_texts: []
+    negative_texts: []
+  decision:
+    keep_min_score: 5.8
+    keep_min_positive_groups: 2
+    review_min_score: 3.0
+    review_min_positive_groups: 1

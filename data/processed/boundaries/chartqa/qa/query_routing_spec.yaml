@@ -1,0 +1,160 @@
+version: 1
+name: chartqa_qa_query_routing_v1
+dataset: chartqa
+artifact: qa
+reader:
+  name: analysis_view
+  options:
+    dataset_slug: chartqa
+    artifact_name: qa
+    document_char_limit: 1200
+boundary:
+  description: 用于 query routing 的 chart reasoning 子集；当前 spec 只负责 query 收缩，完整 first-pass boundary 仍建议结合视觉代理或更强的 chart parsing
+analysis:
+  semantic_view_fields: [query]
+scoring:
+  positive_group_bonus: 0.5
+  negative_group_penalty: 0.3
+  positive_groups:
+    chart_reference:
+      role: modality
+      weight: 3.0
+      fields: [query]
+      terms:
+        - chart
+        - graph
+        - plot
+        - bar graph
+        - bar chart
+        - bar
+        - bars
+        - line graph
+        - line chart
+        - line
+        - pie chart
+        - pie
+        - histogram
+        - x-axis
+        - y-axis
+        - legend
+        - segment
+        - segments
+        - slice
+    chart_lookup_templates:
+      role: modality
+      weight: 2.6
+      fields: [query]
+      terms:
+        - what percent
+        - what percentage
+        - what is the difference
+        - how many more
+        - is the sum
+        - sum of
+        - average of
+        - what was the
+        - when does
+        - when is
+        - what is the value
+        - most popular
+        - largest
+        - smallest
+    chart_numeric_reasoning:
+      role: modality
+      weight: 2.8
+      fields: [query]
+      terms:
+        - how many
+        - highest
+        - lowest
+        - value
+        - total
+        - sum
+        - difference
+        - average
+        - compare
+        - more than
+        - less than
+        - percent
+        - percentage
+        - peak
+        - increase
+        - decrease
+        - greater than
+        - largest
+        - smallest
+        - popular
+    visual_measurement_slots:
+      role: semantic
+      weight: 2.6
+      fields: [query]
+      terms:
+        - bar
+        - line
+        - slice
+        - category
+        - categories
+        - item
+        - items
+        - percentage
+        - percent
+        - sales
+        - number of
+        - people
+        - adults
+        - emotion
+        - president
+        - green
+        - blue
+        - orange
+        - red
+        - yellow
+        - leftmost
+        - rightmost
+  negative_groups:
+    document_ocr_context:
+      weight: -2.7
+      fields: [query]
+      terms:
+        - invoice
+        - routing
+        - account number
+        - zip code
+        - form
+        - statement
+    open_domain_table_context:
+      weight: -2.5
+      fields: [query]
+      terms:
+        - nation
+        - league
+        - season
+        - attendance
+        - population
+        - medals
+    scientific_paper_context:
+      weight: -2.3
+      fields: [query]
+      terms:
+        - baseline
+        - ablation
+        - reviewer
+        - neurips
+        - iclr
+        - proposed method
+  prototype:
+    enabled: false
+    weight: 8.0
+    fields: [query]
+    positive_texts: []
+    negative_texts: []
+  decision:
+    mode: query_routing
+    keep_min_score: 5.0
+    keep_min_positive_groups: 2
+    keep_min_query_positive_groups: 2
+    keep_min_query_positive_groups_by_role:
+      modality: 1
+    review_min_score: 2.2
+    review_min_positive_groups: 1
+    review_min_query_positive_groups: 1

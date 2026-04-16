@@ -1,0 +1,239 @@
+version: 1
+name: finragbench_v_dataset_repo_query_routing_v2
+dataset: finragbench_v
+artifact: dataset_repo
+reader:
+  name: analysis_view
+  options:
+    dataset_slug: finragbench_v
+    artifact_name: dataset_repo
+    document_char_limit: 1200
+boundary:
+  description: 用于 query routing 的 finance report page/table/chart QA 子集；第二版补充了中英财报引用、排序比较、图表时序和更自然的数值推理 phrasing
+analysis:
+  semantic_view_fields: [query]
+scoring:
+  positive_group_bonus: 0.5
+  negative_group_penalty: 0.3
+  positive_groups:
+    finance_report_reference:
+      role: modality
+      weight: 3.0
+      fields: [query]
+      terms:
+        - 年报
+        - 年度报告
+        - 半年度报告
+        - 季度报告
+        - 报告期
+        - 财报
+        - 财务报告
+        - 财务报表
+        - 招股说明书
+        - 招股意向书
+        - 招股书
+        - 研报
+        - 公司
+        - 股份有限公司
+        - 有限公司
+        - 集团
+        - 本集团
+        - 母公司
+        - 根据
+        - 报告中
+        - 分析表明
+        - 文档中
+        - 报告页
+        - based on
+        - according to
+        - annual report
+        - financial report
+        - financial statements
+        - balance sheet
+        - income statement
+        - cash flow statement
+        - company
+        - plc
+        - prospectus
+        - report
+    numeric_reasoning_surface:
+      role: modality
+      weight: 2.8
+      fields: [query]
+      terms:
+        - 计算
+        - 比较
+        - 对比
+        - 变化率
+        - 增长率
+        - 百分比
+        - 比例
+        - 占比
+        - 金额
+        - 余额
+        - 期末
+        - 期初
+        - 合计
+        - 增长量
+        - 提升幅度
+        - 平均值
+        - 交易量
+        - 增幅
+        - 上涨
+        - 下跌
+        - 高多少
+        - 低多少
+        - 收入
+        - 成交额
+        - 美元
+        - 人民币
+        - 变动
+        - 变化
+        - 变化了多少
+        - 增加了多少
+        - 减少了多少
+        - 差多少
+        - 差额
+        - 多少百分点
+        - 多少倍
+        - 相比
+        - 最高
+        - 最低
+        - 峰值
+        - 排名
+        - how much
+        - what percentage
+        - what proportion
+        - what ratio
+        - difference
+        - compare
+        - compared to
+        - increase
+        - decrease
+        - higher
+        - lower
+        - peak
+        - ranked
+        - total
+        - amount
+        - value
+        - times
+    financial_field_semantics:
+      role: semantic
+      weight: 3.0
+      fields: [query]
+      terms:
+        - 流动资产
+        - 营业收入
+        - 营业成本
+        - 净利润
+        - 净资产
+        - 应收账款
+        - 存货
+        - 现金流
+        - 现金流量
+        - 进项税
+        - 毛利率
+        - 负债
+        - 股东权益
+        - 所有者权益
+        - 总资产
+        - 资产负债表
+        - 公允价值
+        - 金融投资
+        - 银行
+        - 金融机构
+        - 投行业务
+        - 外汇
+        - 基金
+        - 收益率
+        - 交易规模
+        - 价格
+        - gdp
+        - etf
+        - 创业板
+        - 新股
+        - 股市
+        - 股票
+        - 锁仓价值
+        - 发行价格
+        - 市场份额
+        - 保有规模
+        - 指数
+        - 费用
+        - revenue
+        - assets
+        - liabilities
+        - operating expense
+        - market share
+        - financial investment
+        - shareholders' equity
+    finance_chart_and_sort_context:
+      role: semantic
+      weight: 2.6
+      fields: [query]
+      terms:
+        - q1
+        - q2
+        - q3
+        - q4
+        - quarter
+        - chart
+        - graph
+        - index
+        - share
+        - trend
+        - time-sensitive
+        - 排名第一
+        - 排名第二
+        - 指数差
+        - 市场份额
+        - 峰值
+  negative_groups:
+    legal_context:
+      weight: -2.6
+      fields: [query]
+      terms:
+        - 驱逐
+        - 房东
+        - 房客
+        - 法院
+        - 法条
+    biomedical_context:
+      weight: -2.4
+      fields: [query]
+      terms:
+        - disease
+        - protein
+        - syndrome
+        - patients
+        - gene
+        - cell
+    open_domain_table_context:
+      weight: -2.4
+      fields: [query]
+      terms:
+        - league
+        - attendance
+        - medals
+        - playoff
+        - olympics
+        - opponent
+        - standings
+        - football
+  prototype:
+    enabled: false
+    weight: 8.0
+    fields: [query]
+    positive_texts: []
+    negative_texts: []
+  decision:
+    mode: query_routing
+    keep_min_score: 4.8
+    keep_min_positive_groups: 2
+    keep_min_query_positive_groups: 2
+    keep_min_query_positive_groups_by_role:
+      modality: 1
+    review_min_score: 2.6
+    review_min_positive_groups: 1
+    review_min_query_positive_groups: 1

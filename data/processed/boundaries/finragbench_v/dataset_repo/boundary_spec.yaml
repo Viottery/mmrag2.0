@@ -1,0 +1,104 @@
+version: 1
+name: finragbench_v_dataset_repo_finance_visual_boundary
+dataset: finragbench_v
+artifact: dataset_repo
+reader:
+  name: analysis_view
+  options:
+    dataset_slug: finragbench_v
+    artifact_name: dataset_repo
+    document_char_limit: 1200
+boundary:
+  description: 财报页面、表格与图表相关问答，主干内容围绕公司报告页面中的财务字段读取、期间对比、比例计算与页内定位；当前首版内容边界以 query 与 metadata-first 文本代理为主
+scoring:
+  positive_group_bonus: 0.7
+  negative_group_penalty: 0.3
+  positive_groups:
+    finance_report_reference:
+      weight: 3.2
+      fields: [query, document, title]
+      terms:
+        - 年度报告
+        - 半年度报告
+        - 报告期
+        - 财报
+        - 公司
+        - 股份有限公司
+        - 页
+        - 根据
+        - 合并
+        - 母公司
+    numeric_reasoning_surface:
+      weight: 2.9
+      fields: [query, answer]
+      terms:
+        - 计算
+        - 变化率
+        - 增长率
+        - 百分比
+        - 比例
+        - 金额
+        - 余额
+        - 合计
+        - 期末
+        - 期初
+        - 差额
+        - 占比
+    financial_field_semantics:
+      weight: 3.0
+      fields: [query, document, answer]
+      terms:
+        - 流动资产
+        - 营业收入
+        - 净利润
+        - 应收账款
+        - 存货
+        - 现金流
+        - 毛利率
+        - 负债
+        - 股东权益
+        - 费用
+        - 资产总计
+        - 税费
+  negative_groups:
+    legal_context:
+      weight: -2.7
+      fields: [query, document]
+      terms:
+        - 驱逐
+        - 房东
+        - 房客
+        - 法院
+        - 法条
+        - 判决
+    biomedical_context:
+      weight: -2.5
+      fields: [query, document]
+      terms:
+        - disease
+        - protein
+        - syndrome
+        - patients
+        - gene
+        - cell
+    generic_open_domain_context:
+      weight: -2.2
+      fields: [query, document]
+      terms:
+        - league
+        - season
+        - medals
+        - population
+        - landmark
+        - animal
+  prototype:
+    enabled: false
+    weight: 8.0
+    fields: [query, title, document]
+    positive_texts: []
+    negative_texts: []
+  decision:
+    keep_min_score: 6.0
+    keep_min_positive_groups: 2
+    review_min_score: 3.2
+    review_min_positive_groups: 1

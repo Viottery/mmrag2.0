@@ -1,0 +1,200 @@
+version: 1
+name: spiqa_dataset_repo_query_routing_v2
+dataset: spiqa
+artifact: dataset_repo
+reader:
+  name: analysis_view
+  options:
+    dataset_slug: spiqa
+    artifact_name: dataset_repo
+    include_splits: [train_val, test-A]
+    document_char_limit: 1400
+boundary:
+  description: 用于 query routing 的 scientific paper figure/table QA 子集；第二版补充了更广的 scientific explanation phrasing，并收窄了会误伤科学语境的负向词
+analysis:
+  semantic_view_fields: [query]
+scoring:
+  positive_group_bonus: 0.5
+  negative_group_penalty: 0.3
+  positive_groups:
+    scientific_visual_reference:
+      role: modality
+      weight: 3.0
+      fields: [query]
+      terms:
+        - figure
+        - table
+        - image
+        - plot
+        - diagram
+        - schematic
+        - caption
+        - panel
+        - based on the table
+        - based on the figure
+        - as shown in the table
+        - as shown in the figure
+    comparison_and_explanation_style:
+      role: modality
+      weight: 2.6
+      fields: [query]
+      terms:
+        - compare
+        - compared
+        - contrast
+        - differ
+        - differs
+        - difference
+        - differences
+        - what are the main differences
+        - which method
+        - which network
+        - which model
+        - which model performs the best
+        - which model performs best
+        - which combination
+        - performs the best
+        - performs best
+        - best performance
+        - best overall performance
+        - most accurate
+        - most important
+        - highest accuracy
+        - lowest error
+        - highest
+        - lowest
+        - shortest
+        - longest
+        - converges faster
+        - what does
+        - according to the
+        - how can we tell
+        - how do
+        - how is
+        - how does
+        - why does
+        - why is
+        - what can you infer from
+        - what is the difference between
+        - what is the function of
+        - in terms of
+        - what is the purpose
+        - what is the role
+        - what is the relationship
+        - what is the effect
+        - what happens
+        - what can be inferred
+        - what can we infer
+        - what is the significance
+        - what are the implications
+        - key takeaway
+        - key takeaways
+        - main finding
+        - main findings
+        - indicate
+        - suggest
+        - increases as
+        - decreases as
+    scientific_method_semantics:
+      role: semantic
+      weight: 2.6
+      fields: [query]
+      terms:
+        - method
+        - model
+        - approach
+        - experiment
+        - training
+        - dataset
+        - accuracy
+        - performance
+        - result
+        - architecture
+        - algorithm
+        - task
+        - network
+        - loss
+        - benchmark
+        - regression
+        - classifier
+        - segmentation
+        - detection
+        - prediction
+        - error
+        - precision
+        - recall
+        - score
+        - module
+        - feature
+        - correlation
+        - rate
+        - average
+        - image
+        - images
+    scientific_analysis_semantics:
+      role: semantic
+      weight: 2.4
+      fields: [query]
+      terms:
+        - purpose
+        - role
+        - relationship
+        - effect
+        - affects
+        - change
+        - significance
+        - implication
+        - implications
+        - infer
+        - insight
+        - function
+        - reason
+  negative_groups:
+    document_ocr_context:
+      weight: -2.7
+      fields: [query]
+      terms:
+        - invoice
+        - routing number
+        - account number
+        - zip code
+        - phone number
+        - fax number
+        - address
+        - due date
+    open_domain_table_context:
+      weight: -2.5
+      fields: [query]
+      terms:
+        - league
+        - medals
+        - attendance
+        - standings
+        - opponent
+        - playoff
+        - olympics
+    legal_context:
+      weight: -2.2
+      fields: [query]
+      terms:
+        - eviction
+        - landlord
+        - tenant
+        - statute
+        - court
+  prototype:
+    enabled: false
+    weight: 8.0
+    fields: [query]
+    positive_texts: []
+    negative_texts: []
+  decision:
+    mode: query_routing
+    keep_min_score: 4.6
+    keep_min_positive_groups: 2
+    keep_min_query_positive_groups: 2
+    keep_min_query_positive_groups_by_role:
+      modality: 1
+    review_min_score: 2.6
+    review_min_positive_groups: 1
+    review_min_query_positive_groups: 1
