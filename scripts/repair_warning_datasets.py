@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import ast
 import json
 import os
 import shutil
@@ -65,6 +66,14 @@ def build_parser() -> argparse.ArgumentParser:
         default="aria2",
         help="Downloader to use for incomplete hf_snapshot artifacts",
     )
+    parser.add_argument(
+        "--qald-languages",
+        default="en",
+        help=(
+            "Comma-separated language whitelist for qald_9_plus normalization. "
+            "Use '*' to keep every language."
+        ),
+    )
     return parser
 
 
@@ -112,6 +121,86 @@ def download_file(url: str, destination: Path) -> Path:
             time.sleep(min(2**attempt, 5))
     assert last_error is not None
     raise last_error
+
+
+def parse_language_whitelist(raw_value: str) -> set[str] | None:
+    text = (raw_value or "").strip()
+    if not text or text == "*":
+        return None
+    return {token.strip() for token in text.split(",") if token.strip()}
+
+
+def ensure_clean_hf_saved_dir(hf_saved_dir: Path, force_rebuild: bool) -> None:
+    if hf_saved_dir.exists() and not force_rebuild:
+        raise RuntimeError(
+            f"Target already exists: {hf_saved_dir}. Re-run with --force-rebuild to overwrite it."
+        )
+    if hf_saved_dir.exists():
+        shutil.rmtree(hf_saved_dir)
+
+
+def flatten_text_values(value: Any) -> list[str]:
+    if value is None:
+        return []
+    if isinstance(value, bool):
+        return [str(value).lower()]
+    if isinstance(value, (int, float)):
+        return [str(value)]
+    if isinstance(value, str):
+        text = value.strip()
+        if not text or text.lower() in {"nan", "[nan]", "none", "null"}:
+            return []
+        return [text]
+    if isinstance(value, (list, tuple, set)):
+        items: list[str] = []
+        for item in value:
+            items.extend(flatten_text_values(item))
+        return items
+    if isinstance(value, dict):
+        items: list[str] = []
+        for item in value.values():
+            items.extend(flatten_text_values(item))
+        return items
+    return [str(value)]
+
+
+def parse_serialized_answers(value: Any) -> list[str]:
+    if value is None:
+        return []
+    if isinstance(value, str):
+        text = value.strip()
+        if not text or text.lower() in {"nan", "[nan]", "none", "null"}:
+            return []
+        try:
+            parsed = ast.literal_eval(text)
+        except Exception:
+            return [text]
+        return flatten_text_values(parsed)
+    return flatten_text_values(value)
+
+
+def infer_kg_source(sparql: str | None) -> str:
+    text = (sparql or "").lower()
+    has_dbpedia = "dbpedia.org" in text
+    has_wikidata = "wikidata.org" in text or "wd:" in text or "wdt:" in text
+    if has_dbpedia and has_wikidata:
+        return "dbpedia+wikidata"
+    if has_wikidata:
+        return "wikidata"
+    if has_dbpedia:
+        return "dbpedia"
+    return "unknown"
+
+
+def dedupe_preserve_order(values: list[str]) -> list[str]:
+    seen: set[str] = set()
+    result: list[str] = []
+    for value in values:
+        if value in seen:
+            continue
+        seen.add(value)
+        result.append(value)
+    return result
 
 
 def build_hf_resolve_url(
@@ -460,6 +549,217 @@ def build_scifact(
     return outputs
 
 
+def build_lc_quad_2(
+    registry: DatasetRegistry,
+    manager: DatasetDownloadManager,
+    force_rebuild: bool = False,
+) -> dict[str, Any]:
+    from datasets import Dataset, DatasetDict, Features, Sequence, Value
+
+    artifact_dir = manager.artifact_dir("lc_quad_2", "qa")
+    zip_path = artifact_dir / "data.zip"
+    if not zip_path.exists():
+        raise RuntimeError(f"Missing raw LC-QuAD archive: {zip_path}")
+
+    features = Features(
+        {
+            "id": Value("string"),
+            "question": Value("string"),
+            "question_variants": Sequence(Value("string")),
+            "language": Value("string"),
+            "answers": Sequence(Value("string")),
+            "answer_available": Value("bool"),
+            "answer_source": Value("string"),
+            "sparql": Value("string"),
+            "kg_source": Value("string"),
+            "source_dataset": Value("string"),
+            "uid": Value("int32"),
+            "subgraph": Value("string"),
+            "template": Value("string"),
+            "template_id": Value("string"),
+            "template_index": Value("int32"),
+            "sparql_wikidata": Value("string"),
+            "sparql_dbpedia18": Value("string"),
+            "paraphrased_question": Value("string"),
+            "NNQT_question": Value("string"),
+        }
+    )
+
+    split_rows: dict[str, list[dict[str, Any]]] = {}
+    with zipfile.ZipFile(zip_path) as archive:
+        for split_name in ("train", "test"):
+            with archive.open(f"data/{split_name}.json") as handle:
+                payload = json.load(handle)
+            rows: list[dict[str, Any]] = []
+            for row in payload:
+                question = str(row.get("question") or "").strip()
+                paraphrased = str(row.get("paraphrased_question") or "").strip()
+                nnqt_question = str(row.get("NNQT_question") or "").strip()
+                sparql_wikidata = str(row.get("sparql_wikidata") or "").strip()
+                sparql_dbpedia = str(row.get("sparql_dbpedia18") or "").strip()
+                primary_sparql = sparql_wikidata or sparql_dbpedia
+                variants = dedupe_preserve_order(
+                    [value for value in [question, paraphrased, nnqt_question] if value]
+                )
+                answers = dedupe_preserve_order(parse_serialized_answers(row.get("answer")))
+                rows.append(
+                    {
+                        "id": str(row.get("uid")),
+                        "question": question,
+                        "question_variants": variants,
+                        "language": "en",
+                        "answers": answers,
+                        "answer_available": bool(answers),
+                        "answer_source": "raw_answer_field" if answers else "missing",
+                        "sparql": primary_sparql,
+                        "kg_source": infer_kg_source(
+                            "\n".join(part for part in [sparql_wikidata, sparql_dbpedia] if part)
+                        ),
+                        "source_dataset": "lc_quad_2",
+                        "uid": int(row.get("uid") or -1),
+                        "subgraph": str(row.get("subgraph") or "").strip(),
+                        "template": str(row.get("template") or "").strip(),
+                        "template_id": str(row.get("template_id") or "").strip(),
+                        "template_index": int(row.get("template_index") or -1),
+                        "sparql_wikidata": sparql_wikidata,
+                        "sparql_dbpedia18": sparql_dbpedia,
+                        "paraphrased_question": paraphrased,
+                        "NNQT_question": nnqt_question,
+                    }
+                )
+            split_rows[split_name] = rows
+
+    hf_saved_dir = artifact_dir / "hf_saved"
+    ensure_clean_hf_saved_dir(hf_saved_dir, force_rebuild=force_rebuild)
+    DatasetDict(
+        {
+            split: Dataset.from_list(rows, features=features)
+            for split, rows in split_rows.items()
+        }
+    ).save_to_disk(str(hf_saved_dir))
+    manager._write_metadata(
+        artifact_dir,
+        registry.get("lc_quad_2"),
+        registry.get("lc_quad_2").artifacts["qa"],
+    )
+    return {
+        "dataset": "lc_quad_2",
+        "artifact": "qa",
+        "rows": {split: len(rows) for split, rows in split_rows.items()},
+        "target_dir": str(artifact_dir),
+        "note": "Normalized raw data.zip into a shared graph-QA hf_saved schema.",
+    }
+
+
+def build_qald_9_plus(
+    registry: DatasetRegistry,
+    manager: DatasetDownloadManager,
+    *,
+    force_rebuild: bool = False,
+    language_whitelist: set[str] | None = None,
+) -> dict[str, Any]:
+    from datasets import Dataset, DatasetDict, Features, Sequence, Value, load_from_disk
+
+    artifact_dir = manager.artifact_dir("qald_9_plus", "qa")
+    source_dir = artifact_dir / "hf_saved"
+    if not source_dir.exists():
+        raise RuntimeError(f"Missing local qald_9_plus hf_saved source: {source_dir}")
+
+    loaded = load_from_disk(str(source_dir))
+    source = loaded["train"] if hasattr(loaded, "keys") else loaded
+
+    features = Features(
+        {
+            "id": Value("string"),
+            "question": Value("string"),
+            "question_variants": Sequence(Value("string")),
+            "language": Value("string"),
+            "answers": Sequence(Value("string")),
+            "answer_available": Value("bool"),
+            "answer_source": Value("string"),
+            "sparql": Value("string"),
+            "kg_source": Value("string"),
+            "source_dataset": Value("string"),
+            "result_query": Value("string"),
+            "result_boolean": Sequence(Value("bool")),
+            "result_links": Sequence(Value("string")),
+            "types": Sequence(Value("string")),
+        }
+    )
+
+    rows: list[dict[str, Any]] = []
+    source_languages: set[str] = set()
+    for row in source:
+        item = dict(row)
+        language = str(item.get("language") or "").strip()
+        if not language:
+            continue
+        source_languages.add(language)
+        if language_whitelist is not None and language not in language_whitelist:
+            continue
+
+        question = str(item.get("question") or "").strip()
+        sparql = str(item.get("query.sparql") or "").strip()
+        link_answers = dedupe_preserve_order(flatten_text_values(item.get("link")))
+        boolean_answers = [entry for entry in (item.get("boolean") or []) if isinstance(entry, bool)]
+        result_query = str(item.get("result.query") or "").strip()
+        parsed_result_answers = dedupe_preserve_order(parse_serialized_answers(result_query))
+
+        answers: list[str] = []
+        answer_source = "missing"
+        if link_answers:
+            answers = link_answers
+            answer_source = "link"
+        elif boolean_answers:
+            answers = [str(value).lower() for value in boolean_answers]
+            answer_source = "boolean"
+        elif parsed_result_answers:
+            answers = parsed_result_answers
+            answer_source = "result.query"
+
+        rows.append(
+            {
+                "id": str(item.get("id") or "").strip(),
+                "question": question,
+                "question_variants": [question] if question else [],
+                "language": language,
+                "answers": answers,
+                "answer_available": bool(answers),
+                "answer_source": answer_source,
+                "sparql": sparql,
+                "kg_source": infer_kg_source(sparql),
+                "source_dataset": "qald_9_plus",
+                "result_query": result_query,
+                "result_boolean": boolean_answers,
+                "result_links": link_answers,
+                "types": dedupe_preserve_order(flatten_text_values(item.get("type"))),
+            }
+        )
+
+    hf_saved_dir = artifact_dir / "hf_saved"
+    backup_dir = artifact_dir / "hf_saved.pre_graph_normalization_backup"
+    if force_rebuild and hf_saved_dir.exists() and not backup_dir.exists():
+        shutil.copytree(hf_saved_dir, backup_dir)
+    ensure_clean_hf_saved_dir(hf_saved_dir, force_rebuild=force_rebuild)
+
+    DatasetDict({"train": Dataset.from_list(rows, features=features)}).save_to_disk(str(hf_saved_dir))
+    manager._write_metadata(
+        artifact_dir,
+        registry.get("qald_9_plus"),
+        registry.get("qald_9_plus").artifacts["qa"],
+    )
+    return {
+        "dataset": "qald_9_plus",
+        "artifact": "qa",
+        "rows": {"train": len(rows)},
+        "target_dir": str(artifact_dir),
+        "languages_kept": sorted(language_whitelist) if language_whitelist is not None else "*",
+        "languages_seen": sorted(source_languages),
+        "backup_dir": str(backup_dir) if backup_dir.exists() else None,
+        "note": "Rebuilt qald_9_plus into the shared graph-QA hf_saved schema.",
+    }
+
+
 def build_wikitablequestions(
     registry: DatasetRegistry,
     manager: DatasetDownloadManager,
@@ -563,6 +863,7 @@ def main(argv: list[str] | None = None) -> int:
     registry = DatasetRegistry()
     manager = DatasetDownloadManager(registry=registry)
     catalog = LocalDatasetCatalog(registry=registry)
+    qald_language_whitelist = parse_language_whitelist(args.qald_languages)
 
     datasets_to_repair = args.datasets or DEFAULT_DATASETS
     report: dict[str, Any] = {
@@ -630,6 +931,36 @@ def main(argv: list[str] | None = None) -> int:
                 report["results"].append(result)
                 print(
                     f"[wikitablequestions] config={result['config_name']} "
+                    f"completeness={result['audit']['completeness']}",
+                    flush=True,
+                )
+                continue
+
+            if dataset_slug == "lc_quad_2":
+                print("[lc_quad_2] normalizing graph QA archive...", flush=True)
+                result = build_lc_quad_2(registry, manager, force_rebuild=args.force_rebuild)
+                result["audit"] = catalog.audit_artifact("lc_quad_2", "qa").to_dict()
+                report["results"].append(result)
+                print(
+                    f"[lc_quad_2] rows={result['rows']} "
+                    f"completeness={result['audit']['completeness']}",
+                    flush=True,
+                )
+                continue
+
+            if dataset_slug == "qald_9_plus":
+                print("[qald_9_plus] normalizing graph QA dataset...", flush=True)
+                result = build_qald_9_plus(
+                    registry,
+                    manager,
+                    force_rebuild=args.force_rebuild,
+                    language_whitelist=qald_language_whitelist,
+                )
+                result["audit"] = catalog.audit_artifact("qald_9_plus", "qa").to_dict()
+                report["results"].append(result)
+                print(
+                    f"[qald_9_plus] rows={result['rows']} "
+                    f"languages_kept={result['languages_kept']} "
                     f"completeness={result['audit']['completeness']}",
                     flush=True,
                 )

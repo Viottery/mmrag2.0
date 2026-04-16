@@ -7,7 +7,9 @@ import json
 import math
 import re
 import statistics
+import subprocess
 import sys
+import tempfile
 import time
 import zipfile
 from collections import Counter, defaultdict
@@ -27,9 +29,17 @@ from sklearn.neighbors import NearestNeighbors
 
 
 ROOT = Path(__file__).resolve().parents[1]
+SRC = ROOT / "src"
+if str(SRC) not in sys.path:
+    sys.path.insert(0, str(SRC))
+
 STOPWORDS_DIR = ROOT / "resources" / "stopwords"
 OUTPUT_ROOT = ROOT / "outputs" / "boundary_experiments"
 MODEL_PATH = Path("/home/model/bge-base-en-v1.5")
+EXPORT_RECORDS_PYTHON = "/home/cxu/anaconda3/envs/mmrag2/bin/python"
+
+from mmrag.data import LocalDatasetCatalog
+from mmrag.data.registry import DatasetRegistry
 
 TOKEN_RE = re.compile(r"[A-Za-z][A-Za-z0-9_/-]{1,}|[\u4e00-\u9fff]{2,}")
 MULTISPACE_RE = re.compile(r"\s+")
@@ -81,6 +91,9 @@ class ExperimentConfig:
     bucket_terms: int
     embedding_batch_size: int
     candidate_pool_target: int | None = None
+    dataset_slug: str | None = None
+    artifact_name: str | None = None
+    record_builder: str = "generic_unified"
 
 
 EXPERIMENTS = {
@@ -91,6 +104,9 @@ EXPERIMENTS = {
         bucket_terms=48,
         embedding_batch_size=48,
         candidate_pool_target=None,
+        dataset_slug="housing_qa",
+        artifact_name="questions_aux",
+        record_builder="housing_questions_aux",
     ),
     "natural_questions_qa": ExperimentConfig(
         name="natural_questions_qa",
@@ -99,6 +115,9 @@ EXPERIMENTS = {
         bucket_terms=72,
         embedding_batch_size=32,
         candidate_pool_target=24000,
+        dataset_slug="natural_questions",
+        artifact_name="qa",
+        record_builder="natural_questions_qa",
     ),
     "docvqa_qa": ExperimentConfig(
         name="docvqa_qa",
@@ -107,6 +126,9 @@ EXPERIMENTS = {
         bucket_terms=64,
         embedding_batch_size=32,
         candidate_pool_target=None,
+        dataset_slug="docvqa",
+        artifact_name="qa",
+        record_builder="docvqa_qa",
     ),
     "omnieval_qa": ExperimentConfig(
         name="omnieval_qa",
@@ -115,6 +137,9 @@ EXPERIMENTS = {
         bucket_terms=60,
         embedding_batch_size=32,
         candidate_pool_target=None,
+        dataset_slug="omnieval",
+        artifact_name="qa",
+        record_builder="omnieval_qa",
     ),
 }
 
@@ -124,9 +149,12 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--experiments",
         nargs="*",
-        default=list(EXPERIMENTS),
-        choices=sorted(EXPERIMENTS),
         help="Experiment keys to run",
+    )
+    parser.add_argument(
+        "--auto-text-only",
+        action="store_true",
+        help="Build experiment configs for all locally available text-only dataset artifacts.",
     )
     parser.add_argument(
         "--output-root",
@@ -360,7 +388,14 @@ def extract_nq_document_snippet(record: dict[str, Any], max_tokens: int = 120) -
 
 
 def iter_housing_questions_aux() -> Iterator[dict[str, Any]]:
-    zip_path = ROOT / "data" / "raw" / "housing_qa" / "questions_aux" / "data" / "questions_aux.json.zip"
+    yield from iter_housing_questions_artifact("questions_aux")
+
+
+def iter_housing_questions_artifact(artifact_name: str) -> Iterator[dict[str, Any]]:
+    if artifact_name not in {"questions", "questions_aux"}:
+        raise ValueError(f"Unsupported housing artifact: {artifact_name}")
+
+    zip_path = ROOT / "data" / "raw" / "housing_qa" / artifact_name / "data" / f"{artifact_name}.json.zip"
     with zipfile.ZipFile(zip_path) as archive:
         inner_name = archive.namelist()[0]
         with archive.open(inner_name) as handle:
@@ -377,7 +412,7 @@ def iter_housing_questions_aux() -> Iterator[dict[str, Any]]:
         answer = row.get("answer") or ""
         question = row.get("question") or ""
         yield {
-            "record_id": f"housing_{row.get('idx')}",
+            "record_id": f"housing_{artifact_name}_{row.get('idx')}",
             "question": question,
             "answer": answer,
             "document_title": row.get("state") or "",
@@ -392,6 +427,7 @@ def iter_housing_questions_aux() -> Iterator[dict[str, Any]]:
                 "state": row.get("state"),
                 "question_group": row.get("question_group"),
                 "original_question": row.get("original_question"),
+                "artifact": artifact_name,
             },
         }
 
@@ -497,6 +533,208 @@ def iter_docvqa_qa() -> Iterator[dict[str, Any]]:
                         }
 
 
+def _to_text(value: Any) -> str:
+    if value is None:
+        return ""
+    if isinstance(value, str):
+        return normalize_whitespace(value)
+    if isinstance(value, (int, float, bool)):
+        return str(value)
+    if isinstance(value, list):
+        pieces = [_to_text(item) for item in value]
+        return normalize_whitespace(" ".join(piece for piece in pieces if piece))
+    if isinstance(value, dict):
+        try:
+            return normalize_whitespace(json.dumps(value, ensure_ascii=False, sort_keys=True))
+        except Exception:
+            return normalize_whitespace(repr(value))
+    return normalize_whitespace(str(value))
+
+
+def _truncate_join(parts: list[str], limit: int) -> str:
+    text = normalize_whitespace(" ".join(part for part in parts if part))
+    if not text:
+        return ""
+    return truncate_text(text, limit)
+
+
+def _split_quotas(split_counts: dict[str, int], target: int) -> dict[str, int]:
+    if target <= 0:
+        return {split: 0 for split in split_counts}
+    total = sum(split_counts.values())
+    if total <= 0:
+        return {split: 0 for split in split_counts}
+
+    quotas = {split: 0 for split in split_counts}
+    for split, count in split_counts.items():
+        if count <= 0:
+            continue
+        quotas[split] = max(1, int(target * count / total))
+        quotas[split] = min(quotas[split], count)
+
+    assigned = sum(quotas.values())
+    splits_by_size = sorted(split_counts, key=lambda split: split_counts[split], reverse=True)
+    while assigned < target:
+        progressed = False
+        for split in splits_by_size:
+            if quotas[split] >= split_counts[split]:
+                continue
+            quotas[split] += 1
+            assigned += 1
+            progressed = True
+            if assigned >= target:
+                break
+        if not progressed:
+            break
+
+    while assigned > target:
+        progressed = False
+        for split in reversed(splits_by_size):
+            if quotas[split] <= 0:
+                continue
+            quotas[split] -= 1
+            assigned -= 1
+            progressed = True
+            if assigned <= target:
+                break
+        if not progressed:
+            break
+
+    return quotas
+
+
+def boundary_record_from_unified(record: Any) -> dict[str, Any] | None:
+    documents = list(record.documents or [])
+    title_parts = [_to_text(doc.get("title")) or _to_text(doc.get("doc_id")) for doc in documents[:3]]
+    doc_text_parts = []
+    for doc in documents[:3]:
+        text = _to_text(doc.get("text"))
+        if text:
+            doc_text_parts.append(text)
+            continue
+        metadata = doc.get("metadata") or {}
+        fallback = _to_text(metadata.get("archive_member") or metadata.get("path") or metadata.get("source_file"))
+        if fallback:
+            doc_text_parts.append(fallback)
+
+    question = _to_text(record.query)
+    answer = _to_text(record.answer)
+    document_title = _truncate_join(title_parts, 220)
+    document_text = _truncate_join(doc_text_parts, 1400)
+
+    if not any([question, answer, document_title, document_text]):
+        return None
+
+    return {
+        "record_id": f"{record.dataset}_{record.artifact}_{record.split}_{record.index}",
+        "question": question,
+        "answer": answer,
+        "document_title": document_title,
+        "document_text": document_text,
+        "joint_text": normalize_whitespace(
+            "\n".join(
+                part
+                for part in [
+                    f"Question: {question}" if question else None,
+                    f"Answer: {answer}" if answer else None,
+                    f"Document title: {document_title}" if document_title else None,
+                    f"Document snippet: {document_text}" if document_text else None,
+                ]
+                if part
+            )
+        ),
+        "bucket_text": normalize_whitespace(
+            " ".join(part for part in [question, answer, document_title, document_text[:700]] if part)
+        ),
+        "metadata": {
+            "split": record.split,
+            "index": record.index,
+            "document_count": len(documents),
+        },
+    }
+
+
+def build_generic_unified_records(
+    dataset_slug: str,
+    artifact_name: str,
+    candidate_pool_target: int | None,
+) -> list[dict[str, Any]]:
+    export_script = ROOT / "scripts" / "export_boundary_records.py"
+    with tempfile.NamedTemporaryFile(suffix=".json", delete=False) as handle:
+        output_path = Path(handle.name)
+
+    command = [
+        EXPORT_RECORDS_PYTHON,
+        str(export_script),
+        dataset_slug,
+        artifact_name,
+        "--output-json",
+        str(output_path),
+    ]
+    if candidate_pool_target is not None:
+        command.extend(["--candidate-pool-target", str(candidate_pool_target)])
+
+    subprocess.run(command, check=True)
+    records = json.loads(output_path.read_text(encoding="utf-8"))
+    output_path.unlink(missing_ok=True)
+    return records
+
+
+def iter_scirgen_geo_qa() -> Iterator[dict[str, Any]]:
+    arrow_path = ROOT / "data" / "raw" / "scirgen_geo" / "qa" / "hf_saved" / "train" / "data-00000-of-00001.arrow"
+    with arrow_path.open("rb") as handle:
+        reader = ipc.open_stream(handle)
+        for batch in reader:
+            for row in batch.to_pylist():
+                context = row.get("context") or {}
+                metadata = context.get("metadata") or {}
+                theme_names = [item.get("nameEn") for item in context.get("themeList") or [] if item.get("nameEn")]
+                keyword_names = [item.get("keywordEn") for item in context.get("placeKeywordList") or [] if item.get("keywordEn")]
+                document_title = metadata.get("titleEn") or metadata.get("titleCn") or "ScIRGen-Geo context"
+                document_text = _truncate_join(
+                    [
+                        metadata.get("description"),
+                        metadata.get("descriptionCn"),
+                        "Themes: " + ", ".join(theme_names) if theme_names else "",
+                        "Places: " + ", ".join(keyword_names) if keyword_names else "",
+                        metadata.get("instructions"),
+                    ],
+                    1400,
+                )
+
+                query_groups = row.get("query") or {}
+                for group_name, items in query_groups.items():
+                    if not isinstance(items, list):
+                        continue
+                    for index, item in enumerate(items):
+                        if not isinstance(item, dict):
+                            continue
+                        question = item.get("QuestionEn") or item.get("QuestionCn") or ""
+                        answer = item.get("AnswerEn") or item.get("AnswerCn") or ""
+                        question = normalize_whitespace(question)
+                        answer = normalize_whitespace(answer)
+                        if not question and not answer:
+                            continue
+                        yield {
+                            "record_id": f"scirgen_geo_{row.get('id')}_{group_name}_{index}",
+                            "question": question,
+                            "answer": answer,
+                            "document_title": document_title,
+                            "document_text": document_text,
+                            "joint_text": normalize_whitespace(
+                                f"Question: {question}\nAnswer: {answer}\nDocument title: {document_title}\nDocument snippet: {document_text}"
+                            ),
+                            "bucket_text": normalize_whitespace(
+                                f"{question} {answer} {document_title} {document_text[:700]}"
+                            ),
+                            "metadata": {
+                                "split": row.get("split") or "train",
+                                "group_name": group_name,
+                                "level": item.get("Level"),
+                            },
+                        }
+
+
 def iter_natural_questions() -> Iterator[dict[str, Any]]:
     base = ROOT / "data" / "raw" / "natural_questions" / "qa"
     parquet_files = sorted((base / "default").glob("*.parquet")) + sorted((base / "dev").glob("*.parquet"))
@@ -567,6 +805,118 @@ def build_natural_questions_candidate_pool(target_size: int) -> list[dict[str, A
                     }
                 )
     return candidate_rows
+
+
+def choose_sample_target(total_count: int, artifact_name: str) -> int:
+    if total_count <= 0:
+        return 0
+    if artifact_name in {"corpus", "passages", "statutes"}:
+        if total_count <= 1200:
+            return total_count
+        if total_count <= 20000:
+            return 1000
+        return 1200
+    if total_count <= 1200:
+        return total_count
+    if total_count <= 10000:
+        return 1200
+    if total_count <= 50000:
+        return 1500
+    return 1800
+
+
+def choose_candidate_pool_target(total_count: int, sample_target: int, artifact_name: str) -> int | None:
+    if total_count <= sample_target * 2:
+        return None
+    multiplier = 4
+    if artifact_name in {"corpus", "passages", "statutes"}:
+        multiplier = 3
+    target = sample_target * multiplier
+    return min(total_count, max(sample_target, target))
+
+
+def build_text_only_experiments() -> dict[str, ExperimentConfig]:
+    registry = DatasetRegistry()
+    catalog = LocalDatasetCatalog(registry=registry)
+    experiments: dict[str, ExperimentConfig] = {}
+
+    for dataset in registry.list():
+        if dataset.modalities != ["text"]:
+            continue
+        for artifact_name in dataset.artifacts:
+            key = f"{dataset.slug}_{artifact_name}"
+            if key in EXPERIMENTS:
+                experiments[key] = EXPERIMENTS[key]
+                continue
+
+            audit = catalog.audit_artifact(dataset.slug, artifact_name)
+            if audit.completeness not in {"raw", "standardized"}:
+                continue
+            if audit.access_mode in {"git_repo", "placeholder", "missing"}:
+                continue
+
+            try:
+                total_count: int | None = catalog.open_unified(dataset.slug, artifact_name=artifact_name).count()
+            except Exception:
+                total_count = None
+
+            if total_count is None:
+                sample_target = 1000 if artifact_name in {"corpus", "passages", "statutes"} else 1200
+                candidate_pool_target = 3000 if artifact_name in {"corpus", "passages", "statutes"} else 4800
+                top_terms = 200
+            else:
+                sample_target = choose_sample_target(total_count, artifact_name)
+                if sample_target <= 0:
+                    continue
+                candidate_pool_target = choose_candidate_pool_target(total_count, sample_target, artifact_name)
+                top_terms = 240 if total_count > 40000 else 200
+            bucket_terms = 60 if sample_target >= 1500 else 48
+
+            record_builder = "generic_unified"
+            if dataset.slug == "housing_qa" and artifact_name in {"questions", "questions_aux"}:
+                record_builder = f"housing_{artifact_name}"
+            elif dataset.slug == "scirgen_geo" and artifact_name == "qa":
+                record_builder = "scirgen_geo_qa"
+
+            experiments[key] = ExperimentConfig(
+                name=key,
+                sample_target=sample_target,
+                top_terms=top_terms,
+                bucket_terms=bucket_terms,
+                embedding_batch_size=32,
+                candidate_pool_target=candidate_pool_target,
+                dataset_slug=dataset.slug,
+                artifact_name=artifact_name,
+                record_builder=record_builder,
+            )
+
+    return experiments
+
+
+def build_records_for_experiment(config: ExperimentConfig) -> list[dict[str, Any]]:
+    if config.record_builder == "housing_questions_aux":
+        return list(iter_housing_questions_artifact("questions_aux"))
+    if config.record_builder == "housing_questions":
+        return list(iter_housing_questions_artifact("questions"))
+    if config.record_builder == "docvqa_qa":
+        return list(iter_docvqa_qa())
+    if config.record_builder == "omnieval_qa":
+        return list(iter_omnieval_qa())
+    if config.record_builder == "natural_questions_qa":
+        target = config.candidate_pool_target or 24000
+        print(f"[step] {config.name}: building full-dataset candidate pool of about {target} records", flush=True)
+        records = build_natural_questions_candidate_pool(target)
+        print(f"[step] {config.name}: candidate pool size = {len(records)}", flush=True)
+        return records
+    if config.record_builder == "scirgen_geo_qa":
+        return list(iter_scirgen_geo_qa())
+    if config.dataset_slug and config.artifact_name:
+        return build_generic_unified_records(
+            dataset_slug=config.dataset_slug,
+            artifact_name=config.artifact_name,
+            candidate_pool_target=config.candidate_pool_target,
+        )
+    raise KeyError(f"Unknown record builder for experiment: {config.name}")
 
 
 def top_terms_from_records(records: Iterable[dict[str, Any]], limit: int) -> list[str]:
@@ -816,6 +1166,24 @@ def main(argv: list[str] | None = None) -> int:
     output_root = Path(args.output_root)
     output_root.mkdir(parents=True, exist_ok=True)
 
+    experiment_map = dict(EXPERIMENTS)
+    text_only_experiments: dict[str, ExperimentConfig] = {}
+    if args.auto_text_only:
+        text_only_experiments = build_text_only_experiments()
+        experiment_map.update(text_only_experiments)
+
+    if args.experiments:
+        selected_experiments = args.experiments
+    elif args.auto_text_only:
+        selected_experiments = sorted(text_only_experiments)
+    else:
+        selected_experiments = list(EXPERIMENTS)
+
+    unknown = [key for key in selected_experiments if key not in experiment_map]
+    if unknown:
+        known = ", ".join(sorted(experiment_map))
+        raise KeyError(f"Unknown experiment(s): {', '.join(unknown)}. Known experiments: {known}")
+
     if not Path(args.model_path).exists():
         raise FileNotFoundError(f"Model path does not exist: {args.model_path}")
 
@@ -834,22 +1202,10 @@ def main(argv: list[str] | None = None) -> int:
         print(f"[load] embedding model from {args.model_path} on CPU", flush=True)
     model = SentenceTransformer(args.model_path, device=device_name)
 
-    for experiment_key in args.experiments:
-        config = EXPERIMENTS[experiment_key]
+    for experiment_key in selected_experiments:
+        config = experiment_map[experiment_key]
         build_start = time.perf_counter()
-        if experiment_key == "housing_qa_questions_aux":
-            records = list(iter_housing_questions_aux())
-        elif experiment_key == "docvqa_qa":
-            records = list(iter_docvqa_qa())
-        elif experiment_key == "omnieval_qa":
-            records = list(iter_omnieval_qa())
-        elif experiment_key == "natural_questions_qa":
-            target = config.candidate_pool_target or 24000
-            print(f"[step] {config.name}: building full-dataset candidate pool of about {target} records", flush=True)
-            records = build_natural_questions_candidate_pool(target)
-            print(f"[step] {config.name}: candidate pool size = {len(records)}", flush=True)
-        else:
-            raise KeyError(f"Unknown experiment: {experiment_key}")
+        records = build_records_for_experiment(config)
         input_build_seconds = time.perf_counter() - build_start
         run_experiment(
             config=config,

@@ -33,22 +33,6 @@ datasets:
           trust_remote_code: true
           notes: The dataset repo requires arbitrary Python execution in the HF loader.
 
-  - slug: wikipedia_image_qa
-    display_name: Wikipedia Image QA
-    group: wiki
-    domain: open
-    modalities: [image]
-    summary: Placeholder for the image QA source named in the README.
-    notes: The README only specifies a filtered Wikipedia image QA slice, not a pinned public upstream identifier.
-    artifacts:
-      upstream_placeholder:
-        description: Manual placeholder until the exact upstream dataset is pinned.
-        loader: path
-        primary: true
-        source:
-          kind: manual
-          notes: Add the exact upstream URL or repo once you decide which Wikipedia image QA source to standardize on.
-
   - slug: lc_quad_2
     display_name: LC-QuAD 2.0
     group: wiki

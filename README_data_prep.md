@@ -2,11 +2,14 @@
 
 这个仓库现在补上了一套“数据注册表 + 下载器 + 本地访问接口”，目标是先把 README 里提到的 benchmark 数据源统一管理起来，而不是靠零散脚本逐个下载。
 
-截至 `2026-03-18`，我把 README 中列出的数据集整理成三类：
+截至 `2026-03-22`，当前本地数据状态已经从“准备下载”推进到“多数数据已落盘并可统一访问”：
 
-- 可直接脚本化下载：大多数 Hugging Face `dataset` 或公开 GitHub repo
-- 需要额外授权或 HF token：例如 `OmniEval`
-- 只能先保留人工占位：例如 `FinTextQA`、`ChemLit-QA`、README 中未 pin 的 `Wikipedia Image QA`
+- 已登记 artifact 总数：`34`
+- 状态统计：`ready 33 / manual 1`
+- 完整性统计：`standardized 14 / raw 12 / repo_only 4 / placeholder 3 / missing 1`
+- `data/raw/` 总占用约：`341G`
+
+当前只有 `chemlit_qa` 仍然是纯手工缺口；`OmniEval` 和 `BioASQ` 都已经落盘并接入统一入口。
 
 ## 目录
 
@@ -26,6 +29,41 @@ data/processed/             # 预留给后续清洗/过滤
 - [docs/DATASET_INVENTORY.md](/home/cxu/mmrag2/docs/DATASET_INVENTORY.md)
 - [docs/DATA_ACCESS_INTERFACE.md](/home/cxu/mmrag2/docs/DATA_ACCESS_INTERFACE.md)
 - [docs/UNIFIED_DATASET_ACCESS.md](/home/cxu/mmrag2/docs/UNIFIED_DATASET_ACCESS.md)
+- [docs/TODO_PENDING_DATASETS.md](/home/cxu/mmrag2/docs/TODO_PENDING_DATASETS.md)
+
+## 当前本地快照
+
+当前已经可直接结构化读取的 `standardized` artifact 包括：
+
+- `bioasq/qa`
+- `bioasq/corpus`
+- `chartqa/qa`
+- `dochop_qa/qa`
+- `docvqa/qa`
+- `open_australian_legal_qa/qa`
+- `open_australian_legal_qa/corpus`
+- `qald_9_plus/qa`
+- `scidqa/qa`
+- `scifact/corpus`
+- `scifact/claims`
+- `scigraphqa/qa`
+- `scirgen_geo/qa`
+- `wikitablequestions/qa`
+
+当前已经落到本地、可通过统一入口访问，但仍保留上游原始结构的 `raw` artifact 包括：
+
+- `barexam_qa/qa`
+- `barexam_qa/passages`
+- `finragbench_v/dataset_repo`
+- `housing_qa/questions`
+- `housing_qa/questions_aux`
+- `housing_qa/statutes`
+- `lc_quad_2/qa`
+- `mrag_bench/qa_and_corpus`
+- `natural_questions/qa`
+- `omnieval/qa`
+- `omnieval/corpus`
+- `spiqa/dataset_repo`
 
 ## 安装
 
@@ -197,6 +235,14 @@ python /home/cxu/mmrag2/scripts/fetch_bioasq_documents.py \
 source /home/cxu/anaconda3/bin/activate mmrag2
 python /home/cxu/mmrag2/scripts/mmrag_data.py audit bioasq
 python /home/cxu/mmrag2/scripts/test_unified_access.py bioasq:qa bioasq:corpus
+```
+
+`OmniEval` 当前已经在本地接入完成，可以直接检查：
+
+```bash
+source /home/cxu/anaconda3/bin/activate mmrag2
+python /home/cxu/mmrag2/scripts/mmrag_data.py audit omnieval
+python /home/cxu/mmrag2/scripts/test_unified_access.py omnieval:qa omnieval:corpus:data
 ```
 
 说明：

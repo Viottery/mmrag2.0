@@ -20,6 +20,7 @@ venv/
 env/
 .env
 .env.*
+!.env.example
 .python-version
 .ipynb_checkpoints/
 
@@ -55,4 +56,3 @@ id_ed25519
 secrets.*
 credentials.*
 token.*
-

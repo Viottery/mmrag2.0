@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import csv
 import json
+import pickletools
 import sys
 import zipfile
 from dataclasses import dataclass, field
@@ -129,6 +130,21 @@ def _to_text(value: Any) -> str | None:
         if parts:
             return "\n".join(parts)
     return None
+
+
+def _normalize_answer_value(value: Any) -> Any:
+    if _is_empty(value):
+        return []
+    if isinstance(value, list):
+        parts = [_to_text(item) for item in _flatten(value)]
+        normalized = [part for part in parts if part]
+        if not normalized:
+            return []
+        return normalized[0] if len(normalized) == 1 else normalized
+    text = _to_text(value)
+    if text is not None:
+        return text
+    return value
 
 
 def _extract_path(payload: Any, path: tuple[str, ...]) -> Any:
@@ -284,6 +300,38 @@ def _normalize_generic_record(
     )
 
 
+def _iter_omnieval_json_rows(file_path: Path) -> Iterator[dict[str, Any]]:
+    with file_path.open("r", encoding="utf-8", errors="replace") as handle:
+        for raw_line in handle:
+            raw_line = raw_line.strip()
+            if not raw_line:
+                continue
+            payload = json.loads(raw_line)
+            if isinstance(payload, list):
+                for item in payload:
+                    if isinstance(item, dict):
+                        yield item
+            elif isinstance(payload, dict):
+                yield payload
+
+
+def _extract_pickle_text_fields(file_path: Path) -> dict[str, str]:
+    with file_path.open("rb") as handle:
+        payload = handle.read()
+
+    strings: list[str] = []
+    for opcode, arg, _ in pickletools.genops(payload):
+        if opcode.name in {"SHORT_BINUNICODE", "BINUNICODE", "UNICODE"}:
+            strings.append(str(arg))
+
+    wanted_keys = {"file_name", "Title", "text", "creation_date", "last_modified_date"}
+    extracted: dict[str, str] = {}
+    for index, token in enumerate(strings[:-1]):
+        if token in wanted_keys and token not in extracted:
+            extracted[token] = strings[index + 1]
+    return extracted
+
+
 class UnifiedDatasetView:
     def __init__(self, handle: DatasetHandle) -> None:
         self.handle = handle
@@ -307,6 +355,15 @@ class UnifiedDatasetView:
             return ["queries"]
         if self.audit.dataset == "lc_quad_2":
             return ["train", "test"]
+        if self.audit.dataset == "omnieval":
+            if self.audit.artifact == "corpus":
+                return ["data"]
+            split_dirs = [
+                path.name
+                for path in sorted(self.handle.path.iterdir())
+                if path.is_dir() and not path.name.startswith(".")
+            ]
+            return split_dirs
         split_names = self.handle.split_names()
         if split_names:
             return split_names
@@ -342,6 +399,16 @@ class UnifiedDatasetView:
                 if isinstance(payload, list):
                     total += len(payload)
             return total
+
+        if self.audit.dataset == "omnieval":
+            if self.audit.artifact == "corpus":
+                return sum(1 for _ in self.handle.path.rglob("*.pkl"))
+            if self.audit.artifact == "qa":
+                total = 0
+                for file_path in sorted((self.handle.path / split).rglob("*.jsonl")):
+                    for _ in _iter_omnieval_json_rows(file_path):
+                        total += 1
+                return total
 
         if self.audit.load_mode == "hf_saved":
             info = self._hf_saved_dataset_info(split)
@@ -406,6 +473,28 @@ class UnifiedDatasetView:
                     "qrels",
                 ]
             }
+        if self.audit.dataset == "omnieval":
+            if self.audit.artifact == "corpus":
+                return {
+                    "fields": [
+                        "file_name",
+                        "title",
+                        "text",
+                        "creation_date",
+                        "last_modified_date",
+                        "source_file",
+                    ]
+                }
+            return {
+                "fields": [
+                    "question",
+                    "answer",
+                    "relevant_passage",
+                    "topic_name",
+                    "task_name",
+                    "source_file",
+                ]
+            }
         if self.audit.dataset == "barexam_qa":
             if self.audit.artifact == "passages":
                 return {
@@ -444,16 +533,24 @@ class UnifiedDatasetView:
         if self.audit.dataset == "lc_quad_2":
             return {
                 "fields": [
-                    "uid",
+                    "id",
                     "question",
-                    "paraphrased_question",
-                    "NNQT_question",
-                    "sparql_wikidata",
-                    "sparql_dbpedia18",
+                    "question_variants",
+                    "language",
+                    "answers",
+                    "answer_available",
+                    "answer_source",
+                    "sparql",
+                    "kg_source",
+                    "uid",
+                    "subgraph",
                     "template",
                     "template_id",
-                    "subgraph",
-                    "answer",
+                    "template_index",
+                    "sparql_wikidata",
+                    "sparql_dbpedia18",
+                    "paraphrased_question",
+                    "NNQT_question",
                 ]
             }
 
@@ -606,6 +703,19 @@ class UnifiedDatasetView:
                 rows.append(row)
         return rows
 
+    def _load_omnieval_corpus_files(self) -> list[Path]:
+        return sorted(self.handle.path.rglob("*.pkl"))
+
+    def _load_omnieval_qa_split(self, split: str) -> list[dict[str, Any]]:
+        rows: list[dict[str, Any]] = []
+        split_dir = self.handle.path / split
+        for file_path in sorted(split_dir.rglob("*.jsonl")):
+            for row in _iter_omnieval_json_rows(file_path):
+                item = dict(row)
+                item["source_file"] = str(file_path.relative_to(self.handle.path))
+                rows.append(item)
+        return rows
+
     def _split_source(self, split: str) -> Any:
         if split in self._split_cache:
             return self._split_cache[split]
@@ -618,6 +728,10 @@ class UnifiedDatasetView:
             source = self._load_lc_quad_split(split)
         elif self.audit.dataset == "finragbench_v":
             source = self._load_finragbench_queries()
+        elif self.audit.dataset == "omnieval" and self.audit.artifact == "corpus":
+            source = self._load_omnieval_corpus_files()
+        elif self.audit.dataset == "omnieval" and self.audit.artifact == "qa":
+            source = self._load_omnieval_qa_split(split)
         else:
             loaded = self._load_generic_source()
             if hasattr(loaded, "items"):
@@ -689,6 +803,17 @@ class UnifiedDatasetView:
     def get_native(self, index: int, split: str | None = None) -> dict[str, Any]:
         target_split = split or self._default_split()
         source = self._split_source(target_split)
+        if self.audit.dataset == "omnieval" and self.audit.artifact == "corpus":
+            file_path = source[index]
+            extracted = _extract_pickle_text_fields(file_path)
+            return {
+                "file_name": extracted.get("file_name", file_path.name),
+                "title": extracted.get("Title"),
+                "text": extracted.get("text"),
+                "creation_date": extracted.get("creation_date"),
+                "last_modified_date": extracted.get("last_modified_date"),
+                "source_file": str(file_path.relative_to(self.handle.path)),
+            }
         return dict(source[index])
 
     def get(self, index: int, split: str | None = None) -> UnifiedRecord:
@@ -792,14 +917,15 @@ class UnifiedDatasetView:
 
         if self.audit.dataset == "lc_quad_2":
             query = _to_text(row.get("question")) or _to_text(row.get("paraphrased_question")) or _to_text(row.get("NNQT_question"))
-            answer = row.get("answer")
-            if isinstance(answer, list) and len(answer) == 1:
-                answer = answer[0]
+            answer = _normalize_answer_value(row.get("answers"))
+            if _is_empty(answer):
+                answer = _normalize_answer_value(row.get("answer"))
             documents = [
                 {
                     "text": "\n".join(
                         part
                         for part in [
+                            f"Primary SPARQL: {_to_text(row.get('sparql'))}" if _to_text(row.get("sparql")) else None,
                             f"Wikidata SPARQL: {_to_text(row.get('sparql_wikidata'))}" if _to_text(row.get("sparql_wikidata")) else None,
                             f"DBpedia SPARQL: {_to_text(row.get('sparql_dbpedia18'))}" if _to_text(row.get("sparql_dbpedia18")) else None,
                             f"Template: {_to_text(row.get('template'))}" if _to_text(row.get("template")) else None,
@@ -807,8 +933,12 @@ class UnifiedDatasetView:
                         if part
                     ),
                     "title": _to_text(row.get("subgraph")) or "lc_quad_query",
-                    "doc_id": _to_text(row.get("uid")),
+                    "doc_id": _to_text(row.get("id")) or _to_text(row.get("uid")),
                     "metadata": {
+                        "language": row.get("language"),
+                        "kg_source": row.get("kg_source"),
+                        "answer_available": row.get("answer_available"),
+                        "answer_source": row.get("answer_source"),
                         "template_id": row.get("template_id"),
                         "template_index": row.get("template_index"),
                     },
@@ -856,6 +986,9 @@ class UnifiedDatasetView:
             )
 
         if self.audit.dataset == "qald_9_plus":
+            answer = _normalize_answer_value(row.get("answers"))
+            if _is_empty(answer):
+                answer = _to_text(row.get("link")) or _to_text(row.get("boolean")) or _to_text(row.get("result.query"))
             return UnifiedRecord(
                 dataset=self.audit.dataset,
                 artifact=self.audit.artifact,
@@ -865,19 +998,77 @@ class UnifiedDatasetView:
                 documents=(
                     [
                         {
-                            "text": _to_text(row.get("query.sparql")),
+                            "text": _to_text(row.get("sparql")) or _to_text(row.get("query.sparql")),
                             "title": "sparql_query",
                             "doc_id": _to_text(row.get("id")),
                             "metadata": {
                                 "language": row.get("language"),
-                                "type": row.get("type"),
+                                "kg_source": row.get("kg_source"),
+                                "answer_available": row.get("answer_available"),
+                                "answer_source": row.get("answer_source"),
+                                "type": row.get("types") or row.get("type"),
                             },
                         }
                     ]
-                    if _to_text(row.get("query.sparql"))
+                    if _to_text(row.get("sparql")) or _to_text(row.get("query.sparql"))
                     else []
                 ),
-                answer=_to_text(row.get("link")) or _to_text(row.get("boolean")) or _to_text(row.get("result.query")),
+                answer=answer,
+                native=row,
+            )
+
+        if self.audit.dataset == "omnieval" and self.audit.artifact == "corpus":
+            title = _to_text(row.get("title")) or _to_text(row.get("file_name"))
+            return UnifiedRecord(
+                dataset=self.audit.dataset,
+                artifact=self.audit.artifact,
+                split=target_split,
+                index=index,
+                query=None,
+                documents=[
+                    {
+                        "text": _to_text(row.get("text")),
+                        "title": title,
+                        "doc_id": _to_text(row.get("source_file")) or title,
+                        "metadata": {
+                            "file_name": row.get("file_name"),
+                            "creation_date": row.get("creation_date"),
+                            "last_modified_date": row.get("last_modified_date"),
+                            "source_file": row.get("source_file"),
+                        },
+                    }
+                ],
+                answer=None,
+                native=row,
+            )
+
+        if self.audit.dataset == "omnieval" and self.audit.artifact == "qa":
+            document_text = _to_text(row.get("relevant_passage"))
+            document_title = " / ".join(
+                part for part in [_to_text(row.get("topic_name")), _to_text(row.get("task_name"))] if part
+            ) or _to_text(row.get("source_file"))
+            documents = []
+            if document_text or document_title:
+                documents.append(
+                    {
+                        "text": document_text,
+                        "title": document_title,
+                        "doc_id": _to_text(row.get("source_file")),
+                        "metadata": {
+                            "topic_name": row.get("topic_name"),
+                            "task_name": row.get("task_name"),
+                            "source_file": row.get("source_file"),
+                        },
+                    }
+                )
+            return UnifiedRecord(
+                dataset=self.audit.dataset,
+                artifact=self.audit.artifact,
+                split=target_split,
+                index=index,
+                query=_to_text(row.get("question")),
+                documents=documents,
+                answer=_to_text(row.get("answer")),
                 native=row,
             )
 

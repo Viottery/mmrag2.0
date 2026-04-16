@@ -18,7 +18,7 @@
 
 ## 2. 当前总览
 
-当前共 `8` 项待补齐：
+当前共 `7` 项待补齐：
 
 1. `chemlit_qa:upstream_placeholder`
 2. `fintextqa:repo`
@@ -27,7 +27,6 @@
 5. `legalbench_rag:benchmark_placeholder`
 6. `lexrag:repo`
 7. `pdf_mvqa:repo`
-8. `wikipedia_image_qa:upstream_placeholder`
 
 ## 3. 分类说明
 
@@ -59,7 +58,6 @@
 - `chemlit_qa:upstream_placeholder`
 - `fintextqa:dataset_placeholder`
 - `legalbench_rag:benchmark_placeholder`
-- `wikipedia_image_qa:upstream_placeholder`
 
 ## 4. 逐项 TODO
 
@@ -191,23 +189,6 @@
    - 派生图像
 4. 接入统一入口并验证多模态访问
 
-### 4.8 `wikipedia_image_qa:upstream_placeholder`
-
-当前状态：
-
-- `placeholder`
-
-当前问题：
-
-- 还没有决定最终采用哪个上游版本
-
-下一步 TODO：
-
-1. 先确定具体数据源
-2. 确认是否公开、是否稳定、是否适合当前 benchmark 目标
-3. 更新 [datasets.yaml](/home/cxu/mmrag2/configs/datasets.yaml)
-4. 下载并接入统一入口
-
 ## 5. 推荐处理优先级
 
 建议优先顺序：
@@ -216,14 +197,12 @@
 2. `pdf_mvqa`
 3. `lexrag`
 4. `fintextqa`
-5. `wikipedia_image_qa`
-6. `chemlit_qa`
+5. `chemlit_qa`
 
 原因：
 
 - `legalbench_rag / pdf_mvqa / lexrag` 更接近“已有仓库但缺数据”，通常更容易继续推进
 - `fintextqa` 可能涉及额外获取限制
-- `wikipedia_image_qa` 先要定版本
 - `chemlit_qa` 当前上游仍最不稳定
 
 ## 6. 完成标准
@@ -239,4 +218,3 @@
 4. 已通过：
    - [test_unified_access.py](/home/cxu/mmrag2/scripts/test_unified_access.py)
    - [check_reference_only_documents.py](/home/cxu/mmrag2/scripts/check_reference_only_documents.py)
-
