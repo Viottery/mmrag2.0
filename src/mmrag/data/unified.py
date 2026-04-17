@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import ast
 import csv
 import json
 import pickletools
@@ -145,6 +146,20 @@ def _normalize_answer_value(value: Any) -> Any:
     if text is not None:
         return text
     return value
+
+
+def _maybe_literal(value: Any) -> Any:
+    if not isinstance(value, str):
+        return value
+    text = value.strip()
+    if not text:
+        return value
+    if text[0] not in "[{(":
+        return value
+    try:
+        return ast.literal_eval(text)
+    except Exception:
+        return value
 
 
 def _extract_path(payload: Any, path: tuple[str, ...]) -> Any:
@@ -332,6 +347,47 @@ def _extract_pickle_text_fields(file_path: Path) -> dict[str, str]:
     return extracted
 
 
+def _flatten_pdf_mvqa_document(
+    document_id: str,
+    payload: dict[str, Any],
+) -> dict[str, Any]:
+    page_info = payload.get("page_info") or {}
+    ordered_pages = sorted(page_info.items(), key=lambda item: item[0])
+    page_texts: list[str] = []
+    page_object_counts: dict[str, int] = {}
+    page_classes: dict[str, list[str]] = {}
+
+    for page_no, page_payload in ordered_pages:
+        objects = page_payload.get("objects") if isinstance(page_payload, dict) else None
+        if not isinstance(objects, dict):
+            continue
+        page_object_counts[str(page_no)] = len(objects)
+        class_names: list[str] = []
+        object_texts: list[str] = []
+        for object_id, obj_payload in sorted(objects.items(), key=lambda item: item[0]):
+            if not isinstance(obj_payload, dict):
+                continue
+            class_name = _to_text(obj_payload.get("class"))
+            if class_name:
+                class_names.append(class_name)
+            text = _to_text(obj_payload.get("text"))
+            if text:
+                object_texts.append(text)
+        if class_names:
+            page_classes[str(page_no)] = class_names
+        if object_texts:
+            page_texts.append(f"[Page {page_no}]\n" + "\n".join(object_texts))
+
+    return {
+        "document_id": document_id,
+        "page_count": len(page_info),
+        "page_numbers": [page_no for page_no, _ in ordered_pages],
+        "page_object_counts": page_object_counts,
+        "page_classes": page_classes,
+        "text": "\n\n".join(page_texts),
+    }
+
+
 class UnifiedDatasetView:
     def __init__(self, handle: DatasetHandle) -> None:
         self.handle = handle
@@ -351,6 +407,13 @@ class UnifiedDatasetView:
         return split_names[0]
 
     def split_names(self) -> list[str]:
+        if self.audit.dataset == "pdf_mvqa" and self.audit.artifact == "structured_documents":
+            split_dirs = [
+                path.name
+                for path in sorted(self.handle.path.iterdir())
+                if path.is_dir() and not path.name.startswith(".")
+            ]
+            return split_dirs
         if self.audit.dataset == "finragbench_v":
             return ["queries"]
         if self.audit.dataset == "lc_quad_2":
@@ -388,6 +451,8 @@ class UnifiedDatasetView:
             return None
 
     def _metadata_count(self, split: str) -> int | None:
+        if self.audit.dataset == "pdf_mvqa" and self.audit.artifact == "structured_documents":
+            return len(self._split_source(split))
         if self.audit.dataset == "finragbench_v":
             if split != "queries":
                 return 0
@@ -460,6 +525,30 @@ class UnifiedDatasetView:
         return None
 
     def _metadata_schema(self, split: str) -> dict[str, Any] | None:
+        if self.audit.dataset == "pdf_mvqa":
+            if self.audit.artifact == "qa_pairs":
+                return {
+                    "fields": [
+                        "Unnamed: 0",
+                        "id",
+                        "question",
+                        "answer_objt_id",
+                        "document_id",
+                        "page_rage",
+                        "context",
+                    ]
+                }
+            if self.audit.artifact == "structured_documents":
+                return {
+                    "fields": [
+                        "document_id",
+                        "page_count",
+                        "page_numbers",
+                        "page_object_counts",
+                        "page_classes",
+                        "text",
+                    ]
+                }
         if self.audit.dataset == "finragbench_v":
             return {
                 "fields": [
@@ -716,11 +805,31 @@ class UnifiedDatasetView:
                 rows.append(item)
         return rows
 
+    def _load_pdf_mvqa_document_split(self, split: str) -> list[dict[str, Any]]:
+        split_dir = self.handle.path / split
+        pkl_files = sorted(split_dir.glob("*.pkl"))
+        if not pkl_files:
+            return []
+
+        import pickle
+
+        with pkl_files[0].open("rb") as handle:
+            payload = pickle.load(handle)
+
+        rows: list[dict[str, Any]] = []
+        for document_id, document_payload in payload.items():
+            if not isinstance(document_payload, dict):
+                continue
+            rows.append(_flatten_pdf_mvqa_document(str(document_id), document_payload))
+        return rows
+
     def _split_source(self, split: str) -> Any:
         if split in self._split_cache:
             return self._split_cache[split]
 
-        if self.audit.dataset == "spiqa":
+        if self.audit.dataset == "pdf_mvqa" and self.audit.artifact == "structured_documents":
+            source = self._load_pdf_mvqa_document_split(split)
+        elif self.audit.dataset == "spiqa":
             source = self._load_spiqa_split(split)
         elif self.audit.dataset == "barexam_qa":
             source = self._load_barexam_split(split)
@@ -819,6 +928,58 @@ class UnifiedDatasetView:
     def get(self, index: int, split: str | None = None) -> UnifiedRecord:
         target_split = split or self._default_split()
         row = self.get_native(index, split=target_split)
+
+        if self.audit.dataset == "pdf_mvqa":
+            if self.audit.artifact == "qa_pairs":
+                answer_object_ids = _maybe_literal(row.get("answer_objt_id"))
+                page_range = _maybe_literal(row.get("page_rage"))
+                document_id = _to_text(row.get("document_id"))
+                return UnifiedRecord(
+                    dataset=self.audit.dataset,
+                    artifact=self.audit.artifact,
+                    split=target_split,
+                    index=index,
+                    query=_to_text(row.get("question")),
+                    documents=[
+                        {
+                            "text": _to_text(row.get("context")),
+                            "title": document_id,
+                            "doc_id": document_id,
+                            "metadata": {
+                                "document_id": document_id,
+                                "page_range": page_range,
+                                "answer_object_ids": answer_object_ids,
+                            },
+                        }
+                    ],
+                    answer=answer_object_ids,
+                    native=row,
+                )
+
+            if self.audit.artifact == "structured_documents":
+                document_id = _to_text(row.get("document_id"))
+                return UnifiedRecord(
+                    dataset=self.audit.dataset,
+                    artifact=self.audit.artifact,
+                    split=target_split,
+                    index=index,
+                    query=None,
+                    documents=[
+                        {
+                            "text": _to_text(row.get("text")),
+                            "title": document_id,
+                            "doc_id": document_id,
+                            "metadata": {
+                                "page_count": row.get("page_count"),
+                                "page_numbers": row.get("page_numbers"),
+                                "page_object_counts": row.get("page_object_counts"),
+                                "page_classes": row.get("page_classes"),
+                            },
+                        }
+                    ],
+                    answer=None,
+                    native=row,
+                )
 
         if self.audit.dataset == "spiqa":
             figure = row.get("figure") or {}

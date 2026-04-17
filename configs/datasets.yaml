@@ -365,10 +365,24 @@ datasets:
     modalities: [pdf, text, image, table]
     summary: Benchmark for multimodal information retrieval in PDF-based VQA.
     artifacts:
+      qa_pairs:
+        description: Official QA CSV files from the public Google Drive release.
+        loader: path
+        primary: true
+        source:
+          kind: manual
+          notes: Run scripts/download_pdf_mvqa.py to materialize the train and validation CSV files.
+      structured_documents:
+        description: Official post-processed document structure PKL files from the public Google Drive release.
+        loader: path
+        primary: false
+        source:
+          kind: manual
+          notes: Run scripts/download_pdf_mvqa.py to materialize the train and validation PKL files.
       repo:
         description: Public code and dataset release repository.
         loader: path
-        primary: true
+        primary: false
         source:
           kind: git_repo
           url: https://github.com/adlnlp/pdfmvqa.git

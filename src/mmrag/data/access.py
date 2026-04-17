@@ -570,7 +570,14 @@ class LocalDatasetCatalog:
                 examples=scan["examples"],
             )
 
-        if artifact.source.kind == "manual":
+        scan = self._scan_artifact_tree(artifact_dir)
+
+        if artifact.source.kind == "manual" and not (
+            scan["structured_files"]
+            or scan["archive_files"]
+            or scan["asset_files"]
+            or scan["payload_files"]
+        ):
             issues = ["Manual placeholder exists. The real upstream data still needs to be supplied."]
             return ArtifactAudit(
                 dataset=dataset_slug,
@@ -582,17 +589,16 @@ class LocalDatasetCatalog:
                 completeness="placeholder",
                 access_mode="placeholder",
                 load_mode="path",
-                size_bytes=sum(path.stat().st_size for path in artifact_dir.rglob("*") if path.is_file()),
-                file_count=sum(1 for path in artifact_dir.rglob("*") if path.is_file()),
+                size_bytes=scan["size_bytes"],
+                file_count=scan["file_count"],
                 structured_files=0,
                 archive_files=0,
                 asset_files=0,
                 issues=issues,
-                examples=[path.name for path in sorted(artifact_dir.iterdir())[:6]],
+                examples=scan["examples"],
             )
 
         if artifact.source.kind == "git_repo":
-            scan = self._scan_artifact_tree(artifact_dir)
             return ArtifactAudit(
                 dataset=dataset_slug,
                 artifact=artifact_name,
@@ -612,7 +618,6 @@ class LocalDatasetCatalog:
                 examples=scan["examples"],
             )
 
-        scan = self._scan_artifact_tree(artifact_dir)
         issues: list[str] = []
         access_mode = "path"
         load_mode = "path"
