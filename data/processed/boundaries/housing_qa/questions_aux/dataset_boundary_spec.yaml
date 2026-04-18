@@ -1,0 +1,107 @@
+version: 1
+name: housing_qa_questions_aux_housing_eviction_boundary
+dataset: housing_qa
+artifact: questions_aux
+reader:
+  name: housing_questions_aux
+  options:
+    statute_limit: 3
+boundary:
+  description: 美国住宅 landlord-tenant / eviction 法律问答，核心围绕住宅租赁关系中的驱逐规则、通知、送达、审理、判决与执行
+scoring:
+  hard_drop:
+    template:
+      - sell the property
+      - goes into foreclosure
+      - records automatically made inaccessible
+      - access to eviction records
+  positive_group_bonus: 0.6
+  negative_group_penalty: 0.3
+  positive_groups:
+    boundary_presence:
+      weight: 4.6
+      fields: [query, template]
+      terms:
+        - state/territory law regulating residential evictions
+        - regulating residential evictions
+        - residential evictions
+        - eviction law
+    eviction_core:
+      weight: 3.4
+      fields: [query, template, document]
+      terms:
+        - eviction
+        - evict
+        - unlawful detainer
+        - possession
+        - recover possession
+        - remove a tenant
+        - notice to vacate
+        - notice to quit
+        - writ of possession
+        - writ of eviction
+        - writ of restitution
+    process_and_service:
+      weight: 3.0
+      fields: [query, template, document]
+      terms:
+        - service
+        - served
+        - summons
+        - complaint
+        - hearing
+        - judgment
+        - appeal
+        - stayed
+        - stay of execution
+        - sheriff
+        - marshal
+        - constable
+    residential_tenancy_context:
+      weight: 1.8
+      fields: [query, template, title, document]
+      terms:
+        - landlord
+        - tenant
+        - residential
+        - rental
+        - lease
+        - premises
+        - dwelling
+  negative_groups:
+    foreclosure_and_sale:
+      weight: -2.6
+      fields: [query, template]
+      terms:
+        - foreclosure
+        - sell the property
+        - sale of the property
+        - purchaser
+        - buyer
+    record_access:
+      weight: -2.3
+      fields: [query, template]
+      terms:
+        - eviction records
+        - access to eviction records
+        - record sealing
+        - record sealed
+    landlord_taxonomy:
+      weight: -1.8
+      fields: [query, template]
+      terms:
+        - type(s) of landlord(s)
+        - different types of landlords
+        - mobile home landlords
+        - residential landlords generally
+  prototype:
+    enabled: false
+    weight: 8.0
+    fields: [query, template, document]
+    positive_texts: []
+    negative_texts: []
+  decision:
+    keep_min_score: 6.0
+    keep_min_positive_groups: 2
+    review_min_score: 3.0
+    review_min_positive_groups: 1

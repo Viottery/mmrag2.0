@@ -1,0 +1,125 @@
+version: 1
+name: bioasq_qa_biomedical_literature_boundary
+dataset: bioasq
+artifact: qa
+reader:
+  name: generic_unified
+  options:
+    dataset_slug: bioasq
+    artifact_name: qa
+    document_limit: 1
+    document_char_limit: 1600
+boundary:
+  description: 生物医学文献问答，核心是围绕基因、蛋白、疾病、治疗、分子机制与临床生医知识的文献支撑型 QA
+scoring:
+  positive_group_bonus: 0.5
+  negative_group_penalty: 0.3
+  positive_groups:
+    molecular_entities:
+      weight: 3.0
+      fields: [query, title, document]
+      terms:
+        - gene
+        - genes
+        - protein
+        - proteins
+        - receptor
+        - receptor
+        - rna
+        - mrna
+        - dna
+        - ligand
+        - pathway
+        - biomarker
+    disease_and_clinical:
+      weight: 3.0
+      fields: [query, title, document]
+      terms:
+        - disease
+        - syndrome
+        - cancer
+        - tumor
+        - infection
+        - patients
+        - clinical
+        - diagnosis
+        - symptoms
+        - treatment
+        - therapy
+        - disorder
+    broader_biomedical_context:
+      weight: 2.2
+      fields: [query, title, document]
+      terms:
+        - drug
+        - drugs
+        - hormone
+        - hormones
+        - metabolism
+        - cells
+        - human
+        - classification
+        - chromatography
+        - sarcoma
+        - carcinoma
+        - physiological
+    literature_style_bioqa:
+      weight: 2.2
+      fields: [query, answer, document]
+      terms:
+        - is
+        - are
+        - list
+        - interact
+        - secreted
+        - associated with
+        - involved in
+        - expressed
+        - human
+        - cells
+  negative_groups:
+    legal_context:
+      weight: -2.8
+      fields: [query, title, document]
+      terms:
+        - eviction
+        - landlord
+        - tenant
+        - writ
+        - statute
+        - hearing
+        - tribunal
+    entertainment_sports_context:
+      weight: -2.5
+      fields: [query, title, document]
+      terms:
+        - actor
+        - actress
+        - episode
+        - season
+        - football
+        - basketball
+        - album
+        - movie
+        - team
+    paper_rebuttal_context:
+      weight: -2.3
+      fields: [query, title, document]
+      terms:
+        - neurips
+        - iclr
+        - reviewer
+        - appendix
+        - ablation
+        - proposed method
+  prototype:
+    enabled: false
+    weight: 8.0
+    fields: [query, title, document]
+    positive_texts: []
+    negative_texts: []
+  decision:
+    keep_min_score: 5.0
+    keep_min_positive_groups: 2
+    review_min_score: 2.8
+    review_min_positive_groups: 1

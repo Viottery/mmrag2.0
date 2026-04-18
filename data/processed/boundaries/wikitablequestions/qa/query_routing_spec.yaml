@@ -1,0 +1,134 @@
+version: 1
+name: wikitablequestions_qa_query_routing_v1
+dataset: wikitablequestions
+artifact: qa
+reader:
+  name: generic_unified
+  options:
+    dataset_slug: wikitablequestions
+    artifact_name: qa
+    document_limit: 1
+    document_char_limit: 1600
+boundary:
+  description: 用于 query routing 的开放域表格问答可分子集，要求 query 明显表现出结构化表格操作倾向；开放域槽位词只用于辅助收紧
+analysis:
+  semantic_view_fields: [query]
+scoring:
+  positive_group_bonus: 0.5
+  negative_group_penalty: 0.3
+  positive_groups:
+    table_operation_intent:
+      role: modality
+      weight: 3.0
+      fields: [query]
+      terms:
+        - how many
+        - what was the total
+        - what is the total
+        - what is the number
+        - what was the number
+        - highest
+        - lowest
+        - most
+        - least
+        - first place
+        - top 10
+        - more than
+        - less than
+        - consecutive years
+    table_orientation:
+      role: modality
+      weight: 2.6
+      fields: [query]
+      terms:
+        - total
+        - rank
+        - ranking
+        - attendance
+        - population
+        - points
+        - score
+        - position
+    open_domain_table_slots:
+      role: semantic
+      weight: 2.8
+      fields: [query]
+      terms:
+        - country
+        - nation
+        - city
+        - team
+        - rider
+        - opponent
+        - year
+        - date
+        - season
+        - league
+        - medals
+        - gold
+        - silver
+        - bronze
+        - population
+        - attendance
+        - event
+        - hospital beds
+    open_domain_entities:
+      role: semantic
+      weight: 2.2
+      fields: [query]
+      terms:
+        - cyclists
+        - people
+        - americans
+        - hospital
+        - nations
+        - medals
+        - game
+  negative_groups:
+    paper_rebuttal_context:
+      weight: -2.8
+      fields: [query]
+      terms:
+        - neurips
+        - iclr
+        - appendix
+        - baseline
+        - ablation
+        - reviewer
+        - proposed method
+    biomedical_context:
+      weight: -2.5
+      fields: [query]
+      terms:
+        - disease
+        - protein
+        - cell
+        - clinical
+        - treatment
+        - syndrome
+        - patients
+    legal_context:
+      weight: -2.4
+      fields: [query]
+      terms:
+        - eviction
+        - tenant
+        - landlord
+        - statute
+        - writ
+  prototype:
+    enabled: false
+    weight: 8.0
+    fields: [query]
+    positive_texts: []
+    negative_texts: []
+  decision:
+    mode: query_routing
+    keep_min_score: 5.4
+    keep_min_positive_groups: 2
+    keep_min_query_positive_groups: 2
+    keep_min_query_positive_groups_by_role:
+      modality: 1
+    review_min_score: 2.8
+    review_min_positive_groups: 1
+    review_min_query_positive_groups: 1

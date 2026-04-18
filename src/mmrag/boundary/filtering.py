@@ -15,6 +15,8 @@ from typing import Any, Iterable, Iterator
 import pyarrow.parquet as pq
 import yaml
 
+from .analysis_views import iter_analysis_view_rows
+
 
 ROOT = Path(__file__).resolve().parents[3]
 OUTPUT_ROOT = ROOT / "outputs" / "boundary_filtering"
@@ -415,6 +417,69 @@ def iter_generic_unified(
             }
 
 
+def iter_analysis_view(
+    dataset_slug: str,
+    artifact_name: str,
+    include_splits: list[str] | None = None,
+    document_char_limit: int = 1600,
+    enable_visual_proxy: bool = False,
+    visual_proxy_model: str = "openai/clip-vit-base-patch32",
+    visual_proxy_top_k: int = 3,
+) -> Iterator[dict[str, Any]]:
+    for row in iter_analysis_view_rows(
+        dataset_slug=dataset_slug,
+        artifact_name=artifact_name,
+        include_splits=include_splits,
+        document_char_limit=document_char_limit,
+        enable_visual_proxy=enable_visual_proxy,
+        visual_proxy_model=visual_proxy_model,
+        visual_proxy_top_k=visual_proxy_top_k,
+    ):
+        yield row
+
+
+def iter_exported_boundary_records(
+    path: str,
+    include_splits: list[str] | None = None,
+) -> Iterator[dict[str, Any]]:
+    source_path = Path(path)
+    if not source_path.is_absolute():
+        source_path = ROOT / source_path
+    if not source_path.exists():
+        raise FileNotFoundError(f"Exported boundary-record path does not exist: {source_path}")
+
+    raw_payload = json.loads(source_path.read_text(encoding="utf-8"))
+    if not isinstance(raw_payload, list):
+        raise ValueError(f"Exported boundary records must be a JSON array: {source_path}")
+
+    allowed_splits = set(include_splits) if include_splits else None
+    for index, row in enumerate(raw_payload):
+        if not isinstance(row, dict):
+            continue
+        metadata = row.get("metadata") if isinstance(row.get("metadata"), dict) else {}
+        record_id = normalize_text(row.get("record_id")) or f"exported_row_{index}"
+        split = normalize_text(metadata.get("split")) or normalize_text(row.get("split"))
+        if not split:
+            parts = record_id.split("_")
+            if len(parts) >= 4:
+                split = parts[-2]
+        if allowed_splits and split not in allowed_splits:
+            continue
+
+        yield {
+            "record_id": record_id,
+            "dataset": normalize_text(row.get("dataset")),
+            "artifact": normalize_text(row.get("artifact")),
+            "split": split,
+            "query": normalize_text(row.get("question") or row.get("query")),
+            "template": normalize_text(row.get("template")),
+            "answer": normalize_text(row.get("answer")),
+            "title": normalize_text(row.get("document_title") or row.get("title")),
+            "document": normalize_text(row.get("document_text") or row.get("document")),
+            "metadata": metadata,
+        }
+
+
 def iter_scirgen_geo_queries(
     include_splits: list[str] | None = None,
     prefer_english: bool = True,
@@ -488,6 +553,8 @@ READERS = {
     "housing_questions_aux": iter_housing_questions_aux,
     "natural_questions_qa": iter_natural_questions,
     "generic_unified": iter_generic_unified,
+    "analysis_view": iter_analysis_view,
+    "exported_boundary_records": iter_exported_boundary_records,
     "scirgen_geo_queries": iter_scirgen_geo_queries,
 }
 

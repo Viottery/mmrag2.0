@@ -1,0 +1,132 @@
+version: 1
+name: barexam_qa_qa_query_routing_v1
+dataset: barexam_qa
+artifact: qa
+reader:
+  name: generic_unified
+  options:
+    dataset_slug: barexam_qa
+    artifact_name: qa
+    document_limit: 1
+    document_char_limit: 1200
+boundary:
+  description: 用于 query routing 的美国 bar exam doctrinal legal reasoning 子集，要求 query 同时暴露法律语义与 bar-style exam reasoning 形态
+analysis:
+  semantic_view_fields: [query]
+scoring:
+  positive_group_bonus: 0.5
+  negative_group_penalty: 0.3
+  positive_groups:
+    doctrinal_law_terms:
+      role: semantic
+      weight: 2.8
+      fields: [query]
+      terms:
+        - contract
+        - negligence
+        - evidence
+        - plaintiff
+        - defendant
+        - witness
+        - deed
+        - title
+        - warranty
+        - federal
+        - fourteenth amendment
+        - hearsay
+        - murder
+        - burglary
+        - battery
+        - assault
+        - easement
+        - landlord
+        - tenant
+        - remedy
+        - rights
+    bar_exam_reasoning_frame:
+      role: modality
+      weight: 3.0
+      fields: [query]
+      terms:
+        - which of the following
+        - most likely
+        - best defense
+        - trial judge
+        - court should
+        - should rule
+        - admissible
+        - inadmissible
+        - liable
+        - recover
+        - guilty
+        - convicted
+        - conviction
+        - exception
+    resolution_and_precedent_frame:
+      role: modality
+      weight: 2.4
+      fields: [query]
+      terms:
+        - should the court
+        - can recover
+        - not liable
+        - precedent
+        - answer sheet
+        - authority of case
+        - valid
+        - enforceable
+        - obligation of contracts clause
+  negative_groups:
+    australian_case_law_context:
+      weight: -2.8
+      fields: [query]
+      terms:
+        - in the case of
+        - new south wales
+        - commonwealth
+        - nswsc
+        - nswcca
+        - tasmania
+    housing_eviction_procedure:
+      weight: -2.4
+      fields: [query]
+      terms:
+        - eviction action
+        - notice to vacate
+        - unlawful detainer
+        - execution for possession
+        - residential evictions
+    biomedical_context:
+      weight: -2.3
+      fields: [query]
+      terms:
+        - protein
+        - biomarker
+        - syndrome
+        - receptor
+        - mutation
+    finance_context:
+      weight: -2.1
+      fields: [query]
+      terms:
+        - 银行
+        - 汇率
+        - 外汇储备
+        - 理财产品
+  prototype:
+    enabled: false
+    weight: 8.0
+    fields: [query]
+    positive_texts: []
+    negative_texts: []
+  decision:
+    mode: query_routing
+    keep_min_score: 5.4
+    keep_min_positive_groups: 2
+    keep_min_query_positive_groups: 2
+    keep_min_query_positive_groups_by_role:
+      semantic: 1
+      modality: 1
+    review_min_score: 2.8
+    review_min_positive_groups: 1
+    review_min_query_positive_groups: 1

@@ -1,0 +1,125 @@
+version: 1
+name: scirgen_geo_qa_query_routing_v1
+dataset: scirgen_geo
+artifact: qa
+reader:
+  name: scirgen_geo_queries
+  options:
+    prefer_english: true
+boundary:
+  description: 用于 query routing 的 geoscience dataset-centric QA 子集，要求 query 同时暴露地球科学/观测数据语义与 dataset-understanding 问法形态
+analysis:
+  semantic_view_fields: [query]
+scoring:
+  positive_group_bonus: 0.5
+  negative_group_penalty: 0.3
+  positive_groups:
+    geoscience_dataset_terms:
+      role: semantic
+      weight: 3.0
+      fields: [query]
+      terms:
+        - dataset
+        - datasets
+        - tibetan plateau
+        - qinghai-tibet plateau
+        - lake surface temperature
+        - hydrological
+        - hydrometeorological
+        - remote sensing
+        - thermal infrared
+        - oasis
+        - heihe river basin
+        - climate
+        - lake
+        - plateau
+    observation_and_model_terms:
+      role: semantic
+      weight: 2.6
+      fields: [query]
+      terms:
+        - temperature
+        - observations
+        - latent heat fluxes
+        - data collection
+        - simulate
+        - validate
+        - model
+        - time series
+        - alpine regions
+        - arid regions
+        - observational data
+    dataset_understanding_frame:
+      role: modality
+      weight: 2.8
+      fields: [query]
+      terms:
+        - what are the characteristics
+        - what is the primary objective
+        - procedural steps
+        - what procedures
+        - what factors
+        - what challenges
+        - how can
+        - why is there
+        - what leads to
+        - what are the primary causes
+        - how many
+    comparison_and_quantification:
+      role: modality
+      weight: 2.4
+      fields: [query]
+      terms:
+        - compare to
+        - compare
+        - how does the method
+        - how do
+        - how does
+        - what are the consequences
+        - what are the causes
+  negative_groups:
+    open_domain_table_context:
+      weight: -2.8
+      fields: [query]
+      terms:
+        - medals
+        - attendance
+        - points
+        - rank
+        - population
+        - hospital beds
+    legal_context:
+      weight: -2.5
+      fields: [query]
+      terms:
+        - in the case of
+        - plaintiff
+        - defendant
+        - eviction
+        - statute
+        - court
+    finance_context:
+      weight: -2.2
+      fields: [query]
+      terms:
+        - 银行
+        - 汇率
+        - 外汇储备
+        - 理财产品
+  prototype:
+    enabled: false
+    weight: 8.0
+    fields: [query]
+    positive_texts: []
+    negative_texts: []
+  decision:
+    mode: query_routing
+    keep_min_score: 5.4
+    keep_min_positive_groups: 2
+    keep_min_query_positive_groups: 2
+    keep_min_query_positive_groups_by_role:
+      semantic: 1
+      modality: 1
+    review_min_score: 2.8
+    review_min_positive_groups: 1
+    review_min_query_positive_groups: 1

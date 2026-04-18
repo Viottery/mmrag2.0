@@ -1,0 +1,143 @@
+version: 1
+name: scifact_claims_query_routing_v1
+dataset: scifact
+artifact: claims
+reader:
+  name: generic_unified
+  options:
+    dataset_slug: scifact
+    artifact_name: claims
+    document_limit: 1
+    document_char_limit: 1200
+boundary:
+  description: 用于 query routing 的 scientific claim verification 可分子集，要求 query 明显表现出科学主张陈述，而不是问答式提问
+analysis:
+  semantic_view_fields: [query]
+scoring:
+  positive_group_bonus: 0.5
+  negative_group_penalty: 0.3
+  positive_groups:
+    scientific_claim_entities:
+      role: semantic
+      weight: 2.8
+      fields: [query]
+      terms:
+        - patients
+        - patient
+        - cells
+        - cell
+        - cancer
+        - melanoma
+        - disease
+        - treatment
+        - therapy
+        - blood
+        - gene
+        - protein
+        - neurons
+        - macrophages
+        - vaccine
+        - adipocytes
+        - fibrosis
+        - radiation
+        - mutation
+    experimental_claim_context:
+      role: semantic
+      weight: 2.4
+      fields: [query]
+      terms:
+        - expression
+        - response
+        - hospitalization
+        - phosphorylation
+        - levels
+        - treatment outcome
+        - risk
+        - antibodies
+        - objective response
+    causal_association_claims:
+      role: modality
+      weight: 3.0
+      fields: [query]
+      terms:
+        - associated with
+        - increases
+        - increase
+        - decreases
+        - decrease
+        - results in
+        - result in
+        - no effect
+        - independent of
+        - alleviates
+        - receive no treatment
+        - maintained independent of
+        - descend from
+    declarative_claim_frame:
+      role: modality
+      weight: 2.4
+      fields: [query]
+      terms:
+        - patients with
+        - people with
+        - expression in
+        - exposure to
+        - capacity to
+        - eligibility is
+        - deficiency of
+        - blood levels of
+        - response to
+  negative_groups:
+    interrogative_qa_style:
+      weight: -2.8
+      fields: [query]
+      terms:
+        - who is
+        - who was
+        - when did
+        - when was
+        - where is
+        - where was
+        - how many
+        - what is
+        - what are
+        - which one
+    paper_rebuttal_context:
+      weight: -2.4
+      fields: [query]
+      terms:
+        - reviewer
+        - appendix
+        - baseline
+        - table 1
+        - figure 1
+    legal_context:
+      weight: -2.3
+      fields: [query]
+      terms:
+        - in the case of
+        - plaintiff
+        - defendant
+        - court
+        - statute
+    finance_context:
+      weight: -2.1
+      fields: [query]
+      terms:
+        - 银行
+        - 汇率
+        - 外汇储备
+  prototype:
+    enabled: false
+    weight: 8.0
+    fields: [query]
+    positive_texts: []
+    negative_texts: []
+  decision:
+    mode: query_routing
+    keep_min_score: 5.2
+    keep_min_positive_groups: 2
+    keep_min_query_positive_groups: 2
+    review_min_score: 2.8
+    review_min_positive_groups: 1
+    review_min_query_positive_groups: 1

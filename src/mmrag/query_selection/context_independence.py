@@ -1,10 +1,12 @@
 from __future__ import annotations
 
 import argparse
+import concurrent.futures
 import hashlib
 import json
 import os
 import re
+import sys
 import time
 import urllib.error
 import urllib.request
@@ -112,6 +114,7 @@ class LLMConfig:
     max_tokens: int = 700
     request_retries: int = 1
     response_format: str = "json_object"
+    max_concurrency: int = 1
 
 
 @dataclass
@@ -169,6 +172,11 @@ def write_jsonl(path: Path, rows: list[dict[str, Any]]) -> None:
     with path.open("w", encoding="utf-8") as handle:
         for row in rows:
             handle.write(json.dumps(row, ensure_ascii=False, default=json_default) + "\n")
+
+
+def emit_progress(message: str) -> None:
+    timestamp = time.strftime("%Y-%m-%d %H:%M:%S")
+    print(f"[progress {timestamp}] {message}", file=sys.stderr, flush=True)
 
 
 def json_default(value: Any) -> Any:
@@ -285,6 +293,7 @@ def load_pipeline_config(config_path: Path, output_root_override: Path | None = 
             max_tokens=int(llm_cfg.get("max_tokens", 700)),
             request_retries=int(llm_cfg.get("request_retries", 1)),
             response_format=str(llm_cfg.get("response_format", "json_object")),
+            max_concurrency=max(1, int(llm_cfg.get("max_concurrency", 1))),
         ),
         runtime=RuntimeConfig(
             output_root=Path(output_root),
@@ -653,9 +662,72 @@ def extract_chat_content(payload: dict[str, Any]) -> str:
     raise ValueError("Unable to extract text content from LLM response.")
 
 
+def judge_cluster_candidates(
+    *,
+    client: OpenAICompatibleClient,
+    job: DatasetJob,
+    prompt_config: PromptConfig,
+    candidates: list[dict[str, Any]],
+    cluster_id: int,
+    representative_indices: list[int],
+) -> dict[str, Any]:
+    judgment_rows: list[dict[str, Any]] = []
+    selected_row: dict[str, Any] | None = None
+    attempts_used = 0
+
+    for attempt_index, candidate_index in enumerate(representative_indices, start=1):
+        candidate = candidates[candidate_index]
+        messages = build_prompt_messages(candidate["query"], prompt_config)
+        raw_text = client.chat_json(messages)
+        judgment = parse_llm_judgment(raw_text, prompt_config)
+        attempts_used = attempt_index
+        log_row = {
+            "cluster_id": int(cluster_id),
+            "attempt_index": attempt_index,
+            "dataset": job.dataset,
+            "artifact": job.artifact,
+            "record_id": candidate["record_id"],
+            "query": candidate["query"],
+            "pass": judgment["pass"],
+            "cot": judgment["cot"],
+            "confidence": judgment["confidence"],
+            "context_dependency_type": judgment["context_dependency_type"],
+            "raw_response_text": raw_text,
+        }
+        judgment_rows.append(log_row)
+        if judgment["pass"]:
+            selected_row = {
+                "selection_index": None,
+                "cluster_id": int(cluster_id),
+                "representative_rank": attempt_index - 1,
+                "dataset": job.dataset,
+                "artifact": job.artifact,
+                "source_name": job.name,
+                "record_id": candidate["record_id"],
+                "split": candidate.get("split"),
+                "query": candidate["query"],
+                "cot": judgment["cot"],
+                "pass": True,
+                "confidence": judgment["confidence"],
+                "context_dependency_type": judgment["context_dependency_type"],
+                "source_jsonl": str(job.input_jsonl),
+            }
+            break
+
+    return {
+        "cluster_id": int(cluster_id),
+        "attempts_used": attempts_used,
+        "judgment_rows": judgment_rows,
+        "selected_row": selected_row,
+    }
+
+
 def run_dataset_job(job: DatasetJob, config: PipelineConfig) -> dict[str, Any]:
     output_dir = config.runtime.output_root / job.name
     output_dir.mkdir(parents=True, exist_ok=True)
+    emit_progress(
+        f"[{job.name}] loading candidates from {job.input_jsonl}"
+    )
     candidates = load_candidates(
         job=job,
         dedupe_queries=config.selection.dedupe_queries,
@@ -678,6 +750,7 @@ def run_dataset_job(job: DatasetJob, config: PipelineConfig) -> dict[str, Any]:
     write_json(output_dir / "run_config.json", run_config_payload)
 
     if not candidates:
+        emit_progress(f"[{job.name}] no candidate queries found; writing empty summary")
         summary = {
             "name": job.name,
             "dataset": job.dataset,
@@ -694,10 +767,16 @@ def run_dataset_job(job: DatasetJob, config: PipelineConfig) -> dict[str, Any]:
         write_json(output_dir / "prompt_preview.json", build_prompt_preview(config, candidates[0]["query"]))
 
     queries = [row["query"] for row in candidates]
+    emit_progress(f"[{job.name}] loaded {len(candidates)} candidate queries; building embeddings")
     embeddings, embedding_backend = embed_queries(queries, config.embedding)
+    emit_progress(f"[{job.name}] embeddings ready via `{embedding_backend}`; clustering queries")
     labels, clustering_backend = cluster_embeddings(embeddings, config.clustering)
     cluster_members = build_cluster_members(labels)
     cluster_ids = order_cluster_ids(cluster_members, config.clustering.cluster_visit_order)
+    emit_progress(
+        f"[{job.name}] clustering ready via `{clustering_backend}`; "
+        f"{len(cluster_ids)} clusters from {len(candidates)} candidates"
+    )
 
     representative_plan_rows: list[dict[str, Any]] = []
     cluster_summaries: list[dict[str, Any]] = []
@@ -732,6 +811,9 @@ def run_dataset_job(job: DatasetJob, config: PipelineConfig) -> dict[str, Any]:
             )
 
     write_jsonl(output_dir / "representative_plan.jsonl", representative_plan_rows)
+    emit_progress(
+        f"[{job.name}] representative plan written with {len(representative_plan_rows)} candidate judgments"
+    )
 
     selected_rows: list[dict[str, Any]] = []
     selection_index_rows: list[dict[str, Any]] = []
@@ -741,51 +823,62 @@ def run_dataset_job(job: DatasetJob, config: PipelineConfig) -> dict[str, Any]:
         client = OpenAICompatibleClient(config.llm)
         selected_limit = config.selection.max_queries_per_dataset
         cluster_summary_map = {row["cluster_id"]: row for row in cluster_summaries}
+        max_workers = min(max(1, config.llm.max_concurrency), max(1, len(cluster_ids)))
+        emit_progress(
+            f"[{job.name}] starting LLM judgments; target up to {selected_limit} selected queries "
+            f"with max_concurrency={max_workers}"
+        )
+        cluster_results: dict[int, dict[str, Any]] = {}
+        completed_clusters = 0
+        with concurrent.futures.ThreadPoolExecutor(max_workers=max_workers) as executor:
+            future_map = {
+                executor.submit(
+                    judge_cluster_candidates,
+                    client=client,
+                    job=job,
+                    prompt_config=config.prompt,
+                    candidates=candidates,
+                    cluster_id=cluster_id,
+                    representative_indices=cluster_representatives[cluster_id][
+                        : config.selection.max_candidates_per_cluster
+                    ],
+                ): cluster_id
+                for cluster_id in cluster_ids
+            }
+            for future in concurrent.futures.as_completed(future_map):
+                cluster_id = future_map[future]
+                cluster_results[cluster_id] = future.result()
+                completed_clusters += 1
+                if completed_clusters == 1 or completed_clusters % 25 == 0 or completed_clusters == len(cluster_ids):
+                    completed_judgments = sum(
+                        len(item["judgment_rows"]) for item in cluster_results.values()
+                    )
+                    completed_selected = sum(
+                        1 for item in cluster_results.values() if item.get("selected_row") is not None
+                    )
+                    emit_progress(
+                        f"[{job.name}] completed cluster judgments {completed_clusters}/{len(cluster_ids)} "
+                        f"({completed_selected} pass clusters, {completed_judgments} judgments)"
+                    )
+
         for cluster_id in cluster_ids:
             if len(selected_rows) >= selected_limit:
                 break
-            rep_indices = cluster_representatives[cluster_id][: config.selection.max_candidates_per_cluster]
-            for attempt_index, candidate_index in enumerate(rep_indices, start=1):
-                candidate = candidates[candidate_index]
-                messages = build_prompt_messages(candidate["query"], config.prompt)
-                raw_text = client.chat_json(messages)
-                judgment = parse_llm_judgment(raw_text, config.prompt)
-                log_row = {
-                    "cluster_id": int(cluster_id),
-                    "attempt_index": attempt_index,
-                    "dataset": job.dataset,
-                    "artifact": job.artifact,
-                    "record_id": candidate["record_id"],
-                    "query": candidate["query"],
-                    "pass": judgment["pass"],
-                    "cot": judgment["cot"],
-                    "confidence": judgment["confidence"],
-                    "context_dependency_type": judgment["context_dependency_type"],
-                    "raw_response_text": raw_text,
-                }
-                judgment_rows.append(log_row)
-                cluster_summary_map[cluster_id]["attempts_used"] = attempt_index
-                if judgment["pass"]:
-                    cluster_summary_map[cluster_id]["selected_record_id"] = candidate["record_id"]
-                    selected_row = {
-                        "selection_index": len(selected_rows),
-                        "cluster_id": int(cluster_id),
-                        "representative_rank": attempt_index - 1,
-                        "dataset": job.dataset,
-                        "artifact": job.artifact,
-                        "source_name": job.name,
-                        "record_id": candidate["record_id"],
-                        "split": candidate.get("split"),
-                        "query": candidate["query"],
-                        "cot": judgment["cot"],
-                        "pass": True,
-                        "confidence": judgment["confidence"],
-                        "context_dependency_type": judgment["context_dependency_type"],
-                        "source_jsonl": str(job.input_jsonl),
-                    }
-                    selected_rows.append(selected_row)
-                    selection_index_rows.append(selected_row)
-                    break
+            cluster_result = cluster_results[cluster_id]
+            judgment_rows.extend(cluster_result["judgment_rows"])
+            cluster_summary_map[cluster_id]["attempts_used"] = cluster_result["attempts_used"]
+            selected_row = cluster_result.get("selected_row")
+            if selected_row is not None:
+                cluster_summary_map[cluster_id]["selected_record_id"] = selected_row["record_id"]
+                selected_row["selection_index"] = len(selected_rows)
+                selected_rows.append(selected_row)
+                selection_index_rows.append(selected_row)
+                emit_progress(
+                    f"[{job.name}] selected query {len(selected_rows)}/{selected_limit} "
+                    f"from cluster {cluster_id}"
+                )
+    else:
+        emit_progress(f"[{job.name}] prepare-only mode; skipping LLM judgments")
 
     write_jsonl(output_dir / "selected_queries.jsonl", selected_rows)
     write_jsonl(output_dir / "selection_index.jsonl", selection_index_rows)
@@ -814,15 +907,26 @@ def run_dataset_job(job: DatasetJob, config: PipelineConfig) -> dict[str, Any]:
         },
     }
     write_json(output_dir / "summary.json", summary)
+    emit_progress(
+        f"[{job.name}] completed with {summary['selected_count']} selected, "
+        f"{summary['judgment_count']} judgments, {summary['cluster_count']} clusters"
+    )
     return summary
 
 
 def run_context_independence_pipeline(config: PipelineConfig) -> list[dict[str, Any]]:
     config.runtime.output_root.mkdir(parents=True, exist_ok=True)
     summaries = []
-    for job in config.jobs:
+    total_jobs = len(config.jobs)
+    emit_progress(
+        f"starting context-independence pipeline for {total_jobs} dataset(s); "
+        f"prepare_only={config.runtime.prepare_only}"
+    )
+    for job_index, job in enumerate(config.jobs, start=1):
+        emit_progress(f"dataset {job_index}/{total_jobs}: {job.name}")
         summaries.append(run_dataset_job(job, config))
     write_json(config.runtime.output_root / "all_summaries.json", summaries)
+    emit_progress(f"pipeline finished; wrote {len(summaries)} dataset summaries")
     return summaries
 
 

@@ -1,0 +1,174 @@
+version: 1
+name: natural_questions_qa_query_routing_v1
+dataset: natural_questions
+artifact: qa
+reader:
+  name: natural_questions_qa
+  options:
+    include_train: true
+    include_validation: true
+    document_mode: none
+boundary:
+  description: 用于 query routing 的开放域文本问答可分子集，要求 query 表现出开放域文本寻址倾向，且不体现更强的表格或垂域特征
+analysis:
+  semantic_view_fields: [query]
+scoring:
+  positive_group_bonus: 0.5
+  negative_group_penalty: 0.3
+  positive_groups:
+    open_domain_factoid_forms:
+      role: modality
+      weight: 2.8
+      fields: [query]
+      terms:
+        - who
+        - who is
+        - who was
+        - who are
+        - when
+        - when did
+        - when is
+        - when are
+        - when was
+        - when does
+        - where
+        - where is
+        - where was
+        - where are
+        - where did
+        - which
+        - how many
+        - how old
+        - how long
+        - how tall
+        - how big
+        - what is
+        - what are
+        - what does
+    entity_lookup_frames:
+      role: modality
+      weight: 2.2
+      fields: [query]
+      terms:
+        - what is the name of
+        - who sings
+        - who plays
+        - what is the capital of
+        - what is the name
+        - benefits of
+        - example of
+        - who are the actors
+    open_domain_topic_slots:
+      role: semantic
+      weight: 2.8
+      fields: [query]
+      terms:
+        - actor
+        - actors
+        - actress
+        - movie
+        - film
+        - song
+        - team
+        - country
+        - city
+        - capital
+        - season
+        - episode
+        - president
+        - goddess
+        - text
+        - surgery
+        - nominations
+        - soccer
+        - mythology
+        - university
+        - river
+    named_entity_like_slots:
+      role: semantic
+      weight: 2.2
+      fields: [query]
+      terms:
+        - first
+        - last episode
+        - most famous
+        - head of state
+        - walking dead
+        - game of thrones
+        - fast and furious
+        - jewish
+  negative_groups:
+    open_domain_table_context:
+      weight: -2.8
+      fields: [query]
+      terms:
+        - total
+        - rank
+        - ranking
+        - medals
+        - attendance
+        - hospital beds
+        - points
+        - score
+    legal_context:
+      weight: -2.6
+      fields: [query]
+      terms:
+        - in the case of
+        - plaintiff
+        - defendant
+        - eviction
+        - tenant
+        - landlord
+        - statute
+        - appeal
+        - court
+        - section
+    biomedical_context:
+      weight: -2.5
+      fields: [query]
+      terms:
+        - disease
+        - protein
+        - receptor
+        - syndrome
+        - patients
+        - biomarker
+        - mutation
+        - gene
+        - cancer
+    paper_rebuttal_context:
+      weight: -2.3
+      fields: [query]
+      terms:
+        - reviewer
+        - appendix
+        - ablation
+        - baseline
+        - proposed method
+        - table 1
+        - figure 1
+    finance_context:
+      weight: -2.2
+      fields: [query]
+      terms:
+        - 银行
+        - 汇率
+        - 外汇储备
+        - 理财产品
+        - capital market
+        - exchange rate
+  prototype:
+    enabled: false
+    weight: 8.0
+    fields: [query]
+    positive_texts: []
+    negative_texts: []
+  decision:
+    mode: query_routing
+    keep_min_score: 5.2
+    keep_min_positive_groups: 2
+    keep_min_query_positive_groups: 2
+    review_min_score: 2.8
+    review_min_positive_groups: 1
+    review_min_query_positive_groups: 1

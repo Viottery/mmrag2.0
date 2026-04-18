@@ -94,6 +94,10 @@ class ExperimentConfig:
     dataset_slug: str | None = None
     artifact_name: str | None = None
     record_builder: str = "generic_unified"
+    export_reader: str = "auto"
+    enable_visual_proxy: bool = False
+    visual_proxy_model: str = "openai/clip-vit-base-patch32"
+    visual_proxy_top_k: int = 3
 
 
 EXPERIMENTS = {
@@ -129,6 +133,58 @@ EXPERIMENTS = {
         dataset_slug="docvqa",
         artifact_name="qa",
         record_builder="docvqa_qa",
+    ),
+    "chartqa_qa": ExperimentConfig(
+        name="chartqa_qa",
+        sample_target=1800,
+        top_terms=220,
+        bucket_terms=60,
+        embedding_batch_size=32,
+        candidate_pool_target=10000,
+        dataset_slug="chartqa",
+        artifact_name="qa",
+        export_reader="analysis_view",
+        enable_visual_proxy=True,
+    ),
+    "scigraphqa_qa": ExperimentConfig(
+        name="scigraphqa_qa",
+        sample_target=1800,
+        top_terms=240,
+        bucket_terms=64,
+        embedding_batch_size=32,
+        candidate_pool_target=8000,
+        dataset_slug="scigraphqa",
+        artifact_name="qa",
+    ),
+    "mrag_bench_qa_and_corpus": ExperimentConfig(
+        name="mrag_bench_qa_and_corpus",
+        sample_target=1200,
+        top_terms=200,
+        bucket_terms=48,
+        embedding_batch_size=32,
+        candidate_pool_target=None,
+        dataset_slug="mrag_bench",
+        artifact_name="qa_and_corpus",
+    ),
+    "spiqa_dataset_repo": ExperimentConfig(
+        name="spiqa_dataset_repo",
+        sample_target=1800,
+        top_terms=240,
+        bucket_terms=64,
+        embedding_batch_size=32,
+        candidate_pool_target=12000,
+        dataset_slug="spiqa",
+        artifact_name="dataset_repo",
+    ),
+    "finragbench_v_dataset_repo": ExperimentConfig(
+        name="finragbench_v_dataset_repo",
+        sample_target=1600,
+        top_terms=220,
+        bucket_terms=56,
+        embedding_batch_size=32,
+        candidate_pool_target=None,
+        dataset_slug="finragbench_v",
+        artifact_name="dataset_repo",
     ),
     "omnieval_qa": ExperimentConfig(
         name="omnieval_qa",
@@ -658,6 +714,11 @@ def build_generic_unified_records(
     dataset_slug: str,
     artifact_name: str,
     candidate_pool_target: int | None,
+    *,
+    export_reader: str = "auto",
+    enable_visual_proxy: bool = False,
+    visual_proxy_model: str = "openai/clip-vit-base-patch32",
+    visual_proxy_top_k: int = 3,
 ) -> list[dict[str, Any]]:
     export_script = ROOT / "scripts" / "export_boundary_records.py"
     with tempfile.NamedTemporaryFile(suffix=".json", delete=False) as handle:
@@ -668,11 +729,19 @@ def build_generic_unified_records(
         str(export_script),
         dataset_slug,
         artifact_name,
+        "--reader",
+        export_reader,
         "--output-json",
         str(output_path),
     ]
     if candidate_pool_target is not None:
         command.extend(["--candidate-pool-target", str(candidate_pool_target)])
+    if enable_visual_proxy:
+        command.append("--enable-visual-proxy")
+    if visual_proxy_model:
+        command.extend(["--visual-proxy-model", visual_proxy_model])
+    if visual_proxy_top_k > 0:
+        command.extend(["--visual-proxy-top-k", str(visual_proxy_top_k)])
 
     subprocess.run(command, check=True)
     records = json.loads(output_path.read_text(encoding="utf-8"))
@@ -915,6 +984,10 @@ def build_records_for_experiment(config: ExperimentConfig) -> list[dict[str, Any
             dataset_slug=config.dataset_slug,
             artifact_name=config.artifact_name,
             candidate_pool_target=config.candidate_pool_target,
+            export_reader=config.export_reader,
+            enable_visual_proxy=config.enable_visual_proxy,
+            visual_proxy_model=config.visual_proxy_model,
+            visual_proxy_top_k=config.visual_proxy_top_k,
         )
     raise KeyError(f"Unknown record builder for experiment: {config.name}")
 

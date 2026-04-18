@@ -36,6 +36,9 @@ data/raw/**
 !data/raw/.gitkeep
 data/processed/**
 !data/processed/.gitkeep
+!data/processed/boundaries/
+!data/processed/boundaries/**/
+!data/processed/boundaries/**/*.yaml
 
 # Generated outputs, logs, and runtime files
 outputs/**

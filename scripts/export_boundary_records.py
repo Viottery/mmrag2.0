@@ -17,6 +17,12 @@ if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
 from mmrag.data import LocalDatasetCatalog
+from mmrag.boundary.analysis_views import (
+    AnalysisViewOptions,
+    analysis_row_to_boundary_record,
+    build_analysis_rows_from_unified_record,
+    supports_analysis_view,
+)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -33,6 +39,28 @@ def build_parser() -> argparse.ArgumentParser:
         "--output-json",
         required=True,
         help="Path to write the exported JSON array.",
+    )
+    parser.add_argument(
+        "--reader",
+        choices=["auto", "generic_unified", "analysis_view"],
+        default="auto",
+        help="Record export profile. `auto` enables analysis_view for supported visual datasets.",
+    )
+    parser.add_argument(
+        "--enable-visual-proxy",
+        action="store_true",
+        help="Enable the optional CLIP-based visual proxy for datasets such as ChartQA.",
+    )
+    parser.add_argument(
+        "--visual-proxy-model",
+        default="openai/clip-vit-base-patch32",
+        help="Model name or local path for the optional visual-text aligner.",
+    )
+    parser.add_argument(
+        "--visual-proxy-top-k",
+        type=int,
+        default=3,
+        help="Number of top visual proxy labels to keep when visual proxy is enabled.",
     )
     return parser
 
@@ -180,6 +208,54 @@ def boundary_record_from_unified(record: Any) -> dict[str, Any] | None:
     }
 
 
+def trim_records_evenly(records: list[dict[str, Any]], limit: int | None) -> list[dict[str, Any]]:
+    if limit is None or len(records) <= limit:
+        return records
+    return [records[index] for index in evenly_spaced_indices(len(records), limit)]
+
+
+def export_analysis_view_records(
+    dataset_slug: str,
+    artifact_name: str,
+    candidate_pool_target: int | None,
+    *,
+    enable_visual_proxy: bool,
+    visual_proxy_model: str,
+    visual_proxy_top_k: int,
+) -> list[dict[str, Any]]:
+    catalog = LocalDatasetCatalog()
+    view = catalog.open_unified(dataset_slug, artifact_name=artifact_name)
+    split_names = view.split_names()
+    options = AnalysisViewOptions(
+        document_char_limit=1600,
+        enable_visual_proxy=enable_visual_proxy,
+        visual_proxy_model=visual_proxy_model,
+        visual_proxy_top_k=visual_proxy_top_k,
+    )
+
+    records: list[dict[str, Any]] = []
+    split_counts = {split_name: view.count(split_name) for split_name in split_names}
+    total_count = sum(split_counts.values())
+    quotas: dict[str, int] | None = None
+    if candidate_pool_target is not None and total_count > candidate_pool_target:
+        quotas = split_quotas(split_counts, candidate_pool_target)
+
+    for split_name in split_names:
+        if quotas is None:
+            source_records = view.iter_records(split=split_name)
+            for record in source_records:
+                for row in build_analysis_rows_from_unified_record(record, options):
+                    records.append(analysis_row_to_boundary_record(row))
+            continue
+
+        for index in evenly_spaced_indices(split_counts[split_name], quotas.get(split_name, 0)):
+            record = view.get(index, split=split_name)
+            for row in build_analysis_rows_from_unified_record(record, options):
+                records.append(analysis_row_to_boundary_record(row))
+
+    return trim_records_evenly(records, candidate_pool_target)
+
+
 def export_generic_records(dataset_slug: str, artifact_name: str, candidate_pool_target: int | None) -> list[dict[str, Any]]:
     catalog = LocalDatasetCatalog()
     view = catalog.open_unified(dataset_slug, artifact_name=artifact_name)
@@ -317,6 +393,17 @@ def main() -> int:
         records = export_housing_questions(args.artifact)
     elif args.dataset == "scirgen_geo" and args.artifact == "qa":
         records = export_scirgen_geo()
+    elif args.reader == "analysis_view" or (
+        args.reader == "auto" and supports_analysis_view(args.dataset, args.artifact)
+    ):
+        records = export_analysis_view_records(
+            args.dataset,
+            args.artifact,
+            args.candidate_pool_target,
+            enable_visual_proxy=args.enable_visual_proxy,
+            visual_proxy_model=args.visual_proxy_model,
+            visual_proxy_top_k=args.visual_proxy_top_k,
+        )
     else:
         records = export_generic_records(args.dataset, args.artifact, args.candidate_pool_target)
 

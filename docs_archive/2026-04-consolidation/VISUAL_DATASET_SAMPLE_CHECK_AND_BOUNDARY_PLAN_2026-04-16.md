@@ -121,6 +121,20 @@
 
 - `chartqa` 是当前最明确**必须先引入视觉解析层**的数据集
 
+补充更新（基于 2026-04-16 当天的首轮 spec 优化）：
+
+- 当前已经补了一版 `chartqa` query routing spec，并做了两轮小样本 sanity check
+- 在 `100` 条样本上，当前结果约为：
+  - `keep = 79`
+  - `review = 19`
+  - `drop = 2`
+- 这说明：
+  - 作为 **query 收缩首版**，当前规则已经可用
+  - 但这并**不改变**本节关于“完整边界确认仍然需要视觉层”的判断
+- 也就是说：
+  - `chartqa` 现在可以先做第一版 query routing filtering
+  - 但如果要更稳地定义完整数据集边界，仍然应继续补 visual proxy / chart parsing
+
 ### 4.2 `docvqa`
 
 本地状态：
@@ -178,6 +192,25 @@
 结论：
 
 - `docvqa` **不需要额外视觉模型就可以进入当前主线**
+
+补充更新（基于 2026-04-16 当天的首轮 spec 优化）：
+
+- 当前已经补了一版 `docvqa` query routing spec，并做了失败样本修正
+- 在 `100` 条样本上，当前结果约为：
+  - `keep = 34`
+  - `review = 16`
+  - `drop = 50`
+- 这版结果比初版更合理，已经能覆盖：
+  - `heading`
+  - `deadline`
+  - `field / number`
+  - `who is receiving`
+  - `grant / award`
+  - `page-local extraction`
+- 同时会把偏 `scientific figure` 的问法压到 `drop`
+- 当前判断：
+  - **这已经是可继续扩大实验的首版**
+  - 后续还可以继续微调，但不再属于“方法不可用”的状态
 
 ### 4.3 `scigraphqa`
 

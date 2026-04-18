@@ -1,0 +1,150 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1290" height="636" viewBox="0 0 1290 636">
+<style>
+.title { font: 700 22px sans-serif; fill: #111827; }
+.subtitle { font: 12px sans-serif; fill: #4b5563; }
+.label { font: 12px sans-serif; fill: #111827; }
+.small { font: 11px sans-serif; fill: #374151; }
+.axis { stroke: #d1d5db; stroke-width: 1; }
+</style>
+<rect width="100%" height="100%" fill="#ffffff" />
+<text x="24" y="34" class="title">Query Context-Independence Sample Review Summary</text>
+<text x="24" y="56" class="subtitle">Green = final selected count; Red = failed judgments count; right-side text shows sampled counts and selected/cluster.</text>
+<text x="220" y="82" class="label">Selected count</text>
+<text x="650" y="82" class="label">Failed judgments</text>
+<text x="20" y="104" class="label">barexam_qa</text>
+<line x1="220" y1="100" x2="580" y2="100" class="axis" />
+<line x1="650" y1="100" x2="1010" y2="100" class="axis" />
+<rect x="220" y="93" width="50.60" height="14" fill="#10b981" rx="3" />
+<rect x="650" y="93" width="34.76" height="14" fill="#ef4444" rx="3" />
+<text x="588" y="104" class="small">140</text>
+<text x="1018" y="104" class="small">417</text>
+<text x="1038" y="104" class="small">sampled=100/100, failed_sampled=12, selected/cluster=0.292</text>
+<text x="20" y="132" class="label">bioasq</text>
+<line x1="220" y1="128" x2="580" y2="128" class="axis" />
+<line x1="650" y1="128" x2="1010" y2="128" class="axis" />
+<rect x="220" y="121" width="336.51" height="14" fill="#10b981" rx="3" />
+<rect x="650" y="121" width="2.33" height="14" fill="#ef4444" rx="3" />
+<text x="588" y="132" class="small">931</text>
+<text x="1018" y="132" class="small">28</text>
+<text x="1038" y="132" class="small">sampled=100/100, failed_sampled=12, selected/cluster=0.981</text>
+<text x="20" y="160" class="label">dochop_qa</text>
+<line x1="220" y1="156" x2="580" y2="156" class="axis" />
+<line x1="650" y1="156" x2="1010" y2="156" class="axis" />
+<rect x="220" y="149" width="328.19" height="14" fill="#10b981" rx="3" />
+<rect x="650" y="149" width="5.67" height="14" fill="#ef4444" rx="3" />
+<text x="588" y="160" class="small">908</text>
+<text x="1018" y="160" class="small">68</text>
+<text x="1038" y="160" class="small">sampled=100/100, failed_sampled=12, selected/cluster=0.946</text>
+<text x="20" y="188" class="label">housing_qa</text>
+<line x1="220" y1="184" x2="580" y2="184" class="axis" />
+<line x1="650" y1="184" x2="1010" y2="184" class="axis" />
+<rect x="220" y="177" width="40.48" height="14" fill="#10b981" rx="3" />
+<rect x="650" y="177" width="0.00" height="14" fill="#ef4444" rx="3" />
+<text x="588" y="188" class="small">112</text>
+<text x="1018" y="188" class="small">0</text>
+<text x="1038" y="188" class="small">sampled=100/100, failed_sampled=0, selected/cluster=1.000</text>
+<text x="20" y="216" class="label">natural_questions</text>
+<line x1="220" y1="212" x2="580" y2="212" class="axis" />
+<line x1="650" y1="212" x2="1010" y2="212" class="axis" />
+<rect x="220" y="205" width="350.96" height="14" fill="#10b981" rx="3" />
+<rect x="650" y="205" width="29.17" height="14" fill="#ef4444" rx="3" />
+<text x="588" y="216" class="small">971</text>
+<text x="1018" y="216" class="small">350</text>
+<text x="1038" y="216" class="small">sampled=100/100, failed_sampled=12, selected/cluster=0.971</text>
+<text x="20" y="244" class="label">omnieval</text>
+<line x1="220" y1="240" x2="580" y2="240" class="axis" />
+<line x1="650" y1="240" x2="1010" y2="240" class="axis" />
+<rect x="220" y="233" width="143.13" height="14" fill="#10b981" rx="3" />
+<rect x="650" y="233" width="37.93" height="14" fill="#ef4444" rx="3" />
+<text x="588" y="244" class="small">396</text>
+<text x="1018" y="244" class="small">455</text>
+<text x="1038" y="244" class="small">sampled=100/100, failed_sampled=12, selected/cluster=0.529</text>
+<text x="20" y="272" class="label">open_australian_legal_qa</text>
+<line x1="220" y1="268" x2="580" y2="268" class="axis" />
+<line x1="650" y1="268" x2="1010" y2="268" class="axis" />
+<rect x="220" y="261" width="229.88" height="14" fill="#10b981" rx="3" />
+<rect x="650" y="261" width="14.92" height="14" fill="#ef4444" rx="3" />
+<text x="588" y="272" class="small">636</text>
+<text x="1018" y="272" class="small">179</text>
+<text x="1038" y="272" class="small">sampled=100/100, failed_sampled=12, selected/cluster=0.800</text>
+<text x="20" y="300" class="label">scidqa</text>
+<line x1="220" y1="296" x2="580" y2="296" class="axis" />
+<line x1="650" y1="296" x2="1010" y2="296" class="axis" />
+<rect x="220" y="289" width="57.47" height="14" fill="#10b981" rx="3" />
+<rect x="650" y="289" width="6.50" height="14" fill="#ef4444" rx="3" />
+<text x="588" y="300" class="small">159</text>
+<text x="1018" y="300" class="small">78</text>
+<text x="1038" y="300" class="small">sampled=100/100, failed_sampled=12, selected/cluster=0.704</text>
+<text x="20" y="328" class="label">scifact</text>
+<line x1="220" y1="324" x2="580" y2="324" class="axis" />
+<line x1="650" y1="324" x2="1010" y2="324" class="axis" />
+<rect x="220" y="317" width="41.20" height="14" fill="#10b981" rx="3" />
+<rect x="650" y="317" width="0.75" height="14" fill="#ef4444" rx="3" />
+<text x="588" y="328" class="small">114</text>
+<text x="1018" y="328" class="small">9</text>
+<text x="1038" y="328" class="small">sampled=100/100, failed_sampled=9, selected/cluster=0.942</text>
+<text x="20" y="356" class="label">scirgen_geo</text>
+<line x1="220" y1="352" x2="580" y2="352" class="axis" />
+<line x1="650" y1="352" x2="1010" y2="352" class="axis" />
+<rect x="220" y="345" width="360.00" height="14" fill="#10b981" rx="3" />
+<rect x="650" y="345" width="2.00" height="14" fill="#ef4444" rx="3" />
+<text x="588" y="356" class="small">996</text>
+<text x="1018" y="356" class="small">24</text>
+<text x="1038" y="356" class="small">sampled=100/100, failed_sampled=12, selected/cluster=0.996</text>
+<text x="20" y="384" class="label">wikitablequestions</text>
+<line x1="220" y1="380" x2="580" y2="380" class="axis" />
+<line x1="650" y1="380" x2="1010" y2="380" class="axis" />
+<rect x="220" y="373" width="286.63" height="14" fill="#10b981" rx="3" />
+<rect x="650" y="373" width="27.67" height="14" fill="#ef4444" rx="3" />
+<text x="588" y="384" class="small">793</text>
+<text x="1018" y="384" class="small">332</text>
+<text x="1038" y="384" class="small">sampled=100/100, failed_sampled=12, selected/cluster=0.807</text>
+<text x="20" y="412" class="label">chartqa</text>
+<line x1="220" y1="408" x2="580" y2="408" class="axis" />
+<line x1="650" y1="408" x2="1010" y2="408" class="axis" />
+<rect x="220" y="401" width="305.06" height="14" fill="#10b981" rx="3" />
+<rect x="650" y="401" width="85.44" height="14" fill="#ef4444" rx="3" />
+<text x="588" y="412" class="small">844</text>
+<text x="1018" y="412" class="small">1025</text>
+<text x="1038" y="412" class="small">sampled=100/100, failed_sampled=12, selected/cluster=0.844</text>
+<text x="20" y="440" class="label">docvqa</text>
+<line x1="220" y1="436" x2="580" y2="436" class="axis" />
+<line x1="650" y1="436" x2="1010" y2="436" class="axis" />
+<rect x="220" y="429" width="277.23" height="14" fill="#10b981" rx="3" />
+<rect x="650" y="429" width="135.95" height="14" fill="#ef4444" rx="3" />
+<text x="588" y="440" class="small">767</text>
+<text x="1018" y="440" class="small">1631</text>
+<text x="1038" y="440" class="small">sampled=100/100, failed_sampled=12, selected/cluster=0.767</text>
+<text x="20" y="468" class="label">finragbench_v</text>
+<line x1="220" y1="464" x2="580" y2="464" class="axis" />
+<line x1="650" y1="464" x2="1010" y2="464" class="axis" />
+<rect x="220" y="457" width="42.29" height="14" fill="#10b981" rx="3" />
+<rect x="650" y="457" width="50.43" height="14" fill="#ef4444" rx="3" />
+<text x="588" y="468" class="small">117</text>
+<text x="1018" y="468" class="small">605</text>
+<text x="1038" y="468" class="small">sampled=100/100, failed_sampled=12, selected/cluster=0.201</text>
+<text x="20" y="496" class="label">mrag_bench</text>
+<line x1="220" y1="492" x2="580" y2="492" class="axis" />
+<line x1="650" y1="492" x2="1010" y2="492" class="axis" />
+<rect x="220" y="485" width="3.98" height="14" fill="#10b981" rx="3" />
+<rect x="650" y="485" width="4.75" height="14" fill="#ef4444" rx="3" />
+<text x="588" y="496" class="small">11</text>
+<text x="1018" y="496" class="small">57</text>
+<text x="1038" y="496" class="small">sampled=11/100, failed_sampled=12, selected/cluster=0.204</text>
+<text x="20" y="524" class="label">scigraphqa</text>
+<line x1="220" y1="520" x2="580" y2="520" class="axis" />
+<line x1="650" y1="520" x2="1010" y2="520" class="axis" />
+<rect x="220" y="513" width="222.29" height="14" fill="#10b981" rx="3" />
+<rect x="650" y="513" width="360.00" height="14" fill="#ef4444" rx="3" />
+<text x="588" y="524" class="small">615</text>
+<text x="1018" y="524" class="small">4319</text>
+<text x="1038" y="524" class="small">sampled=100/100, failed_sampled=12, selected/cluster=0.615</text>
+<text x="20" y="552" class="label">spiqa</text>
+<line x1="220" y1="548" x2="580" y2="548" class="axis" />
+<line x1="650" y1="548" x2="1010" y2="548" class="axis" />
+<rect x="220" y="541" width="334.34" height="14" fill="#10b981" rx="3" />
+<rect x="650" y="541" width="76.02" height="14" fill="#ef4444" rx="3" />
+<text x="588" y="552" class="small">925</text>
+<text x="1018" y="552" class="small">912</text>
+<text x="1038" y="552" class="small">sampled=100/100, failed_sampled=12, selected/cluster=0.925</text>
+</svg>

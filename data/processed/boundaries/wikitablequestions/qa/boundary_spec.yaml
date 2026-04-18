@@ -1,0 +1,108 @@
+version: 1
+name: wikitablequestions_qa_open_domain_table_boundary
+dataset: wikitablequestions
+artifact: qa
+reader:
+  name: generic_unified
+  options:
+    dataset_slug: wikitablequestions
+    artifact_name: qa
+    document_limit: 1
+    document_char_limit: 1600
+boundary:
+  description: 开放域结构化表格问答，核心是对 Wikipedia 风格表格做查找、比较、排序、计数与聚合
+scoring:
+  positive_group_bonus: 0.6
+  negative_group_penalty: 0.3
+  positive_groups:
+    table_structure:
+      weight: 3.2
+      fields: [title, document]
+      terms:
+        - tsv
+        - rank
+        - total
+        - score
+        - points
+        - position
+        - date
+        - year
+        - location
+        - country
+        - population
+        - result
+        - opponent
+    table_qa_operations:
+      weight: 2.8
+      fields: [query]
+      terms:
+        - how many
+        - what was the total
+        - which country
+        - which nation
+        - what is the number
+        - what was the number
+        - how long
+        - what year
+        - who had the most
+        - what was the top
+        - first place
+    row_column_semantics:
+      weight: 2.0
+      fields: [document, query]
+      terms:
+        - team
+        - city
+        - rider
+        - driver
+        - nation
+        - season
+        - league
+        - album
+        - chart
+        - medals
+        - silver
+        - bronze
+  negative_groups:
+    paper_rebuttal_context:
+      weight: -2.8
+      fields: [query, title, document]
+      terms:
+        - neurips
+        - iclr
+        - appendix
+        - baseline
+        - ablation
+        - reviewer
+        - proposed method
+    biomedical_context:
+      weight: -2.5
+      fields: [query, title, document]
+      terms:
+        - disease
+        - protein
+        - cell
+        - clinical
+        - treatment
+        - syndrome
+        - patients
+    legal_context:
+      weight: -2.4
+      fields: [query, title, document]
+      terms:
+        - eviction
+        - tenant
+        - landlord
+        - statute
+        - writ
+  prototype:
+    enabled: false
+    weight: 8.0
+    fields: [query, title, document]
+    positive_texts: []
+    negative_texts: []
+  decision:
+    keep_min_score: 5.8
+    keep_min_positive_groups: 2
+    review_min_score: 3.2
+    review_min_positive_groups: 1

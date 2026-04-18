@@ -1,0 +1,156 @@
+version: 1
+name: natural_questions_qa_actor_screen_boundary
+dataset: natural_questions
+artifact: qa
+reader:
+  name: natural_questions_qa
+  options:
+    include_train: true
+    include_validation: true
+    max_tokens: 120
+    document_mode: none
+boundary:
+  description: 演员影视领域相关问答
+scoring:
+  positive_group_bonus: 0.8
+  negative_group_penalty: 0.2
+  positive_groups:
+    screen_work_terms:
+      weight: 2.8
+      fields: [query, title, document]
+      terms:
+        - film
+        - movie
+        - television
+        - tv series
+        - television series
+        - episode
+        - season
+        - sitcom
+        - drama series
+        - animated film
+        - animated series
+        - miniseries
+    actor_role_terms:
+      weight: 3.2
+      fields: [query, title, document]
+      terms:
+        - actor
+        - actress
+        - cast
+        - starred
+        - starring
+        - portrayed
+        - played by
+        - plays
+        - character
+        - director
+        - directed
+        - screenwriter
+        - producer
+    entertainment_entity_terms:
+      weight: 2.2
+      fields: [query, title, document]
+      terms:
+        - hollywood
+        - box office
+        - imdb
+        - academy award
+        - oscar
+        - emmy
+        - soundtrack
+        - sequel
+        - franchise
+        - premiere
+        - release date
+    biographical_screen_context:
+      weight: 1.5
+      fields: [query, title]
+      terms:
+        - who played
+        - who voices
+        - who directed
+        - when did season
+        - what movie
+        - what film
+        - what episode
+        - what television series
+        - cast of
+        - starred in
+  negative_groups:
+    music_domain:
+      weight: -2.8
+      fields: [query, title, document]
+      terms:
+        - song
+        - album
+        - band
+        - singer
+        - musician
+        - track
+        - music video
+        - single
+        - discography
+        - rock band
+    sports_and_teams:
+      weight: -2.4
+      fields: [query, title, document]
+      terms:
+        - football
+        - basketball
+        - baseball
+        - soccer
+        - nfl
+        - nba
+        - mlb
+        - olympics
+        - team
+        - coach
+    geography_and_politics:
+      weight: -2.1
+      fields: [query, title, document]
+      terms:
+        - country
+        - capital
+        - river
+        - mountain
+        - president
+        - prime minister
+        - election
+        - parliament
+        - state
+        - province
+    science_and_medicine:
+      weight: -2.2
+      fields: [query, title, document]
+      terms:
+        - chemical
+        - disease
+        - symptoms
+        - protein
+        - species
+        - cell
+        - bacteria
+        - planet
+        - galaxy
+        - physics
+  prototype:
+    enabled: true
+    weight: 8.0
+    fields: [query, title, document]
+    positive_texts:
+      - who played the main character in a film or television series actor actress cast portrayed character
+      - when is the last episode of a television season tv series episode season premiere finale
+      - who directed the movie and who starred in the film director starring cast box office release
+      - what actor appeared in the show and what character did they play television series actor character cast
+      - filmography of an actor actress movie television screenwriter producer hollywood
+    negative_texts:
+      - what is the capital of a country or where is the river mountain located geography question
+      - who won the football basketball baseball game sports team coach league standings
+      - what disease causes symptoms medicine biology protein cell bacteria question
+      - who is the president or what happened in an election politics government parliament
+  decision:
+    keep_min_score: 7.0
+    keep_min_positive_groups: 2
+    review_min_score: 4.2
+    review_min_positive_groups: 1

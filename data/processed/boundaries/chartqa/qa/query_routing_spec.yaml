@@ -3,13 +3,11 @@ name: chartqa_qa_query_routing_v1
 dataset: chartqa
 artifact: qa
 reader:
-  name: analysis_view
+  name: exported_boundary_records
   options:
-    dataset_slug: chartqa
-    artifact_name: qa
-    document_char_limit: 1200
+    path: outputs/chartqa_visual_pipeline/chartqa_boundary_records.json
 boundary:
-  description: 用于 query routing 的 chart reasoning 子集；当前 spec 只负责 query 收缩，完整 first-pass boundary 仍建议结合视觉代理或更强的 chart parsing
+  description: 用于 query routing 的 chart reasoning 子集；当前 spec 直接消费 export 阶段生成的 visual-proxy records，使 filtering 与 boundary experiment 使用同一份 chart 代理视图
 analysis:
   semantic_view_fields: [query]
 scoring:

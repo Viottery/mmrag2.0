@@ -1,100 +1,141 @@
-# Dataset Inventory
+# 数据集盘点与访问
 
-本文件记录当前工作区 `data/raw/` 的真实本地状态。这里的结论基于 `audit` 审计结果，而不是简单的“目录是否存在”。
+## 1. 文档目标
 
-更新时间：`2026-03-22`  
-检查范围：`/home/cxu/mmrag2/data/raw`
+这份文档统一整理当前数据集盘点、完整性、模态、访问方式和待补齐情况。
 
-## 概览
+它替代之前分散的：
 
-- `data/raw/` 当前总占用约 `341G`
-- 已登记 artifact 总数：`34`
-- 状态统计：`ready 33 / manual 1`
-- 完整性统计：`standardized 14 / raw 12 / repo_only 4 / placeholder 3 / missing 1`
+- 下载完整性修复手册
+- 多模态调用手册
+- 统一访问说明
+- 临时待办清单
 
-需要注意：
+## 2. 当前总体结论
 
-- `status = ready` 只表示本地目录存在
-- 真正可不可以稳定读取，要看 `completeness` 与 `access_mode`
-- 统一以 `python3 scripts/mmrag_data.py audit` 为准，不再以 `status` 作为“完整下载”的判断依据
+当前数据集可以按四类理解：
 
-## 完整性分级
+1. 已完整，且可直接进入统一访问与分析流程
+2. 本地已有数据本体，但仍需标准化或整理
+3. 只有 repo / snapshot / 占位，不等于 benchmark 数据本体
+4. 仍缺失或上游尚未锁定
 
-- `standardized`：目录中存在 `hf_saved/`，可以直接用 Hugging Face `load_from_disk` 读取
-- `raw`：数据本体已经在本地，但仍保留上游原始结构，如 parquet 快照、压缩包或文件集
-- `repo_only`：只有代码仓库，不是 benchmark 数据本体
-- `placeholder`：只有占位目录，真实数据尚未补齐
-- `missing`：本地完全未提供，通常是 gated 或手工源
+## 3. 模态视角下的当前划分
 
-## 可直接结构化读取
+### 3.1 纯文本或文本主导
 
-这些 artifact 已经是 `standardized`，适合直接给外部程序消费。
+这类数据集是当前 query-routing 主线的主要推进对象。
 
-| Dataset | Artifact | Size | Access | Load |
-|---|---|---:|---|---|
-| `bioasq` | `qa` | `197M` | `hf_saved` | `hf_saved` |
-| `bioasq` | `corpus` | `138M` | `hf_saved` | `hf_saved` |
-| `chartqa` | `qa` | `1.3G` | `hf_saved` | `hf_saved` |
-| `dochop_qa` | `qa` | `185M` | `hf_saved` | `hf_saved` |
-| `docvqa` | `qa` | `34G` | `hf_saved` | `hf_saved` |
-| `open_australian_legal_qa` | `qa` | `13M` | `hf_saved` | `hf_saved` |
-| `open_australian_legal_qa` | `corpus` | `8.7G` | `hf_saved` | `hf_saved` |
-| `qald_9_plus` | `qa` | `42M` | `hf_saved` | `hf_saved` |
-| `scidqa` | `qa` | `2.1M` | `hf_saved` | `hf_saved` |
-| `scifact` | `corpus` | `7.6M` | `hf_saved` | `hf_saved` |
-| `scifact` | `claims` | `285K` | `hf_saved` | `hf_saved` |
-| `scigraphqa` | `qa` | `1.5G` | `hf_saved` | `hf_saved` |
-| `scirgen_geo` | `qa` | `192M` | `hf_saved` | `hf_saved` |
-| `wikitablequestions` | `qa` | `47M` | `hf_saved` | `hf_saved` |
+### 3.2 表格或表文混合
 
-## 已有数据本体，但仍是原始快照
+这类数据集中，部分已经可以进入边界与 query 收缩主流程，典型如：
 
-这些 artifact 已经下载到了本地，但还没有被统一标准化。
+- `wikitablequestions`
+- `scidqa`
+- `dochop_qa`
 
-| Dataset | Artifact | Size | Access | Load | Notes |
-|---|---|---:|---|---|---|
-| `barexam_qa` | `qa` | `1.4G` | `file_bundle` | `path` | CSV/zip/原始文件集 |
-| `barexam_qa` | `passages` | `1.4G` | `file_bundle` | `path` | TSV/zip/原始文件集 |
-| `housing_qa` | `questions` | `3.8G` | `file_bundle` | `tsv` | 可按 TSV 直接加载 |
-| `housing_qa` | `questions_aux` | `3.8G` | `file_bundle` | `tsv` | 可按 TSV 直接加载 |
-| `housing_qa` | `statutes` | `3.8G` | `file_bundle` | `tsv` | 可按 TSV 直接加载 |
-| `lc_quad_2` | `qa` | `3.7M` | `archive_bundle` | `path` | 仍是上游压缩包 |
-| `mrag_bench` | `qa_and_corpus` | `4.0G` | `structured_snapshot` | `parquet` | parquet 快照，可直接加载 |
-| `natural_questions` | `qa` | `54G` | `structured_snapshot` | `parquet` | parquet 快照，可直接加载 |
-| `omnieval` | `qa` | `13M` | `structured_snapshot` | `json` | JSON 分层目录，可统一读取 |
-| `omnieval` | `corpus` | `977M` | `file_bundle` | `path` | 本地 `.pkl` 文档库，按需解析 |
-| `spiqa` | `dataset_repo` | `31G` | `file_bundle` | `json` | 图像与 JSON 已齐，可通过统一入口访问 |
-| `finragbench_v` | `dataset_repo` | `188G` | `file_bundle` | `path` | 原始文件包已完整，可通过统一入口访问 |
+### 3.3 视觉或图文混合
 
-## 仅仓库或占位，不是 benchmark 数据本体
+这类数据集需要进一步分层处理，详见：
 
-| Dataset | Artifact | Size | Completeness | Notes |
-|---|---|---:|---|---|
-| `fintextqa` | `repo` | `16M` | `repo_only` | 本地只有代码仓库 |
-| `fintextqa` | `dataset_placeholder` | `1.2K` | `placeholder` | 数据本体尚未补齐 |
-| `legalbench_rag` | `repo` | `173K` | `repo_only` | 本地只有代码仓库 |
-| `legalbench_rag` | `benchmark_placeholder` | `1.3K` | `placeholder` | benchmark 数据尚未补齐 |
-| `lexrag` | `repo` | `52M` | `repo_only` | 本地只有项目仓库 |
-| `pdf_mvqa` | `repo` | `34K` | `repo_only` | 本地只有项目仓库 |
+- [VISUAL_AND_GRAPH_BOUNDARY_PLAN.md](/home/cxu/mmrag2/docs/VISUAL_AND_GRAPH_BOUNDARY_PLAN.md)
 
-## 仍缺失的数据
+### 3.4 图谱数据集
 
-| Dataset | Artifact | Status | 原因 |
-|---|---|---|---|
-| `chemlit_qa` | `upstream_placeholder` | `manual` | 尚未提供正式本地数据源 |
+图谱数据集当前重点是：
 
-## 当前结论
+- 统一标准化
+- 确认是否需要 graph dump 作为交付支撑
 
-1. 适合直接统一读取的主力数据，应该优先从 `standardized` 和 `raw + 可结构化加载` 两组里选。
-2. `BioASQ` 与 `OmniEval` 已经完成本地落盘和入口接入，不再属于“待下载”状态。
-3. 当前唯一真正缺失的数据本体是 `chemlit_qa`。
-4. `repo_only` 和 `placeholder` 这两组仍不能当作 benchmark 数据本体使用。
+## 4. 完整性分级
 
-## 建议的下游接入策略
+### 4.1 已完整且可直接使用
 
-1. 先用 `audit` 过滤，只消费 `standardized` 或 `raw`。
-2. 对 `structured_snapshot` 和 `hf_saved`，直接走统一 Python 接口读取。
-3. 对 `file_bundle`、`archive_bundle`，先通过统一接口拿到本地路径和 manifest，再写专项标准化逻辑。
-4. 对 `repo_only`、`placeholder`、`missing`，下游程序默认跳过并记告警。
+代表性结论：
 
-统一访问接口说明见：[DATA_ACCESS_INTERFACE.md](/home/cxu/mmrag2/docs/DATA_ACCESS_INTERFACE.md)
+- SPIQA 附件已补齐
+- FinRAGBench-V 附件已补齐
+- 多个主线数据集已可通过统一接口访问
+
+### 4.2 已有数据本体，但仍需标准化整理
+
+这类数据集的问题通常不是“没下载”，而是：
+
+- 还没有整理成统一 benchmark payload
+- 仍保留为原始 snapshot 或原始包形态
+
+### 4.3 仅有 repo 或 placeholder
+
+这类集合当前不能直接视为 benchmark 数据本体。
+
+### 4.4 仍缺失或未锁定
+
+当前仍需要继续处理的代表性集合包括：
+
+- `FinTextQA`
+- `LegalBench-RAG`
+- `PDF-MVQA`
+- `ChemLit-QA`
+- `LexRAG`
+
+## 5. 统一访问能力
+
+当前已经形成的统一访问能力包括：
+
+- 读取审计信息
+- 读取结构化样本
+- 处理原始文件包
+- 按索引访问
+- 顺序访问
+- 获取原始结构
+
+统一访问的价值在于：
+
+- 让上层边界分析和 query 筛选尽量不依赖每个数据集的特殊读取逻辑
+
+## 6. 多模态数据集当前调用口径
+
+当前多模态数据集大致分为几类：
+
+1. 图像字节内嵌在结构化样本中
+2. 表格/文本作为结构化字段直接保存在样本中
+3. parquet snapshot
+4. `json + zip` 的图文 bundle
+5. `queries + qrels + archive member` 的检索式组织
+
+这部分已经足够支撑：
+
+- 统一抽样
+- 边界观察
+- 后续按模态细分的接入策略
+
+## 7. 当前待补齐事项
+
+当前仍应继续追踪：
+
+- 上游仍是 placeholder 的集合
+- 本地只有 repo、没有 benchmark payload 的集合
+- 需要补齐附件或原始文件的集合
+
+## 8. 推荐的下游接入策略
+
+### 8.1 现在就可进入主线
+
+- 文本主导集合
+- 已完整的表格与表文混合集合
+
+### 8.2 先做整理，再进入主线
+
+- 原始 snapshot 仍未统一标准化的集合
+
+### 8.3 先补数据，再讨论边界
+
+- placeholder / missing 集合
+
+## 9. 当前结论
+
+现在的数据侧已经具备支撑主线工作的条件，但仍要明确：
+
+- “有 repo”不等于“有 benchmark 数据本体”
+- “本地有文件”不等于“已经整理到统一可用形态”
+- 后续 query 与边界主线，应优先使用已完整且可统一访问的数据集

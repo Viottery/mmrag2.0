@@ -257,6 +257,13 @@
 2. 在 context-independence prompt 里补 page-local / form-local / OCR-local 依赖样例
 3. 做 OCR 噪声词清理
 
+补充更新（2026-04-16）：
+
+- 以上修改已经落成首版实现，并完成一轮失败样本修正
+- 当前 `docvqa` 的 query routing 小样本结果显示：
+  - 在 `100` 条样本上，约为 `keep=34 / review=16 / drop=50`
+- 这说明当前 `docvqa` 已经不只是“理论上可跑”，而是已经有一版可继续放大的收缩规则
+
 ### 5.2 `mrag_bench`
 
 为什么可以跑：
@@ -495,6 +502,25 @@
 
 - `chartqa` 是当前阶段最明确需要视觉模型的一类
 
+补充更新（2026-04-16）：
+
+- 当前已经接入了一个**可选的轻量视觉代理入口**
+  - 默认模型：`openai/clip-vit-base-patch32`
+- 同时也补了一版 `chartqa` 的 query routing spec
+- 在 `100` 条样本上，当前 query routing 结果约为：
+  - `keep = 79`
+  - `review = 19`
+  - `drop = 2`
+
+因此需要明确区分两层结论：
+
+1. 对 **query 收缩首版** 来说：
+   - 当前已经可以跑
+   - 而且结果基本可接受
+2. 对 **完整数据集边界确认** 来说：
+   - 仍然不能把当前 query-side cue 当成最终依据
+   - 仍应继续补 chart visual proxy / chart parsing
+
 ## 9. 哪些当前还不能讨论“要不要视觉模型”
 
 ### 9.1 `pdf_mvqa`
@@ -568,7 +594,7 @@
 4. `scigraphqa`
    - 作为 figure QA 代理化验证样本
 5. `chartqa`
-   - 在补好 chart 解析后再进入
+   - query 收缩首版已可跑；更稳的完整边界确认仍建议在补好 chart 解析后进入
 6. `pdf_mvqa`
 
 ## 12. 一句话总结

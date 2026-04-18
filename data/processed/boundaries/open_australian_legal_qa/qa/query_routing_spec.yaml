@@ -1,0 +1,132 @@
+version: 1
+name: open_australian_legal_qa_qa_query_routing_v1
+dataset: open_australian_legal_qa
+artifact: qa
+reader:
+  name: generic_unified
+  options:
+    dataset_slug: open_australian_legal_qa
+    artifact_name: qa
+    document_limit: 1
+    document_char_limit: 1200
+boundary:
+  description: 用于 query routing 的澳大利亚 case law + legislation 法律问答子集，要求 query 同时暴露澳大利亚法域语义与 case/legislation 问答形态
+analysis:
+  semantic_view_fields: [query]
+scoring:
+  positive_group_bonus: 0.5
+  negative_group_penalty: 0.3
+  positive_groups:
+    australian_jurisdiction_terms:
+      role: semantic
+      weight: 2.8
+      fields: [query]
+      terms:
+        - australia
+        - australian
+        - commonwealth
+        - new south wales
+        - tasmania
+        - victoria
+        - queensland
+        - federal court
+        - nswsc
+        - nswcca
+        - nswcat
+        - fca
+    case_and_legislation_entities:
+      role: semantic
+      weight: 2.4
+      fields: [query]
+      terms:
+        - plaintiff
+        - appellant
+        - respondent
+        - defendant
+        - act
+        - regulations
+        - order
+        - directive
+        - certificate
+        - legislation
+        - section
+    case_law_frame:
+      role: modality
+      weight: 3.0
+      fields: [query]
+      terms:
+        - in the case of
+        - court's decision
+        - circumstances and outcomes
+        - argument of the commonwealth
+        - how was it received
+        - what was the relationship
+        - who were the defendants
+        - test for determining
+        - interpreted by australian commonwealth courts
+    legislation_operation_frame:
+      role: modality
+      weight: 2.6
+      fields: [query]
+      terms:
+        - under section
+        - under the act
+        - come into effect
+        - commence
+        - what changes were made
+        - application of
+        - general obligation under section
+  negative_groups:
+    bar_exam_context:
+      weight: -2.7
+      fields: [query]
+      terms:
+        - which of the following
+        - most likely
+        - best defense
+        - trial judge
+        - admissible
+        - inadmissible
+        - hearsay
+    housing_eviction_procedure:
+      weight: -2.3
+      fields: [query]
+      terms:
+        - eviction action
+        - notice to vacate
+        - unlawful detainer
+        - execution for possession
+        - state/territory law regulating
+    biomedical_context:
+      weight: -2.2
+      fields: [query]
+      terms:
+        - protein
+        - biomarker
+        - receptor
+        - mutation
+    finance_context:
+      weight: -2.1
+      fields: [query]
+      terms:
+        - 银行
+        - 汇率
+        - 外汇储备
+        - 理财产品
+  prototype:
+    enabled: false
+    weight: 8.0
+    fields: [query]
+    positive_texts: []
+    negative_texts: []
+  decision:
+    mode: query_routing
+    keep_min_score: 5.2
+    keep_min_positive_groups: 2
+    keep_min_query_positive_groups: 2
+    keep_min_query_positive_groups_by_role:
+      semantic: 1
+      modality: 1
+    review_min_score: 2.8
+    review_min_positive_groups: 1
+    review_min_query_positive_groups: 1

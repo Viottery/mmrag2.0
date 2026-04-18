@@ -3,13 +3,11 @@ name: chartqa_qa_chart_reasoning_boundary
 dataset: chartqa
 artifact: qa
 reader:
-  name: analysis_view
+  name: exported_boundary_records
   options:
-    dataset_slug: chartqa
-    artifact_name: qa
-    document_char_limit: 1200
+    path: outputs/chartqa_visual_pipeline/chartqa_boundary_records.json
 boundary:
-  description: 图表问答数据集，主干内容围绕 bar/line/pie 等 chart 上的类别读取、数值比较、聚合计算与趋势判断；当前首版边界主要依赖 query 与轻量 visual proxy 可导出的文本代理
+  description: 图表问答数据集，主干内容围绕 bar/line/pie 等 chart 上的类别读取、数值比较、聚合计算与趋势判断；当前边界直接消费 export 阶段生成的 visual-proxy 记录
 scoring:
   positive_group_bonus: 0.7
   negative_group_penalty: 0.3

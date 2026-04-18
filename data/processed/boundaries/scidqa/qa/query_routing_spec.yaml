@@ -1,0 +1,127 @@
+version: 1
+name: scidqa_qa_query_routing_v1
+dataset: scidqa
+artifact: qa
+reader:
+  name: generic_unified
+  options:
+    dataset_slug: scidqa
+    artifact_name: qa
+    document_limit: 1
+    document_char_limit: 1200
+boundary:
+  description: 用于 query routing 的 scientific paper rebuttal / clarification 可分子集，要求 query 明显表现出论文实验、结果或澄清交流语境
+analysis:
+  semantic_view_fields: [query]
+scoring:
+  positive_group_bonus: 0.5
+  negative_group_penalty: 0.3
+  positive_groups:
+    technical_research_semantics:
+      role: semantic
+      weight: 2.8
+      fields: [query]
+      terms:
+        - model
+        - models
+        - method
+        - methods
+        - algorithm
+        - policy
+        - graph
+        - relation
+        - relations
+        - distribution
+        - reward
+        - environment
+        - environments
+        - complexity
+        - interpretability
+        - generalize
+        - unseen relations
+        - ood
+    experimental_context:
+      role: modality
+      weight: 3.0
+      fields: [query]
+      terms:
+        - experiment
+        - experiments
+        - training
+        - training data
+        - evaluation
+        - baseline
+        - performance
+        - results
+        - table
+        - figure
+        - ablation
+        - compare
+        - compared
+        - computational complexity
+    rebuttal_clarification_style:
+      role: modality
+      weight: 2.4
+      fields: [query]
+      terms:
+        - why does
+        - how would
+        - if i understand correctly
+        - can the approach
+        - how do other
+        - discuss
+        - what happens when
+        - how should
+        - does this work
+        - is the proposed
+  negative_groups:
+    open_domain_table_context:
+      weight: -2.7
+      fields: [query]
+      terms:
+        - nation
+        - opponent
+        - season
+        - league
+        - medals
+        - playoff
+        - attendance
+        - population
+    legal_context:
+      weight: -2.6
+      fields: [query]
+      terms:
+        - eviction
+        - tenant
+        - landlord
+        - writ
+        - court
+        - statute
+    biomedical_factoid_context:
+      weight: -2.2
+      fields: [query]
+      terms:
+        - disease
+        - syndrome
+        - receptor
+        - secreted
+        - ligand
+        - patients
+        - protein
+        - gene
+  prototype:
+    enabled: false
+    weight: 8.0
+    fields: [query]
+    positive_texts: []
+    negative_texts: []
+  decision:
+    mode: query_routing
+    keep_min_score: 5.4
+    keep_min_positive_groups: 2
+    keep_min_query_positive_groups: 2
+    keep_min_query_positive_groups_by_role:
+      modality: 1
+    review_min_score: 2.8
+    review_min_positive_groups: 1
+    review_min_query_positive_groups: 1

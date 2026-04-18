@@ -1,0 +1,128 @@
+version: 1
+name: housing_qa_questions_aux_query_routing_v1
+dataset: housing_qa
+artifact: questions_aux
+reader:
+  name: housing_questions_aux
+  options:
+    statute_limit: 3
+boundary:
+  description: 用于 query routing 的美国住宅 landlord-tenant / eviction 法律子集，要求 query 同时暴露住房驱逐语义与法律程序/规则形态
+analysis:
+  semantic_view_fields: [query]
+scoring:
+  positive_group_bonus: 0.5
+  negative_group_penalty: 0.3
+  positive_groups:
+    housing_domain_core:
+      role: semantic
+      weight: 3.0
+      fields: [query]
+      terms:
+        - residential evictions
+        - eviction
+        - evict
+        - tenant
+        - landlord
+        - rental agreement
+        - rental application
+        - lease
+        - premises
+        - dwelling
+        - nonpayment of rent
+        - unlawful detainer
+    housing_grounds_and_status:
+      role: semantic
+      weight: 2.4
+      fields: [query]
+      terms:
+        - nuisance activity
+        - unauthorized occupants
+        - domestic violence
+        - criminal activity
+        - material breach
+        - substantial damage
+        - endangering property
+        - uninhabitable
+        - personal use
+        - removal of unit from market
+        - refusal of new lease terms
+    legal_rule_frame:
+      role: modality
+      weight: 2.8
+      fields: [query]
+      terms:
+        - state/territory law
+        - law regulating
+        - does the law
+        - under the law
+        - is it required
+        - is it permitted
+        - is it allowed
+        - explicitly regulate
+        - explicitly mention
+        - eviction action
+    procedure_and_enforcement:
+      role: modality
+      weight: 2.8
+      fields: [query]
+      terms:
+        - notice
+        - notice to vacate
+        - service
+        - summons
+        - complaint
+        - hearing
+        - court
+        - judgment
+        - appeal
+        - defense
+        - writ
+        - execution for possession
+        - order from the court
+        - remove a tenant
+  negative_groups:
+    foreclosure_and_sale:
+      weight: -2.6
+      fields: [query]
+      terms:
+        - foreclosure
+        - sell the property
+        - sale of the property
+        - purchaser
+        - buyer
+    record_access:
+      weight: -2.4
+      fields: [query]
+      terms:
+        - eviction records
+        - access to eviction records
+        - record sealing
+        - record sealed
+        - records automatically made inaccessible
+    landlord_taxonomy:
+      weight: -1.9
+      fields: [query]
+      terms:
+        - mobile/manufactured home landlords
+        - type(s) of landlord(s)
+        - different types of landlords
+        - residential landlords generally
+  prototype:
+    enabled: false
+    weight: 8.0
+    fields: [query]
+    positive_texts: []
+    negative_texts: []
+  decision:
+    mode: query_routing
+    keep_min_score: 5.8
+    keep_min_positive_groups: 2
+    keep_min_query_positive_groups: 2
+    keep_min_query_positive_groups_by_role:
+      semantic: 1
+      modality: 1
+    review_min_score: 3.0
+    review_min_positive_groups: 1
+    review_min_query_positive_groups: 1
+
