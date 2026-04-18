@@ -29,6 +29,7 @@ env/
 Thumbs.db
 .idea/
 .vscode/
+.codex
 
 # Data directories: keep only placeholders
 data/.cache/
@@ -45,6 +46,7 @@ outputs/**
 !outputs/.gitkeep
 *.log
 *.pid
+tempfiles/
 
 # Secrets and credentials
 *.pem
