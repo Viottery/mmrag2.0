@@ -1,0 +1,181 @@
+input:
+  selected_results_root: outputs/query_context_independent_filtering_formal_complete_current
+  query_routing_manifest_path: outputs/query_routing_filtering_complete_current/indices/manifest.json
+
+query_sets:
+  scigraphqa_queries:
+    source_name: scigraphqa_qa_query_routing_v2
+    max_items: 8
+    sample_seed: 301
+  docvqa_queries:
+    source_name: docvqa_qa_query_routing_v1
+    max_items: 8
+    sample_seed: 302
+  bioasq_queries:
+    source_name: bioasq_qa_query_routing_v1
+    max_items: 8
+    sample_seed: 303
+  spiqa_queries:
+    source_name: spiqa_dataset_repo_query_routing_v2
+    max_items: 8
+    sample_seed: 304
+  nq_queries:
+    source_name: natural_questions_qa_query_routing_v1
+    max_items: 8
+    sample_seed: 305
+  mrag_queries:
+    source_name: mrag_bench_qa_and_corpus_query_routing_v1
+    max_items: 8
+    sample_seed: 306
+  scidqa_queries:
+    source_name: scidqa_qa_query_routing_v1
+    max_items: 8
+    sample_seed: 307
+  wtq_queries:
+    source_name: wikitablequestions_qa_query_routing_v1
+    max_items: 8
+    sample_seed: 308
+  openau_queries:
+    source_name: open_australian_legal_qa_qa_query_routing_v1
+    max_items: 8
+    sample_seed: 309
+
+document_pools:
+  scigraphqa_docs:
+    source_name: scigraphqa_qa_query_routing_v2
+    max_items: 40
+    sample_seed: 401
+    dedupe: true
+    min_text_chars: 40
+    text_mode: title_document
+  docvqa_docs:
+    source_name: docvqa_qa_query_routing_v1
+    max_items: 40
+    sample_seed: 402
+    dedupe: true
+    min_text_chars: 40
+    text_mode: title_document
+  bioasq_docs:
+    source_name: bioasq_qa_query_routing_v1
+    max_items: 40
+    sample_seed: 403
+    dedupe: true
+    min_text_chars: 40
+    text_mode: title_document
+  scifact_docs:
+    source_name: scifact_claims_query_routing_v1
+    max_items: 40
+    sample_seed: 404
+    dedupe: true
+    min_text_chars: 40
+    text_mode: title_document
+  spiqa_docs:
+    source_name: spiqa_dataset_repo_query_routing_v2
+    max_items: 40
+    sample_seed: 405
+    dedupe: true
+    min_text_chars: 40
+    text_mode: title_document
+  wikitablequestions_docs:
+    source_name: wikitablequestions_qa_query_routing_v1
+    max_items: 40
+    sample_seed: 406
+    dedupe: true
+    min_text_chars: 40
+    text_mode: title_document
+  mrag_docs:
+    source_name: mrag_bench_qa_and_corpus_query_routing_v1
+    max_items: 40
+    sample_seed: 407
+    dedupe: true
+    min_text_chars: 40
+    text_mode: title_document
+  scidqa_docs:
+    source_name: scidqa_qa_query_routing_v1
+    max_items: 40
+    sample_seed: 408
+    dedupe: true
+    min_text_chars: 40
+    text_mode: title_document
+  openau_docs:
+    source_name: open_australian_legal_qa_qa_query_routing_v1
+    max_items: 40
+    sample_seed: 409
+    dedupe: true
+    min_text_chars: 40
+    text_mode: title_document
+
+retrieval:
+  bm25_k1: 1.2
+  bm25_b: 0.75
+  top_k_lexical: 15
+  top_k_dense: 15
+  top_k_fused: 5
+  rrf_k: 60
+  dense_backend: lexical_hash
+  lexical_hash_dim: 512
+  embedding_device: cpu
+
+validation:
+  mode: llm_json
+  judge_top_k_per_query: 1
+  max_doc_chars: 900
+  llm_max_pairs_total: 80
+  llm_max_pairs_per_pairing: 8
+
+runtime:
+  output_root: outputs/cross_dataset_relevance_llm_followup_v1
+  save_doc_pool_snapshots: true
+  save_review_markdown: true
+
+pairings:
+  - name: scigraphqa_self_control_llm
+    source_query_set: scigraphqa_queries
+    target_document_pool: scigraphqa_docs
+    control_label: self_control
+    notes: 高信号 pdf_multimodal/science 自对照，用于校准上限。
+  - name: docvqa_self_control_llm
+    source_query_set: docvqa_queries
+    target_document_pool: docvqa_docs
+    control_label: self_control
+    notes: 文档型 QA 自对照，用于比较跨组 pair 的判断偏移。
+  - name: bioasq_to_scifact_llm_followup
+    source_query_set: bioasq_queries
+    target_document_pool: scifact_docs
+    control_label: same_group
+    notes: 生物医学到科学 claim，是文本科学域里最值得关注的候选正例。
+  - name: spiqa_to_scigraphqa_llm_followup
+    source_query_set: spiqa_queries
+    target_document_pool: scigraphqa_docs
+    control_label: same_domain
+    notes: 同为 science/pdf_multimodal 的高启发式 pair，检验图文科学材料是否真的跨集互助。
+  - name: nq_to_wtq_llm_followup
+    source_query_set: nq_queries
+    target_document_pool: wikitablequestions_docs
+    control_label: same_domain
+    notes: wiki/open 同域 pair，启发式分数高但很可能只是通用词重叠。
+  - name: mrag_to_scigraphqa_llm_followup
+    source_query_set: mrag_queries
+    target_document_pool: scigraphqa_docs
+    control_label: same_group
+    notes: 多模态科学材料之间的候选互相关性验证。
+  - name: scidqa_to_scigraphqa_llm_followup
+    source_query_set: scidqa_queries
+    target_document_pool: scigraphqa_docs
+    control_label: same_domain
+    notes: 科学文本到科学图文的候选相关性验证。
+  - name: docvqa_to_scigraphqa_llm_followup
+    source_query_set: docvqa_queries
+    target_document_pool: scigraphqa_docs
+    control_label: same_group
+    notes: 文档理解到科学图文的高启发式 pair，检验是否只是表面术语匹配。
+  - name: docvqa_to_openau_llm_followup
+    source_query_set: docvqa_queries
+    target_document_pool: openau_docs
+    control_label: cross_group
+    notes: 最值得排除的跨组假阳性候选之一。
+  - name: wtq_to_docvqa_llm_followup
+    source_query_set: wtq_queries
+    target_document_pool: docvqa_docs
+    control_label: cross_group
+    notes: 表格问答到文档问答的跨组高启发式 pair，观察 false positive 形态。

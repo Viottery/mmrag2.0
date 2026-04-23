@@ -1,0 +1,148 @@
+input:
+  selected_results_root: outputs/query_context_independent_filtering_formal_complete_current
+  query_routing_manifest_path: outputs/query_routing_filtering_complete_current/indices/manifest.json
+
+query_sets:
+  housing_queries:
+    source_name: housing_qa_questions_aux_query_routing_v1
+    max_items: 40
+    sample_seed: 11
+  openau_queries:
+    source_name: open_australian_legal_qa_qa_query_routing_v1
+    max_items: 40
+    sample_seed: 12
+  scifact_queries:
+    source_name: scifact_claims_query_routing_v1
+    max_items: 40
+    sample_seed: 13
+  bioasq_queries:
+    source_name: bioasq_qa_query_routing_v1
+    max_items: 40
+    sample_seed: 14
+  omnieval_queries:
+    source_name: omnieval_qa_query_routing_v1
+    max_items: 40
+    sample_seed: 15
+  finragbench_queries:
+    source_name: finragbench_v_dataset_repo_query_routing_v2
+    max_items: 40
+    sample_seed: 16
+
+document_pools:
+  housing_docs:
+    source_name: housing_qa_questions_aux_query_routing_v1
+    max_items: 120
+    sample_seed: 21
+    dedupe: true
+    min_text_chars: 40
+    text_mode: title_document
+  openau_docs:
+    source_name: open_australian_legal_qa_qa_query_routing_v1
+    max_items: 120
+    sample_seed: 22
+    dedupe: true
+    min_text_chars: 40
+    text_mode: title_document
+  scifact_docs:
+    source_name: scifact_claims_query_routing_v1
+    max_items: 120
+    sample_seed: 23
+    dedupe: true
+    min_text_chars: 40
+    text_mode: title_document
+  bioasq_docs:
+    source_name: bioasq_qa_query_routing_v1
+    max_items: 120
+    sample_seed: 24
+    dedupe: true
+    min_text_chars: 40
+    text_mode: title_document
+  omnieval_docs:
+    source_name: omnieval_qa_query_routing_v1
+    max_items: 120
+    sample_seed: 25
+    dedupe: true
+    min_text_chars: 40
+    text_mode: title_document
+  finragbench_docs:
+    source_name: finragbench_v_dataset_repo_query_routing_v2
+    max_items: 120
+    sample_seed: 26
+    dedupe: true
+    min_text_chars: 40
+    text_mode: title_document
+
+retrieval:
+  bm25_k1: 1.2
+  bm25_b: 0.75
+  top_k_lexical: 15
+  top_k_dense: 15
+  top_k_fused: 5
+  rrf_k: 60
+  dense_backend: lexical_hash
+  lexical_hash_dim: 512
+  embedding_device: cpu
+
+validation:
+  mode: heuristic
+  judge_top_k_per_query: 2
+  max_doc_chars: 900
+  llm_max_pairs_total: 80
+  llm_max_pairs_per_pairing: 30
+
+runtime:
+  output_root: outputs/cross_dataset_relevance_pilot_v1
+  save_doc_pool_snapshots: true
+  save_review_markdown: true
+
+pairings:
+  - name: housing_self_control
+    source_query_set: housing_queries
+    target_document_pool: housing_docs
+    control_label: self_control
+    notes: 自对照，主要用于检查 selected-doc pool 重建和检索链路是否正常。
+  - name: housing_to_openau
+    source_query_set: housing_queries
+    target_document_pool: openau_docs
+    control_label: related_domain
+    notes: 英美法域不同，但都属于法律问答，适合观察跨数据集相关性是否存在。
+  - name: openau_to_housing
+    source_query_set: openau_queries
+    target_document_pool: housing_docs
+    control_label: related_domain
+    notes: 与 housing_to_openau 形成对称检查。
+  - name: scifact_self_control
+    source_query_set: scifact_queries
+    target_document_pool: scifact_docs
+    control_label: self_control
+    notes: 科学 claim 集合的自对照。
+  - name: scifact_to_bioasq
+    source_query_set: scifact_queries
+    target_document_pool: bioasq_docs
+    control_label: related_domain
+    notes: 生物医学/科学邻近集合，适合观察跨数据集科学证据重叠。
+  - name: bioasq_to_scifact
+    source_query_set: bioasq_queries
+    target_document_pool: scifact_docs
+    control_label: related_domain
+    notes: 与 scifact_to_bioasq 形成对称检查。
+  - name: bioasq_to_housing_negative
+    source_query_set: bioasq_queries
+    target_document_pool: housing_docs
+    control_label: negative_control
+    notes: 明显跨域负对照，用于估计检索与验证噪声底线。
+  - name: omnieval_self_control
+    source_query_set: omnieval_queries
+    target_document_pool: omnieval_docs
+    control_label: self_control
+    notes: 金融文本集合自对照。
+  - name: omnieval_to_finragbench
+    source_query_set: omnieval_queries
+    target_document_pool: finragbench_docs
+    control_label: related_domain
+    notes: 金融文本 query 对金融报告页/图表页文档池的跨集检查。
+  - name: finragbench_to_omnieval
+    source_query_set: finragbench_queries
+    target_document_pool: omnieval_docs
+    control_label: related_domain
+    notes: 与 omnieval_to_finragbench 形成对称检查。

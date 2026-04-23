@@ -1,0 +1,101 @@
+input:
+  selected_results_root: outputs/query_context_independent_filtering_formal_complete_current
+  query_routing_manifest_path: outputs/query_routing_filtering_complete_current/indices/manifest.json
+
+query_sets:
+  housing_queries:
+    source_name: housing_qa_questions_aux_query_routing_v1
+    max_items: 8
+    sample_seed: 111
+  openau_queries:
+    source_name: open_australian_legal_qa_qa_query_routing_v1
+    max_items: 8
+    sample_seed: 112
+  scifact_queries:
+    source_name: scifact_claims_query_routing_v1
+    max_items: 8
+    sample_seed: 113
+  bioasq_queries:
+    source_name: bioasq_qa_query_routing_v1
+    max_items: 8
+    sample_seed: 114
+
+document_pools:
+  housing_docs:
+    source_name: housing_qa_questions_aux_query_routing_v1
+    max_items: 40
+    sample_seed: 211
+    dedupe: true
+    min_text_chars: 40
+    text_mode: title_document
+  openau_docs:
+    source_name: open_australian_legal_qa_qa_query_routing_v1
+    max_items: 40
+    sample_seed: 212
+    dedupe: true
+    min_text_chars: 40
+    text_mode: title_document
+  scifact_docs:
+    source_name: scifact_claims_query_routing_v1
+    max_items: 40
+    sample_seed: 213
+    dedupe: true
+    min_text_chars: 40
+    text_mode: title_document
+  bioasq_docs:
+    source_name: bioasq_qa_query_routing_v1
+    max_items: 40
+    sample_seed: 214
+    dedupe: true
+    min_text_chars: 40
+    text_mode: title_document
+
+retrieval:
+  bm25_k1: 1.2
+  bm25_b: 0.75
+  top_k_lexical: 15
+  top_k_dense: 15
+  top_k_fused: 5
+  rrf_k: 60
+  dense_backend: lexical_hash
+  lexical_hash_dim: 512
+  embedding_device: cpu
+
+validation:
+  mode: llm_json
+  judge_top_k_per_query: 1
+  max_doc_chars: 900
+  llm_max_pairs_total: 40
+  llm_max_pairs_per_pairing: 8
+
+runtime:
+  output_root: outputs/cross_dataset_relevance_llm_probe_v1
+  save_doc_pool_snapshots: true
+  save_review_markdown: true
+
+pairings:
+  - name: scifact_self_control_llm
+    source_query_set: scifact_queries
+    target_document_pool: scifact_docs
+    control_label: self_control
+    notes: 科学 claim 自对照，用于确认当前链路在 selected-doc pool 下能找回明显相关文档。
+  - name: scifact_to_bioasq_llm
+    source_query_set: scifact_queries
+    target_document_pool: bioasq_docs
+    control_label: related_domain
+    notes: 科学/生物医学相邻域 pair，是当前最值得判断的候选跨集相关性来源。
+  - name: bioasq_to_scifact_llm
+    source_query_set: bioasq_queries
+    target_document_pool: scifact_docs
+    control_label: related_domain
+    notes: 与 scifact_to_bioasq 对称，用于观察方向性差异。
+  - name: housing_to_openau_llm
+    source_query_set: housing_queries
+    target_document_pool: openau_docs
+    control_label: related_domain
+    notes: 法律邻近域 pair，验证 heuristic 弱信号是否能被 LLM 支持。
+  - name: bioasq_to_housing_negative_llm
+    source_query_set: bioasq_queries
+    target_document_pool: housing_docs
+    control_label: negative_control
+    notes: 明显负对照，用于估计 LLM judgment 下的噪声底线。

@@ -1,0 +1,1871 @@
+input:
+  selected_results_root: /home/cxu/mmrag2/outputs/query_context_independent_filtering_formal_complete_current
+  query_routing_manifest_path: /home/cxu/mmrag2/outputs/query_routing_filtering_complete_current/indices/manifest.json
+query_sets:
+  finragbench_v_dataset_repo_query_routing_v2:
+    source_name: finragbench_v_dataset_repo_query_routing_v2
+    max_items: 20
+    sample_seed: 1006
+  omnieval_qa_query_routing_v1:
+    source_name: omnieval_qa_query_routing_v1
+    max_items: 20
+    sample_seed: 1010
+  barexam_qa_qa_query_routing_v1:
+    source_name: barexam_qa_qa_query_routing_v1
+    max_items: 20
+    sample_seed: 1001
+  housing_qa_questions_aux_query_routing_v1:
+    source_name: housing_qa_questions_aux_query_routing_v1
+    max_items: 20
+    sample_seed: 1007
+  open_australian_legal_qa_qa_query_routing_v1:
+    source_name: open_australian_legal_qa_qa_query_routing_v1
+    max_items: 20
+    sample_seed: 1011
+  docvqa_qa_query_routing_v1:
+    source_name: docvqa_qa_query_routing_v1
+    max_items: 20
+    sample_seed: 1005
+  mrag_bench_qa_and_corpus_query_routing_v1:
+    source_name: mrag_bench_qa_and_corpus_query_routing_v1
+    max_items: 20
+    sample_seed: 1008
+  chartqa_qa_query_routing_v1:
+    source_name: chartqa_qa_query_routing_v1
+    max_items: 20
+    sample_seed: 1003
+  dochop_qa_qa_query_routing_v1:
+    source_name: dochop_qa_qa_query_routing_v1
+    max_items: 20
+    sample_seed: 1004
+  scigraphqa_qa_query_routing_v2:
+    source_name: scigraphqa_qa_query_routing_v2
+    max_items: 20
+    sample_seed: 1014
+  spiqa_dataset_repo_query_routing_v2:
+    source_name: spiqa_dataset_repo_query_routing_v2
+    max_items: 20
+    sample_seed: 1016
+  bioasq_qa_query_routing_v1:
+    source_name: bioasq_qa_query_routing_v1
+    max_items: 20
+    sample_seed: 1002
+  scirgen_geo_qa_query_routing_v1:
+    source_name: scirgen_geo_qa_query_routing_v1
+    max_items: 20
+    sample_seed: 1015
+  scidqa_qa_query_routing_v1:
+    source_name: scidqa_qa_query_routing_v1
+    max_items: 20
+    sample_seed: 1012
+  scifact_claims_query_routing_v1:
+    source_name: scifact_claims_query_routing_v1
+    max_items: 20
+    sample_seed: 1013
+  natural_questions_qa_query_routing_v1:
+    source_name: natural_questions_qa_query_routing_v1
+    max_items: 20
+    sample_seed: 1009
+  wikitablequestions_qa_query_routing_v1:
+    source_name: wikitablequestions_qa_query_routing_v1
+    max_items: 20
+    sample_seed: 1017
+document_pools:
+  finragbench_v_dataset_repo_query_routing_v2:
+    source_name: finragbench_v_dataset_repo_query_routing_v2
+    max_items: 50
+    sample_seed: 2006
+    dedupe: true
+    min_text_chars: 40
+    text_mode: title_document
+  omnieval_qa_query_routing_v1:
+    source_name: omnieval_qa_query_routing_v1
+    max_items: 50
+    sample_seed: 2010
+    dedupe: true
+    min_text_chars: 40
+    text_mode: title_document
+  barexam_qa_qa_query_routing_v1:
+    source_name: barexam_qa_qa_query_routing_v1
+    max_items: 50
+    sample_seed: 2001
+    dedupe: true
+    min_text_chars: 40
+    text_mode: title_document
+  housing_qa_questions_aux_query_routing_v1:
+    source_name: housing_qa_questions_aux_query_routing_v1
+    max_items: 50
+    sample_seed: 2007
+    dedupe: true
+    min_text_chars: 40
+    text_mode: title_document
+  open_australian_legal_qa_qa_query_routing_v1:
+    source_name: open_australian_legal_qa_qa_query_routing_v1
+    max_items: 50
+    sample_seed: 2011
+    dedupe: true
+    min_text_chars: 40
+    text_mode: title_document
+  docvqa_qa_query_routing_v1:
+    source_name: docvqa_qa_query_routing_v1
+    max_items: 50
+    sample_seed: 2005
+    dedupe: true
+    min_text_chars: 40
+    text_mode: title_document
+  mrag_bench_qa_and_corpus_query_routing_v1:
+    source_name: mrag_bench_qa_and_corpus_query_routing_v1
+    max_items: 50
+    sample_seed: 2008
+    dedupe: true
+    min_text_chars: 40
+    text_mode: title_document
+  chartqa_qa_query_routing_v1:
+    source_name: chartqa_qa_query_routing_v1
+    max_items: 50
+    sample_seed: 2003
+    dedupe: true
+    min_text_chars: 40
+    text_mode: title_document
+  dochop_qa_qa_query_routing_v1:
+    source_name: dochop_qa_qa_query_routing_v1
+    max_items: 50
+    sample_seed: 2004
+    dedupe: true
+    min_text_chars: 40
+    text_mode: title_document
+  scigraphqa_qa_query_routing_v2:
+    source_name: scigraphqa_qa_query_routing_v2
+    max_items: 50
+    sample_seed: 2014
+    dedupe: true
+    min_text_chars: 40
+    text_mode: title_document
+  spiqa_dataset_repo_query_routing_v2:
+    source_name: spiqa_dataset_repo_query_routing_v2
+    max_items: 50
+    sample_seed: 2016
+    dedupe: true
+    min_text_chars: 40
+    text_mode: title_document
+  bioasq_qa_query_routing_v1:
+    source_name: bioasq_qa_query_routing_v1
+    max_items: 50
+    sample_seed: 2002
+    dedupe: true
+    min_text_chars: 40
+    text_mode: title_document
+  scirgen_geo_qa_query_routing_v1:
+    source_name: scirgen_geo_qa_query_routing_v1
+    max_items: 50
+    sample_seed: 2015
+    dedupe: true
+    min_text_chars: 40
+    text_mode: title_document
+  scidqa_qa_query_routing_v1:
+    source_name: scidqa_qa_query_routing_v1
+    max_items: 50
+    sample_seed: 2012
+    dedupe: true
+    min_text_chars: 40
+    text_mode: title_document
+  scifact_claims_query_routing_v1:
+    source_name: scifact_claims_query_routing_v1
+    max_items: 50
+    sample_seed: 2013
+    dedupe: true
+    min_text_chars: 40
+    text_mode: title_document
+  natural_questions_qa_query_routing_v1:
+    source_name: natural_questions_qa_query_routing_v1
+    max_items: 50
+    sample_seed: 2009
+    dedupe: true
+    min_text_chars: 40
+    text_mode: title_document
+  wikitablequestions_qa_query_routing_v1:
+    source_name: wikitablequestions_qa_query_routing_v1
+    max_items: 50
+    sample_seed: 2017
+    dedupe: true
+    min_text_chars: 40
+    text_mode: title_document
+retrieval:
+  bm25_k1: 1.2
+  bm25_b: 0.75
+  top_k_lexical: 15
+  top_k_dense: 15
+  top_k_fused: 5
+  rrf_k: 60
+  dense_backend: lexical_hash
+  lexical_hash_dim: 512
+  embedding_device: cpu
+validation:
+  mode: heuristic
+  judge_top_k_per_query: 1
+  max_doc_chars: 900
+  llm_max_pairs_total: 0
+  llm_max_pairs_per_pairing: 0
+runtime:
+  output_root: outputs/cross_dataset_relevance_full_scan_v1
+  save_doc_pool_snapshots: true
+  save_review_markdown: false
+pairings:
+- name: finragbench_v_dataset_repo_query_routing_v2__to__finragbench_v_dataset_repo_query_routing_v2
+  source_query_set: finragbench_v_dataset_repo_query_routing_v2
+  target_document_pool: finragbench_v_dataset_repo_query_routing_v2
+  control_label: self_control
+  notes: finragbench_v/dataset_repo -> finragbench_v/dataset_repo (group=finance->finance,
+    domain=finance->finance)
+- name: finragbench_v_dataset_repo_query_routing_v2__to__omnieval_qa_query_routing_v1
+  source_query_set: finragbench_v_dataset_repo_query_routing_v2
+  target_document_pool: omnieval_qa_query_routing_v1
+  control_label: same_domain
+  notes: finragbench_v/dataset_repo -> omnieval/qa (group=finance->finance, domain=finance->finance)
+- name: finragbench_v_dataset_repo_query_routing_v2__to__barexam_qa_qa_query_routing_v1
+  source_query_set: finragbench_v_dataset_repo_query_routing_v2
+  target_document_pool: barexam_qa_qa_query_routing_v1
+  control_label: cross_group
+  notes: finragbench_v/dataset_repo -> barexam_qa/qa (group=finance->legal, domain=finance->legal)
+- name: finragbench_v_dataset_repo_query_routing_v2__to__housing_qa_questions_aux_query_routing_v1
+  source_query_set: finragbench_v_dataset_repo_query_routing_v2
+  target_document_pool: housing_qa_questions_aux_query_routing_v1
+  control_label: cross_group
+  notes: finragbench_v/dataset_repo -> housing_qa/questions_aux (group=finance->legal,
+    domain=finance->legal)
+- name: finragbench_v_dataset_repo_query_routing_v2__to__open_australian_legal_qa_qa_query_routing_v1
+  source_query_set: finragbench_v_dataset_repo_query_routing_v2
+  target_document_pool: open_australian_legal_qa_qa_query_routing_v1
+  control_label: cross_group
+  notes: finragbench_v/dataset_repo -> open_australian_legal_qa/qa (group=finance->legal,
+    domain=finance->legal)
+- name: finragbench_v_dataset_repo_query_routing_v2__to__docvqa_qa_query_routing_v1
+  source_query_set: finragbench_v_dataset_repo_query_routing_v2
+  target_document_pool: docvqa_qa_query_routing_v1
+  control_label: cross_group
+  notes: finragbench_v/dataset_repo -> docvqa/qa (group=finance->pdf_multimodal, domain=finance->document)
+- name: finragbench_v_dataset_repo_query_routing_v2__to__mrag_bench_qa_and_corpus_query_routing_v1
+  source_query_set: finragbench_v_dataset_repo_query_routing_v2
+  target_document_pool: mrag_bench_qa_and_corpus_query_routing_v1
+  control_label: cross_group
+  notes: finragbench_v/dataset_repo -> mrag_bench/qa_and_corpus (group=finance->pdf_multimodal,
+    domain=finance->multimodal)
+- name: finragbench_v_dataset_repo_query_routing_v2__to__chartqa_qa_query_routing_v1
+  source_query_set: finragbench_v_dataset_repo_query_routing_v2
+  target_document_pool: chartqa_qa_query_routing_v1
+  control_label: cross_group
+  notes: finragbench_v/dataset_repo -> chartqa/qa (group=finance->pdf_multimodal,
+    domain=finance->open)
+- name: finragbench_v_dataset_repo_query_routing_v2__to__dochop_qa_qa_query_routing_v1
+  source_query_set: finragbench_v_dataset_repo_query_routing_v2
+  target_document_pool: dochop_qa_qa_query_routing_v1
+  control_label: cross_group
+  notes: finragbench_v/dataset_repo -> dochop_qa/qa (group=finance->pdf_multimodal,
+    domain=finance->science)
+- name: finragbench_v_dataset_repo_query_routing_v2__to__scigraphqa_qa_query_routing_v2
+  source_query_set: finragbench_v_dataset_repo_query_routing_v2
+  target_document_pool: scigraphqa_qa_query_routing_v2
+  control_label: cross_group
+  notes: finragbench_v/dataset_repo -> scigraphqa/qa (group=finance->pdf_multimodal,
+    domain=finance->science)
+- name: finragbench_v_dataset_repo_query_routing_v2__to__spiqa_dataset_repo_query_routing_v2
+  source_query_set: finragbench_v_dataset_repo_query_routing_v2
+  target_document_pool: spiqa_dataset_repo_query_routing_v2
+  control_label: cross_group
+  notes: finragbench_v/dataset_repo -> spiqa/dataset_repo (group=finance->pdf_multimodal,
+    domain=finance->science)
+- name: finragbench_v_dataset_repo_query_routing_v2__to__bioasq_qa_query_routing_v1
+  source_query_set: finragbench_v_dataset_repo_query_routing_v2
+  target_document_pool: bioasq_qa_query_routing_v1
+  control_label: cross_group
+  notes: finragbench_v/dataset_repo -> bioasq/qa (group=finance->science, domain=finance->biomedical)
+- name: finragbench_v_dataset_repo_query_routing_v2__to__scirgen_geo_qa_query_routing_v1
+  source_query_set: finragbench_v_dataset_repo_query_routing_v2
+  target_document_pool: scirgen_geo_qa_query_routing_v1
+  control_label: cross_group
+  notes: finragbench_v/dataset_repo -> scirgen_geo/qa (group=finance->science, domain=finance->geoscience)
+- name: finragbench_v_dataset_repo_query_routing_v2__to__scidqa_qa_query_routing_v1
+  source_query_set: finragbench_v_dataset_repo_query_routing_v2
+  target_document_pool: scidqa_qa_query_routing_v1
+  control_label: cross_group
+  notes: finragbench_v/dataset_repo -> scidqa/qa (group=finance->science, domain=finance->science)
+- name: finragbench_v_dataset_repo_query_routing_v2__to__scifact_claims_query_routing_v1
+  source_query_set: finragbench_v_dataset_repo_query_routing_v2
+  target_document_pool: scifact_claims_query_routing_v1
+  control_label: cross_group
+  notes: finragbench_v/dataset_repo -> scifact/claims (group=finance->science, domain=finance->science)
+- name: finragbench_v_dataset_repo_query_routing_v2__to__natural_questions_qa_query_routing_v1
+  source_query_set: finragbench_v_dataset_repo_query_routing_v2
+  target_document_pool: natural_questions_qa_query_routing_v1
+  control_label: cross_group
+  notes: finragbench_v/dataset_repo -> natural_questions/qa (group=finance->wiki,
+    domain=finance->open)
+- name: finragbench_v_dataset_repo_query_routing_v2__to__wikitablequestions_qa_query_routing_v1
+  source_query_set: finragbench_v_dataset_repo_query_routing_v2
+  target_document_pool: wikitablequestions_qa_query_routing_v1
+  control_label: cross_group
+  notes: finragbench_v/dataset_repo -> wikitablequestions/qa (group=finance->wiki,
+    domain=finance->open)
+- name: omnieval_qa_query_routing_v1__to__finragbench_v_dataset_repo_query_routing_v2
+  source_query_set: omnieval_qa_query_routing_v1
+  target_document_pool: finragbench_v_dataset_repo_query_routing_v2
+  control_label: same_domain
+  notes: omnieval/qa -> finragbench_v/dataset_repo (group=finance->finance, domain=finance->finance)
+- name: omnieval_qa_query_routing_v1__to__omnieval_qa_query_routing_v1
+  source_query_set: omnieval_qa_query_routing_v1
+  target_document_pool: omnieval_qa_query_routing_v1
+  control_label: self_control
+  notes: omnieval/qa -> omnieval/qa (group=finance->finance, domain=finance->finance)
+- name: omnieval_qa_query_routing_v1__to__barexam_qa_qa_query_routing_v1
+  source_query_set: omnieval_qa_query_routing_v1
+  target_document_pool: barexam_qa_qa_query_routing_v1
+  control_label: cross_group
+  notes: omnieval/qa -> barexam_qa/qa (group=finance->legal, domain=finance->legal)
+- name: omnieval_qa_query_routing_v1__to__housing_qa_questions_aux_query_routing_v1
+  source_query_set: omnieval_qa_query_routing_v1
+  target_document_pool: housing_qa_questions_aux_query_routing_v1
+  control_label: cross_group
+  notes: omnieval/qa -> housing_qa/questions_aux (group=finance->legal, domain=finance->legal)
+- name: omnieval_qa_query_routing_v1__to__open_australian_legal_qa_qa_query_routing_v1
+  source_query_set: omnieval_qa_query_routing_v1
+  target_document_pool: open_australian_legal_qa_qa_query_routing_v1
+  control_label: cross_group
+  notes: omnieval/qa -> open_australian_legal_qa/qa (group=finance->legal, domain=finance->legal)
+- name: omnieval_qa_query_routing_v1__to__docvqa_qa_query_routing_v1
+  source_query_set: omnieval_qa_query_routing_v1
+  target_document_pool: docvqa_qa_query_routing_v1
+  control_label: cross_group
+  notes: omnieval/qa -> docvqa/qa (group=finance->pdf_multimodal, domain=finance->document)
+- name: omnieval_qa_query_routing_v1__to__mrag_bench_qa_and_corpus_query_routing_v1
+  source_query_set: omnieval_qa_query_routing_v1
+  target_document_pool: mrag_bench_qa_and_corpus_query_routing_v1
+  control_label: cross_group
+  notes: omnieval/qa -> mrag_bench/qa_and_corpus (group=finance->pdf_multimodal, domain=finance->multimodal)
+- name: omnieval_qa_query_routing_v1__to__chartqa_qa_query_routing_v1
+  source_query_set: omnieval_qa_query_routing_v1
+  target_document_pool: chartqa_qa_query_routing_v1
+  control_label: cross_group
+  notes: omnieval/qa -> chartqa/qa (group=finance->pdf_multimodal, domain=finance->open)
+- name: omnieval_qa_query_routing_v1__to__dochop_qa_qa_query_routing_v1
+  source_query_set: omnieval_qa_query_routing_v1
+  target_document_pool: dochop_qa_qa_query_routing_v1
+  control_label: cross_group
+  notes: omnieval/qa -> dochop_qa/qa (group=finance->pdf_multimodal, domain=finance->science)
+- name: omnieval_qa_query_routing_v1__to__scigraphqa_qa_query_routing_v2
+  source_query_set: omnieval_qa_query_routing_v1
+  target_document_pool: scigraphqa_qa_query_routing_v2
+  control_label: cross_group
+  notes: omnieval/qa -> scigraphqa/qa (group=finance->pdf_multimodal, domain=finance->science)
+- name: omnieval_qa_query_routing_v1__to__spiqa_dataset_repo_query_routing_v2
+  source_query_set: omnieval_qa_query_routing_v1
+  target_document_pool: spiqa_dataset_repo_query_routing_v2
+  control_label: cross_group
+  notes: omnieval/qa -> spiqa/dataset_repo (group=finance->pdf_multimodal, domain=finance->science)
+- name: omnieval_qa_query_routing_v1__to__bioasq_qa_query_routing_v1
+  source_query_set: omnieval_qa_query_routing_v1
+  target_document_pool: bioasq_qa_query_routing_v1
+  control_label: cross_group
+  notes: omnieval/qa -> bioasq/qa (group=finance->science, domain=finance->biomedical)
+- name: omnieval_qa_query_routing_v1__to__scirgen_geo_qa_query_routing_v1
+  source_query_set: omnieval_qa_query_routing_v1
+  target_document_pool: scirgen_geo_qa_query_routing_v1
+  control_label: cross_group
+  notes: omnieval/qa -> scirgen_geo/qa (group=finance->science, domain=finance->geoscience)
+- name: omnieval_qa_query_routing_v1__to__scidqa_qa_query_routing_v1
+  source_query_set: omnieval_qa_query_routing_v1
+  target_document_pool: scidqa_qa_query_routing_v1
+  control_label: cross_group
+  notes: omnieval/qa -> scidqa/qa (group=finance->science, domain=finance->science)
+- name: omnieval_qa_query_routing_v1__to__scifact_claims_query_routing_v1
+  source_query_set: omnieval_qa_query_routing_v1
+  target_document_pool: scifact_claims_query_routing_v1
+  control_label: cross_group
+  notes: omnieval/qa -> scifact/claims (group=finance->science, domain=finance->science)
+- name: omnieval_qa_query_routing_v1__to__natural_questions_qa_query_routing_v1
+  source_query_set: omnieval_qa_query_routing_v1
+  target_document_pool: natural_questions_qa_query_routing_v1
+  control_label: cross_group
+  notes: omnieval/qa -> natural_questions/qa (group=finance->wiki, domain=finance->open)
+- name: omnieval_qa_query_routing_v1__to__wikitablequestions_qa_query_routing_v1
+  source_query_set: omnieval_qa_query_routing_v1
+  target_document_pool: wikitablequestions_qa_query_routing_v1
+  control_label: cross_group
+  notes: omnieval/qa -> wikitablequestions/qa (group=finance->wiki, domain=finance->open)
+- name: barexam_qa_qa_query_routing_v1__to__finragbench_v_dataset_repo_query_routing_v2
+  source_query_set: barexam_qa_qa_query_routing_v1
+  target_document_pool: finragbench_v_dataset_repo_query_routing_v2
+  control_label: cross_group
+  notes: barexam_qa/qa -> finragbench_v/dataset_repo (group=legal->finance, domain=legal->finance)
+- name: barexam_qa_qa_query_routing_v1__to__omnieval_qa_query_routing_v1
+  source_query_set: barexam_qa_qa_query_routing_v1
+  target_document_pool: omnieval_qa_query_routing_v1
+  control_label: cross_group
+  notes: barexam_qa/qa -> omnieval/qa (group=legal->finance, domain=legal->finance)
+- name: barexam_qa_qa_query_routing_v1__to__barexam_qa_qa_query_routing_v1
+  source_query_set: barexam_qa_qa_query_routing_v1
+  target_document_pool: barexam_qa_qa_query_routing_v1
+  control_label: self_control
+  notes: barexam_qa/qa -> barexam_qa/qa (group=legal->legal, domain=legal->legal)
+- name: barexam_qa_qa_query_routing_v1__to__housing_qa_questions_aux_query_routing_v1
+  source_query_set: barexam_qa_qa_query_routing_v1
+  target_document_pool: housing_qa_questions_aux_query_routing_v1
+  control_label: same_domain
+  notes: barexam_qa/qa -> housing_qa/questions_aux (group=legal->legal, domain=legal->legal)
+- name: barexam_qa_qa_query_routing_v1__to__open_australian_legal_qa_qa_query_routing_v1
+  source_query_set: barexam_qa_qa_query_routing_v1
+  target_document_pool: open_australian_legal_qa_qa_query_routing_v1
+  control_label: same_domain
+  notes: barexam_qa/qa -> open_australian_legal_qa/qa (group=legal->legal, domain=legal->legal)
+- name: barexam_qa_qa_query_routing_v1__to__docvqa_qa_query_routing_v1
+  source_query_set: barexam_qa_qa_query_routing_v1
+  target_document_pool: docvqa_qa_query_routing_v1
+  control_label: cross_group
+  notes: barexam_qa/qa -> docvqa/qa (group=legal->pdf_multimodal, domain=legal->document)
+- name: barexam_qa_qa_query_routing_v1__to__mrag_bench_qa_and_corpus_query_routing_v1
+  source_query_set: barexam_qa_qa_query_routing_v1
+  target_document_pool: mrag_bench_qa_and_corpus_query_routing_v1
+  control_label: cross_group
+  notes: barexam_qa/qa -> mrag_bench/qa_and_corpus (group=legal->pdf_multimodal, domain=legal->multimodal)
+- name: barexam_qa_qa_query_routing_v1__to__chartqa_qa_query_routing_v1
+  source_query_set: barexam_qa_qa_query_routing_v1
+  target_document_pool: chartqa_qa_query_routing_v1
+  control_label: cross_group
+  notes: barexam_qa/qa -> chartqa/qa (group=legal->pdf_multimodal, domain=legal->open)
+- name: barexam_qa_qa_query_routing_v1__to__dochop_qa_qa_query_routing_v1
+  source_query_set: barexam_qa_qa_query_routing_v1
+  target_document_pool: dochop_qa_qa_query_routing_v1
+  control_label: cross_group
+  notes: barexam_qa/qa -> dochop_qa/qa (group=legal->pdf_multimodal, domain=legal->science)
+- name: barexam_qa_qa_query_routing_v1__to__scigraphqa_qa_query_routing_v2
+  source_query_set: barexam_qa_qa_query_routing_v1
+  target_document_pool: scigraphqa_qa_query_routing_v2
+  control_label: cross_group
+  notes: barexam_qa/qa -> scigraphqa/qa (group=legal->pdf_multimodal, domain=legal->science)
+- name: barexam_qa_qa_query_routing_v1__to__spiqa_dataset_repo_query_routing_v2
+  source_query_set: barexam_qa_qa_query_routing_v1
+  target_document_pool: spiqa_dataset_repo_query_routing_v2
+  control_label: cross_group
+  notes: barexam_qa/qa -> spiqa/dataset_repo (group=legal->pdf_multimodal, domain=legal->science)
+- name: barexam_qa_qa_query_routing_v1__to__bioasq_qa_query_routing_v1
+  source_query_set: barexam_qa_qa_query_routing_v1
+  target_document_pool: bioasq_qa_query_routing_v1
+  control_label: cross_group
+  notes: barexam_qa/qa -> bioasq/qa (group=legal->science, domain=legal->biomedical)
+- name: barexam_qa_qa_query_routing_v1__to__scirgen_geo_qa_query_routing_v1
+  source_query_set: barexam_qa_qa_query_routing_v1
+  target_document_pool: scirgen_geo_qa_query_routing_v1
+  control_label: cross_group
+  notes: barexam_qa/qa -> scirgen_geo/qa (group=legal->science, domain=legal->geoscience)
+- name: barexam_qa_qa_query_routing_v1__to__scidqa_qa_query_routing_v1
+  source_query_set: barexam_qa_qa_query_routing_v1
+  target_document_pool: scidqa_qa_query_routing_v1
+  control_label: cross_group
+  notes: barexam_qa/qa -> scidqa/qa (group=legal->science, domain=legal->science)
+- name: barexam_qa_qa_query_routing_v1__to__scifact_claims_query_routing_v1
+  source_query_set: barexam_qa_qa_query_routing_v1
+  target_document_pool: scifact_claims_query_routing_v1
+  control_label: cross_group
+  notes: barexam_qa/qa -> scifact/claims (group=legal->science, domain=legal->science)
+- name: barexam_qa_qa_query_routing_v1__to__natural_questions_qa_query_routing_v1
+  source_query_set: barexam_qa_qa_query_routing_v1
+  target_document_pool: natural_questions_qa_query_routing_v1
+  control_label: cross_group
+  notes: barexam_qa/qa -> natural_questions/qa (group=legal->wiki, domain=legal->open)
+- name: barexam_qa_qa_query_routing_v1__to__wikitablequestions_qa_query_routing_v1
+  source_query_set: barexam_qa_qa_query_routing_v1
+  target_document_pool: wikitablequestions_qa_query_routing_v1
+  control_label: cross_group
+  notes: barexam_qa/qa -> wikitablequestions/qa (group=legal->wiki, domain=legal->open)
+- name: housing_qa_questions_aux_query_routing_v1__to__finragbench_v_dataset_repo_query_routing_v2
+  source_query_set: housing_qa_questions_aux_query_routing_v1
+  target_document_pool: finragbench_v_dataset_repo_query_routing_v2
+  control_label: cross_group
+  notes: housing_qa/questions_aux -> finragbench_v/dataset_repo (group=legal->finance,
+    domain=legal->finance)
+- name: housing_qa_questions_aux_query_routing_v1__to__omnieval_qa_query_routing_v1
+  source_query_set: housing_qa_questions_aux_query_routing_v1
+  target_document_pool: omnieval_qa_query_routing_v1
+  control_label: cross_group
+  notes: housing_qa/questions_aux -> omnieval/qa (group=legal->finance, domain=legal->finance)
+- name: housing_qa_questions_aux_query_routing_v1__to__barexam_qa_qa_query_routing_v1
+  source_query_set: housing_qa_questions_aux_query_routing_v1
+  target_document_pool: barexam_qa_qa_query_routing_v1
+  control_label: same_domain
+  notes: housing_qa/questions_aux -> barexam_qa/qa (group=legal->legal, domain=legal->legal)
+- name: housing_qa_questions_aux_query_routing_v1__to__housing_qa_questions_aux_query_routing_v1
+  source_query_set: housing_qa_questions_aux_query_routing_v1
+  target_document_pool: housing_qa_questions_aux_query_routing_v1
+  control_label: self_control
+  notes: housing_qa/questions_aux -> housing_qa/questions_aux (group=legal->legal,
+    domain=legal->legal)
+- name: housing_qa_questions_aux_query_routing_v1__to__open_australian_legal_qa_qa_query_routing_v1
+  source_query_set: housing_qa_questions_aux_query_routing_v1
+  target_document_pool: open_australian_legal_qa_qa_query_routing_v1
+  control_label: same_domain
+  notes: housing_qa/questions_aux -> open_australian_legal_qa/qa (group=legal->legal,
+    domain=legal->legal)
+- name: housing_qa_questions_aux_query_routing_v1__to__docvqa_qa_query_routing_v1
+  source_query_set: housing_qa_questions_aux_query_routing_v1
+  target_document_pool: docvqa_qa_query_routing_v1
+  control_label: cross_group
+  notes: housing_qa/questions_aux -> docvqa/qa (group=legal->pdf_multimodal, domain=legal->document)
+- name: housing_qa_questions_aux_query_routing_v1__to__mrag_bench_qa_and_corpus_query_routing_v1
+  source_query_set: housing_qa_questions_aux_query_routing_v1
+  target_document_pool: mrag_bench_qa_and_corpus_query_routing_v1
+  control_label: cross_group
+  notes: housing_qa/questions_aux -> mrag_bench/qa_and_corpus (group=legal->pdf_multimodal,
+    domain=legal->multimodal)
+- name: housing_qa_questions_aux_query_routing_v1__to__chartqa_qa_query_routing_v1
+  source_query_set: housing_qa_questions_aux_query_routing_v1
+  target_document_pool: chartqa_qa_query_routing_v1
+  control_label: cross_group
+  notes: housing_qa/questions_aux -> chartqa/qa (group=legal->pdf_multimodal, domain=legal->open)
+- name: housing_qa_questions_aux_query_routing_v1__to__dochop_qa_qa_query_routing_v1
+  source_query_set: housing_qa_questions_aux_query_routing_v1
+  target_document_pool: dochop_qa_qa_query_routing_v1
+  control_label: cross_group
+  notes: housing_qa/questions_aux -> dochop_qa/qa (group=legal->pdf_multimodal, domain=legal->science)
+- name: housing_qa_questions_aux_query_routing_v1__to__scigraphqa_qa_query_routing_v2
+  source_query_set: housing_qa_questions_aux_query_routing_v1
+  target_document_pool: scigraphqa_qa_query_routing_v2
+  control_label: cross_group
+  notes: housing_qa/questions_aux -> scigraphqa/qa (group=legal->pdf_multimodal, domain=legal->science)
+- name: housing_qa_questions_aux_query_routing_v1__to__spiqa_dataset_repo_query_routing_v2
+  source_query_set: housing_qa_questions_aux_query_routing_v1
+  target_document_pool: spiqa_dataset_repo_query_routing_v2
+  control_label: cross_group
+  notes: housing_qa/questions_aux -> spiqa/dataset_repo (group=legal->pdf_multimodal,
+    domain=legal->science)
+- name: housing_qa_questions_aux_query_routing_v1__to__bioasq_qa_query_routing_v1
+  source_query_set: housing_qa_questions_aux_query_routing_v1
+  target_document_pool: bioasq_qa_query_routing_v1
+  control_label: cross_group
+  notes: housing_qa/questions_aux -> bioasq/qa (group=legal->science, domain=legal->biomedical)
+- name: housing_qa_questions_aux_query_routing_v1__to__scirgen_geo_qa_query_routing_v1
+  source_query_set: housing_qa_questions_aux_query_routing_v1
+  target_document_pool: scirgen_geo_qa_query_routing_v1
+  control_label: cross_group
+  notes: housing_qa/questions_aux -> scirgen_geo/qa (group=legal->science, domain=legal->geoscience)
+- name: housing_qa_questions_aux_query_routing_v1__to__scidqa_qa_query_routing_v1
+  source_query_set: housing_qa_questions_aux_query_routing_v1
+  target_document_pool: scidqa_qa_query_routing_v1
+  control_label: cross_group
+  notes: housing_qa/questions_aux -> scidqa/qa (group=legal->science, domain=legal->science)
+- name: housing_qa_questions_aux_query_routing_v1__to__scifact_claims_query_routing_v1
+  source_query_set: housing_qa_questions_aux_query_routing_v1
+  target_document_pool: scifact_claims_query_routing_v1
+  control_label: cross_group
+  notes: housing_qa/questions_aux -> scifact/claims (group=legal->science, domain=legal->science)
+- name: housing_qa_questions_aux_query_routing_v1__to__natural_questions_qa_query_routing_v1
+  source_query_set: housing_qa_questions_aux_query_routing_v1
+  target_document_pool: natural_questions_qa_query_routing_v1
+  control_label: cross_group
+  notes: housing_qa/questions_aux -> natural_questions/qa (group=legal->wiki, domain=legal->open)
+- name: housing_qa_questions_aux_query_routing_v1__to__wikitablequestions_qa_query_routing_v1
+  source_query_set: housing_qa_questions_aux_query_routing_v1
+  target_document_pool: wikitablequestions_qa_query_routing_v1
+  control_label: cross_group
+  notes: housing_qa/questions_aux -> wikitablequestions/qa (group=legal->wiki, domain=legal->open)
+- name: open_australian_legal_qa_qa_query_routing_v1__to__finragbench_v_dataset_repo_query_routing_v2
+  source_query_set: open_australian_legal_qa_qa_query_routing_v1
+  target_document_pool: finragbench_v_dataset_repo_query_routing_v2
+  control_label: cross_group
+  notes: open_australian_legal_qa/qa -> finragbench_v/dataset_repo (group=legal->finance,
+    domain=legal->finance)
+- name: open_australian_legal_qa_qa_query_routing_v1__to__omnieval_qa_query_routing_v1
+  source_query_set: open_australian_legal_qa_qa_query_routing_v1
+  target_document_pool: omnieval_qa_query_routing_v1
+  control_label: cross_group
+  notes: open_australian_legal_qa/qa -> omnieval/qa (group=legal->finance, domain=legal->finance)
+- name: open_australian_legal_qa_qa_query_routing_v1__to__barexam_qa_qa_query_routing_v1
+  source_query_set: open_australian_legal_qa_qa_query_routing_v1
+  target_document_pool: barexam_qa_qa_query_routing_v1
+  control_label: same_domain
+  notes: open_australian_legal_qa/qa -> barexam_qa/qa (group=legal->legal, domain=legal->legal)
+- name: open_australian_legal_qa_qa_query_routing_v1__to__housing_qa_questions_aux_query_routing_v1
+  source_query_set: open_australian_legal_qa_qa_query_routing_v1
+  target_document_pool: housing_qa_questions_aux_query_routing_v1
+  control_label: same_domain
+  notes: open_australian_legal_qa/qa -> housing_qa/questions_aux (group=legal->legal,
+    domain=legal->legal)
+- name: open_australian_legal_qa_qa_query_routing_v1__to__open_australian_legal_qa_qa_query_routing_v1
+  source_query_set: open_australian_legal_qa_qa_query_routing_v1
+  target_document_pool: open_australian_legal_qa_qa_query_routing_v1
+  control_label: self_control
+  notes: open_australian_legal_qa/qa -> open_australian_legal_qa/qa (group=legal->legal,
+    domain=legal->legal)
+- name: open_australian_legal_qa_qa_query_routing_v1__to__docvqa_qa_query_routing_v1
+  source_query_set: open_australian_legal_qa_qa_query_routing_v1
+  target_document_pool: docvqa_qa_query_routing_v1
+  control_label: cross_group
+  notes: open_australian_legal_qa/qa -> docvqa/qa (group=legal->pdf_multimodal, domain=legal->document)
+- name: open_australian_legal_qa_qa_query_routing_v1__to__mrag_bench_qa_and_corpus_query_routing_v1
+  source_query_set: open_australian_legal_qa_qa_query_routing_v1
+  target_document_pool: mrag_bench_qa_and_corpus_query_routing_v1
+  control_label: cross_group
+  notes: open_australian_legal_qa/qa -> mrag_bench/qa_and_corpus (group=legal->pdf_multimodal,
+    domain=legal->multimodal)
+- name: open_australian_legal_qa_qa_query_routing_v1__to__chartqa_qa_query_routing_v1
+  source_query_set: open_australian_legal_qa_qa_query_routing_v1
+  target_document_pool: chartqa_qa_query_routing_v1
+  control_label: cross_group
+  notes: open_australian_legal_qa/qa -> chartqa/qa (group=legal->pdf_multimodal, domain=legal->open)
+- name: open_australian_legal_qa_qa_query_routing_v1__to__dochop_qa_qa_query_routing_v1
+  source_query_set: open_australian_legal_qa_qa_query_routing_v1
+  target_document_pool: dochop_qa_qa_query_routing_v1
+  control_label: cross_group
+  notes: open_australian_legal_qa/qa -> dochop_qa/qa (group=legal->pdf_multimodal,
+    domain=legal->science)
+- name: open_australian_legal_qa_qa_query_routing_v1__to__scigraphqa_qa_query_routing_v2
+  source_query_set: open_australian_legal_qa_qa_query_routing_v1
+  target_document_pool: scigraphqa_qa_query_routing_v2
+  control_label: cross_group
+  notes: open_australian_legal_qa/qa -> scigraphqa/qa (group=legal->pdf_multimodal,
+    domain=legal->science)
+- name: open_australian_legal_qa_qa_query_routing_v1__to__spiqa_dataset_repo_query_routing_v2
+  source_query_set: open_australian_legal_qa_qa_query_routing_v1
+  target_document_pool: spiqa_dataset_repo_query_routing_v2
+  control_label: cross_group
+  notes: open_australian_legal_qa/qa -> spiqa/dataset_repo (group=legal->pdf_multimodal,
+    domain=legal->science)
+- name: open_australian_legal_qa_qa_query_routing_v1__to__bioasq_qa_query_routing_v1
+  source_query_set: open_australian_legal_qa_qa_query_routing_v1
+  target_document_pool: bioasq_qa_query_routing_v1
+  control_label: cross_group
+  notes: open_australian_legal_qa/qa -> bioasq/qa (group=legal->science, domain=legal->biomedical)
+- name: open_australian_legal_qa_qa_query_routing_v1__to__scirgen_geo_qa_query_routing_v1
+  source_query_set: open_australian_legal_qa_qa_query_routing_v1
+  target_document_pool: scirgen_geo_qa_query_routing_v1
+  control_label: cross_group
+  notes: open_australian_legal_qa/qa -> scirgen_geo/qa (group=legal->science, domain=legal->geoscience)
+- name: open_australian_legal_qa_qa_query_routing_v1__to__scidqa_qa_query_routing_v1
+  source_query_set: open_australian_legal_qa_qa_query_routing_v1
+  target_document_pool: scidqa_qa_query_routing_v1
+  control_label: cross_group
+  notes: open_australian_legal_qa/qa -> scidqa/qa (group=legal->science, domain=legal->science)
+- name: open_australian_legal_qa_qa_query_routing_v1__to__scifact_claims_query_routing_v1
+  source_query_set: open_australian_legal_qa_qa_query_routing_v1
+  target_document_pool: scifact_claims_query_routing_v1
+  control_label: cross_group
+  notes: open_australian_legal_qa/qa -> scifact/claims (group=legal->science, domain=legal->science)
+- name: open_australian_legal_qa_qa_query_routing_v1__to__natural_questions_qa_query_routing_v1
+  source_query_set: open_australian_legal_qa_qa_query_routing_v1
+  target_document_pool: natural_questions_qa_query_routing_v1
+  control_label: cross_group
+  notes: open_australian_legal_qa/qa -> natural_questions/qa (group=legal->wiki, domain=legal->open)
+- name: open_australian_legal_qa_qa_query_routing_v1__to__wikitablequestions_qa_query_routing_v1
+  source_query_set: open_australian_legal_qa_qa_query_routing_v1
+  target_document_pool: wikitablequestions_qa_query_routing_v1
+  control_label: cross_group
+  notes: open_australian_legal_qa/qa -> wikitablequestions/qa (group=legal->wiki,
+    domain=legal->open)
+- name: docvqa_qa_query_routing_v1__to__finragbench_v_dataset_repo_query_routing_v2
+  source_query_set: docvqa_qa_query_routing_v1
+  target_document_pool: finragbench_v_dataset_repo_query_routing_v2
+  control_label: cross_group
+  notes: docvqa/qa -> finragbench_v/dataset_repo (group=pdf_multimodal->finance, domain=document->finance)
+- name: docvqa_qa_query_routing_v1__to__omnieval_qa_query_routing_v1
+  source_query_set: docvqa_qa_query_routing_v1
+  target_document_pool: omnieval_qa_query_routing_v1
+  control_label: cross_group
+  notes: docvqa/qa -> omnieval/qa (group=pdf_multimodal->finance, domain=document->finance)
+- name: docvqa_qa_query_routing_v1__to__barexam_qa_qa_query_routing_v1
+  source_query_set: docvqa_qa_query_routing_v1
+  target_document_pool: barexam_qa_qa_query_routing_v1
+  control_label: cross_group
+  notes: docvqa/qa -> barexam_qa/qa (group=pdf_multimodal->legal, domain=document->legal)
+- name: docvqa_qa_query_routing_v1__to__housing_qa_questions_aux_query_routing_v1
+  source_query_set: docvqa_qa_query_routing_v1
+  target_document_pool: housing_qa_questions_aux_query_routing_v1
+  control_label: cross_group
+  notes: docvqa/qa -> housing_qa/questions_aux (group=pdf_multimodal->legal, domain=document->legal)
+- name: docvqa_qa_query_routing_v1__to__open_australian_legal_qa_qa_query_routing_v1
+  source_query_set: docvqa_qa_query_routing_v1
+  target_document_pool: open_australian_legal_qa_qa_query_routing_v1
+  control_label: cross_group
+  notes: docvqa/qa -> open_australian_legal_qa/qa (group=pdf_multimodal->legal, domain=document->legal)
+- name: docvqa_qa_query_routing_v1__to__docvqa_qa_query_routing_v1
+  source_query_set: docvqa_qa_query_routing_v1
+  target_document_pool: docvqa_qa_query_routing_v1
+  control_label: self_control
+  notes: docvqa/qa -> docvqa/qa (group=pdf_multimodal->pdf_multimodal, domain=document->document)
+- name: docvqa_qa_query_routing_v1__to__mrag_bench_qa_and_corpus_query_routing_v1
+  source_query_set: docvqa_qa_query_routing_v1
+  target_document_pool: mrag_bench_qa_and_corpus_query_routing_v1
+  control_label: same_group
+  notes: docvqa/qa -> mrag_bench/qa_and_corpus (group=pdf_multimodal->pdf_multimodal,
+    domain=document->multimodal)
+- name: docvqa_qa_query_routing_v1__to__chartqa_qa_query_routing_v1
+  source_query_set: docvqa_qa_query_routing_v1
+  target_document_pool: chartqa_qa_query_routing_v1
+  control_label: same_group
+  notes: docvqa/qa -> chartqa/qa (group=pdf_multimodal->pdf_multimodal, domain=document->open)
+- name: docvqa_qa_query_routing_v1__to__dochop_qa_qa_query_routing_v1
+  source_query_set: docvqa_qa_query_routing_v1
+  target_document_pool: dochop_qa_qa_query_routing_v1
+  control_label: same_group
+  notes: docvqa/qa -> dochop_qa/qa (group=pdf_multimodal->pdf_multimodal, domain=document->science)
+- name: docvqa_qa_query_routing_v1__to__scigraphqa_qa_query_routing_v2
+  source_query_set: docvqa_qa_query_routing_v1
+  target_document_pool: scigraphqa_qa_query_routing_v2
+  control_label: same_group
+  notes: docvqa/qa -> scigraphqa/qa (group=pdf_multimodal->pdf_multimodal, domain=document->science)
+- name: docvqa_qa_query_routing_v1__to__spiqa_dataset_repo_query_routing_v2
+  source_query_set: docvqa_qa_query_routing_v1
+  target_document_pool: spiqa_dataset_repo_query_routing_v2
+  control_label: same_group
+  notes: docvqa/qa -> spiqa/dataset_repo (group=pdf_multimodal->pdf_multimodal, domain=document->science)
+- name: docvqa_qa_query_routing_v1__to__bioasq_qa_query_routing_v1
+  source_query_set: docvqa_qa_query_routing_v1
+  target_document_pool: bioasq_qa_query_routing_v1
+  control_label: cross_group
+  notes: docvqa/qa -> bioasq/qa (group=pdf_multimodal->science, domain=document->biomedical)
+- name: docvqa_qa_query_routing_v1__to__scirgen_geo_qa_query_routing_v1
+  source_query_set: docvqa_qa_query_routing_v1
+  target_document_pool: scirgen_geo_qa_query_routing_v1
+  control_label: cross_group
+  notes: docvqa/qa -> scirgen_geo/qa (group=pdf_multimodal->science, domain=document->geoscience)
+- name: docvqa_qa_query_routing_v1__to__scidqa_qa_query_routing_v1
+  source_query_set: docvqa_qa_query_routing_v1
+  target_document_pool: scidqa_qa_query_routing_v1
+  control_label: cross_group
+  notes: docvqa/qa -> scidqa/qa (group=pdf_multimodal->science, domain=document->science)
+- name: docvqa_qa_query_routing_v1__to__scifact_claims_query_routing_v1
+  source_query_set: docvqa_qa_query_routing_v1
+  target_document_pool: scifact_claims_query_routing_v1
+  control_label: cross_group
+  notes: docvqa/qa -> scifact/claims (group=pdf_multimodal->science, domain=document->science)
+- name: docvqa_qa_query_routing_v1__to__natural_questions_qa_query_routing_v1
+  source_query_set: docvqa_qa_query_routing_v1
+  target_document_pool: natural_questions_qa_query_routing_v1
+  control_label: cross_group
+  notes: docvqa/qa -> natural_questions/qa (group=pdf_multimodal->wiki, domain=document->open)
+- name: docvqa_qa_query_routing_v1__to__wikitablequestions_qa_query_routing_v1
+  source_query_set: docvqa_qa_query_routing_v1
+  target_document_pool: wikitablequestions_qa_query_routing_v1
+  control_label: cross_group
+  notes: docvqa/qa -> wikitablequestions/qa (group=pdf_multimodal->wiki, domain=document->open)
+- name: mrag_bench_qa_and_corpus_query_routing_v1__to__finragbench_v_dataset_repo_query_routing_v2
+  source_query_set: mrag_bench_qa_and_corpus_query_routing_v1
+  target_document_pool: finragbench_v_dataset_repo_query_routing_v2
+  control_label: cross_group
+  notes: mrag_bench/qa_and_corpus -> finragbench_v/dataset_repo (group=pdf_multimodal->finance,
+    domain=multimodal->finance)
+- name: mrag_bench_qa_and_corpus_query_routing_v1__to__omnieval_qa_query_routing_v1
+  source_query_set: mrag_bench_qa_and_corpus_query_routing_v1
+  target_document_pool: omnieval_qa_query_routing_v1
+  control_label: cross_group
+  notes: mrag_bench/qa_and_corpus -> omnieval/qa (group=pdf_multimodal->finance, domain=multimodal->finance)
+- name: mrag_bench_qa_and_corpus_query_routing_v1__to__barexam_qa_qa_query_routing_v1
+  source_query_set: mrag_bench_qa_and_corpus_query_routing_v1
+  target_document_pool: barexam_qa_qa_query_routing_v1
+  control_label: cross_group
+  notes: mrag_bench/qa_and_corpus -> barexam_qa/qa (group=pdf_multimodal->legal, domain=multimodal->legal)
+- name: mrag_bench_qa_and_corpus_query_routing_v1__to__housing_qa_questions_aux_query_routing_v1
+  source_query_set: mrag_bench_qa_and_corpus_query_routing_v1
+  target_document_pool: housing_qa_questions_aux_query_routing_v1
+  control_label: cross_group
+  notes: mrag_bench/qa_and_corpus -> housing_qa/questions_aux (group=pdf_multimodal->legal,
+    domain=multimodal->legal)
+- name: mrag_bench_qa_and_corpus_query_routing_v1__to__open_australian_legal_qa_qa_query_routing_v1
+  source_query_set: mrag_bench_qa_and_corpus_query_routing_v1
+  target_document_pool: open_australian_legal_qa_qa_query_routing_v1
+  control_label: cross_group
+  notes: mrag_bench/qa_and_corpus -> open_australian_legal_qa/qa (group=pdf_multimodal->legal,
+    domain=multimodal->legal)
+- name: mrag_bench_qa_and_corpus_query_routing_v1__to__docvqa_qa_query_routing_v1
+  source_query_set: mrag_bench_qa_and_corpus_query_routing_v1
+  target_document_pool: docvqa_qa_query_routing_v1
+  control_label: same_group
+  notes: mrag_bench/qa_and_corpus -> docvqa/qa (group=pdf_multimodal->pdf_multimodal,
+    domain=multimodal->document)
+- name: mrag_bench_qa_and_corpus_query_routing_v1__to__mrag_bench_qa_and_corpus_query_routing_v1
+  source_query_set: mrag_bench_qa_and_corpus_query_routing_v1
+  target_document_pool: mrag_bench_qa_and_corpus_query_routing_v1
+  control_label: self_control
+  notes: mrag_bench/qa_and_corpus -> mrag_bench/qa_and_corpus (group=pdf_multimodal->pdf_multimodal,
+    domain=multimodal->multimodal)
+- name: mrag_bench_qa_and_corpus_query_routing_v1__to__chartqa_qa_query_routing_v1
+  source_query_set: mrag_bench_qa_and_corpus_query_routing_v1
+  target_document_pool: chartqa_qa_query_routing_v1
+  control_label: same_group
+  notes: mrag_bench/qa_and_corpus -> chartqa/qa (group=pdf_multimodal->pdf_multimodal,
+    domain=multimodal->open)
+- name: mrag_bench_qa_and_corpus_query_routing_v1__to__dochop_qa_qa_query_routing_v1
+  source_query_set: mrag_bench_qa_and_corpus_query_routing_v1
+  target_document_pool: dochop_qa_qa_query_routing_v1
+  control_label: same_group
+  notes: mrag_bench/qa_and_corpus -> dochop_qa/qa (group=pdf_multimodal->pdf_multimodal,
+    domain=multimodal->science)
+- name: mrag_bench_qa_and_corpus_query_routing_v1__to__scigraphqa_qa_query_routing_v2
+  source_query_set: mrag_bench_qa_and_corpus_query_routing_v1
+  target_document_pool: scigraphqa_qa_query_routing_v2
+  control_label: same_group
+  notes: mrag_bench/qa_and_corpus -> scigraphqa/qa (group=pdf_multimodal->pdf_multimodal,
+    domain=multimodal->science)
+- name: mrag_bench_qa_and_corpus_query_routing_v1__to__spiqa_dataset_repo_query_routing_v2
+  source_query_set: mrag_bench_qa_and_corpus_query_routing_v1
+  target_document_pool: spiqa_dataset_repo_query_routing_v2
+  control_label: same_group
+  notes: mrag_bench/qa_and_corpus -> spiqa/dataset_repo (group=pdf_multimodal->pdf_multimodal,
+    domain=multimodal->science)
+- name: mrag_bench_qa_and_corpus_query_routing_v1__to__bioasq_qa_query_routing_v1
+  source_query_set: mrag_bench_qa_and_corpus_query_routing_v1
+  target_document_pool: bioasq_qa_query_routing_v1
+  control_label: cross_group
+  notes: mrag_bench/qa_and_corpus -> bioasq/qa (group=pdf_multimodal->science, domain=multimodal->biomedical)
+- name: mrag_bench_qa_and_corpus_query_routing_v1__to__scirgen_geo_qa_query_routing_v1
+  source_query_set: mrag_bench_qa_and_corpus_query_routing_v1
+  target_document_pool: scirgen_geo_qa_query_routing_v1
+  control_label: cross_group
+  notes: mrag_bench/qa_and_corpus -> scirgen_geo/qa (group=pdf_multimodal->science,
+    domain=multimodal->geoscience)
+- name: mrag_bench_qa_and_corpus_query_routing_v1__to__scidqa_qa_query_routing_v1
+  source_query_set: mrag_bench_qa_and_corpus_query_routing_v1
+  target_document_pool: scidqa_qa_query_routing_v1
+  control_label: cross_group
+  notes: mrag_bench/qa_and_corpus -> scidqa/qa (group=pdf_multimodal->science, domain=multimodal->science)
+- name: mrag_bench_qa_and_corpus_query_routing_v1__to__scifact_claims_query_routing_v1
+  source_query_set: mrag_bench_qa_and_corpus_query_routing_v1
+  target_document_pool: scifact_claims_query_routing_v1
+  control_label: cross_group
+  notes: mrag_bench/qa_and_corpus -> scifact/claims (group=pdf_multimodal->science,
+    domain=multimodal->science)
+- name: mrag_bench_qa_and_corpus_query_routing_v1__to__natural_questions_qa_query_routing_v1
+  source_query_set: mrag_bench_qa_and_corpus_query_routing_v1
+  target_document_pool: natural_questions_qa_query_routing_v1
+  control_label: cross_group
+  notes: mrag_bench/qa_and_corpus -> natural_questions/qa (group=pdf_multimodal->wiki,
+    domain=multimodal->open)
+- name: mrag_bench_qa_and_corpus_query_routing_v1__to__wikitablequestions_qa_query_routing_v1
+  source_query_set: mrag_bench_qa_and_corpus_query_routing_v1
+  target_document_pool: wikitablequestions_qa_query_routing_v1
+  control_label: cross_group
+  notes: mrag_bench/qa_and_corpus -> wikitablequestions/qa (group=pdf_multimodal->wiki,
+    domain=multimodal->open)
+- name: chartqa_qa_query_routing_v1__to__finragbench_v_dataset_repo_query_routing_v2
+  source_query_set: chartqa_qa_query_routing_v1
+  target_document_pool: finragbench_v_dataset_repo_query_routing_v2
+  control_label: cross_group
+  notes: chartqa/qa -> finragbench_v/dataset_repo (group=pdf_multimodal->finance,
+    domain=open->finance)
+- name: chartqa_qa_query_routing_v1__to__omnieval_qa_query_routing_v1
+  source_query_set: chartqa_qa_query_routing_v1
+  target_document_pool: omnieval_qa_query_routing_v1
+  control_label: cross_group
+  notes: chartqa/qa -> omnieval/qa (group=pdf_multimodal->finance, domain=open->finance)
+- name: chartqa_qa_query_routing_v1__to__barexam_qa_qa_query_routing_v1
+  source_query_set: chartqa_qa_query_routing_v1
+  target_document_pool: barexam_qa_qa_query_routing_v1
+  control_label: cross_group
+  notes: chartqa/qa -> barexam_qa/qa (group=pdf_multimodal->legal, domain=open->legal)
+- name: chartqa_qa_query_routing_v1__to__housing_qa_questions_aux_query_routing_v1
+  source_query_set: chartqa_qa_query_routing_v1
+  target_document_pool: housing_qa_questions_aux_query_routing_v1
+  control_label: cross_group
+  notes: chartqa/qa -> housing_qa/questions_aux (group=pdf_multimodal->legal, domain=open->legal)
+- name: chartqa_qa_query_routing_v1__to__open_australian_legal_qa_qa_query_routing_v1
+  source_query_set: chartqa_qa_query_routing_v1
+  target_document_pool: open_australian_legal_qa_qa_query_routing_v1
+  control_label: cross_group
+  notes: chartqa/qa -> open_australian_legal_qa/qa (group=pdf_multimodal->legal, domain=open->legal)
+- name: chartqa_qa_query_routing_v1__to__docvqa_qa_query_routing_v1
+  source_query_set: chartqa_qa_query_routing_v1
+  target_document_pool: docvqa_qa_query_routing_v1
+  control_label: same_group
+  notes: chartqa/qa -> docvqa/qa (group=pdf_multimodal->pdf_multimodal, domain=open->document)
+- name: chartqa_qa_query_routing_v1__to__mrag_bench_qa_and_corpus_query_routing_v1
+  source_query_set: chartqa_qa_query_routing_v1
+  target_document_pool: mrag_bench_qa_and_corpus_query_routing_v1
+  control_label: same_group
+  notes: chartqa/qa -> mrag_bench/qa_and_corpus (group=pdf_multimodal->pdf_multimodal,
+    domain=open->multimodal)
+- name: chartqa_qa_query_routing_v1__to__chartqa_qa_query_routing_v1
+  source_query_set: chartqa_qa_query_routing_v1
+  target_document_pool: chartqa_qa_query_routing_v1
+  control_label: self_control
+  notes: chartqa/qa -> chartqa/qa (group=pdf_multimodal->pdf_multimodal, domain=open->open)
+- name: chartqa_qa_query_routing_v1__to__dochop_qa_qa_query_routing_v1
+  source_query_set: chartqa_qa_query_routing_v1
+  target_document_pool: dochop_qa_qa_query_routing_v1
+  control_label: same_group
+  notes: chartqa/qa -> dochop_qa/qa (group=pdf_multimodal->pdf_multimodal, domain=open->science)
+- name: chartqa_qa_query_routing_v1__to__scigraphqa_qa_query_routing_v2
+  source_query_set: chartqa_qa_query_routing_v1
+  target_document_pool: scigraphqa_qa_query_routing_v2
+  control_label: same_group
+  notes: chartqa/qa -> scigraphqa/qa (group=pdf_multimodal->pdf_multimodal, domain=open->science)
+- name: chartqa_qa_query_routing_v1__to__spiqa_dataset_repo_query_routing_v2
+  source_query_set: chartqa_qa_query_routing_v1
+  target_document_pool: spiqa_dataset_repo_query_routing_v2
+  control_label: same_group
+  notes: chartqa/qa -> spiqa/dataset_repo (group=pdf_multimodal->pdf_multimodal, domain=open->science)
+- name: chartqa_qa_query_routing_v1__to__bioasq_qa_query_routing_v1
+  source_query_set: chartqa_qa_query_routing_v1
+  target_document_pool: bioasq_qa_query_routing_v1
+  control_label: cross_group
+  notes: chartqa/qa -> bioasq/qa (group=pdf_multimodal->science, domain=open->biomedical)
+- name: chartqa_qa_query_routing_v1__to__scirgen_geo_qa_query_routing_v1
+  source_query_set: chartqa_qa_query_routing_v1
+  target_document_pool: scirgen_geo_qa_query_routing_v1
+  control_label: cross_group
+  notes: chartqa/qa -> scirgen_geo/qa (group=pdf_multimodal->science, domain=open->geoscience)
+- name: chartqa_qa_query_routing_v1__to__scidqa_qa_query_routing_v1
+  source_query_set: chartqa_qa_query_routing_v1
+  target_document_pool: scidqa_qa_query_routing_v1
+  control_label: cross_group
+  notes: chartqa/qa -> scidqa/qa (group=pdf_multimodal->science, domain=open->science)
+- name: chartqa_qa_query_routing_v1__to__scifact_claims_query_routing_v1
+  source_query_set: chartqa_qa_query_routing_v1
+  target_document_pool: scifact_claims_query_routing_v1
+  control_label: cross_group
+  notes: chartqa/qa -> scifact/claims (group=pdf_multimodal->science, domain=open->science)
+- name: chartqa_qa_query_routing_v1__to__natural_questions_qa_query_routing_v1
+  source_query_set: chartqa_qa_query_routing_v1
+  target_document_pool: natural_questions_qa_query_routing_v1
+  control_label: same_domain
+  notes: chartqa/qa -> natural_questions/qa (group=pdf_multimodal->wiki, domain=open->open)
+- name: chartqa_qa_query_routing_v1__to__wikitablequestions_qa_query_routing_v1
+  source_query_set: chartqa_qa_query_routing_v1
+  target_document_pool: wikitablequestions_qa_query_routing_v1
+  control_label: same_domain
+  notes: chartqa/qa -> wikitablequestions/qa (group=pdf_multimodal->wiki, domain=open->open)
+- name: dochop_qa_qa_query_routing_v1__to__finragbench_v_dataset_repo_query_routing_v2
+  source_query_set: dochop_qa_qa_query_routing_v1
+  target_document_pool: finragbench_v_dataset_repo_query_routing_v2
+  control_label: cross_group
+  notes: dochop_qa/qa -> finragbench_v/dataset_repo (group=pdf_multimodal->finance,
+    domain=science->finance)
+- name: dochop_qa_qa_query_routing_v1__to__omnieval_qa_query_routing_v1
+  source_query_set: dochop_qa_qa_query_routing_v1
+  target_document_pool: omnieval_qa_query_routing_v1
+  control_label: cross_group
+  notes: dochop_qa/qa -> omnieval/qa (group=pdf_multimodal->finance, domain=science->finance)
+- name: dochop_qa_qa_query_routing_v1__to__barexam_qa_qa_query_routing_v1
+  source_query_set: dochop_qa_qa_query_routing_v1
+  target_document_pool: barexam_qa_qa_query_routing_v1
+  control_label: cross_group
+  notes: dochop_qa/qa -> barexam_qa/qa (group=pdf_multimodal->legal, domain=science->legal)
+- name: dochop_qa_qa_query_routing_v1__to__housing_qa_questions_aux_query_routing_v1
+  source_query_set: dochop_qa_qa_query_routing_v1
+  target_document_pool: housing_qa_questions_aux_query_routing_v1
+  control_label: cross_group
+  notes: dochop_qa/qa -> housing_qa/questions_aux (group=pdf_multimodal->legal, domain=science->legal)
+- name: dochop_qa_qa_query_routing_v1__to__open_australian_legal_qa_qa_query_routing_v1
+  source_query_set: dochop_qa_qa_query_routing_v1
+  target_document_pool: open_australian_legal_qa_qa_query_routing_v1
+  control_label: cross_group
+  notes: dochop_qa/qa -> open_australian_legal_qa/qa (group=pdf_multimodal->legal,
+    domain=science->legal)
+- name: dochop_qa_qa_query_routing_v1__to__docvqa_qa_query_routing_v1
+  source_query_set: dochop_qa_qa_query_routing_v1
+  target_document_pool: docvqa_qa_query_routing_v1
+  control_label: same_group
+  notes: dochop_qa/qa -> docvqa/qa (group=pdf_multimodal->pdf_multimodal, domain=science->document)
+- name: dochop_qa_qa_query_routing_v1__to__mrag_bench_qa_and_corpus_query_routing_v1
+  source_query_set: dochop_qa_qa_query_routing_v1
+  target_document_pool: mrag_bench_qa_and_corpus_query_routing_v1
+  control_label: same_group
+  notes: dochop_qa/qa -> mrag_bench/qa_and_corpus (group=pdf_multimodal->pdf_multimodal,
+    domain=science->multimodal)
+- name: dochop_qa_qa_query_routing_v1__to__chartqa_qa_query_routing_v1
+  source_query_set: dochop_qa_qa_query_routing_v1
+  target_document_pool: chartqa_qa_query_routing_v1
+  control_label: same_group
+  notes: dochop_qa/qa -> chartqa/qa (group=pdf_multimodal->pdf_multimodal, domain=science->open)
+- name: dochop_qa_qa_query_routing_v1__to__dochop_qa_qa_query_routing_v1
+  source_query_set: dochop_qa_qa_query_routing_v1
+  target_document_pool: dochop_qa_qa_query_routing_v1
+  control_label: self_control
+  notes: dochop_qa/qa -> dochop_qa/qa (group=pdf_multimodal->pdf_multimodal, domain=science->science)
+- name: dochop_qa_qa_query_routing_v1__to__scigraphqa_qa_query_routing_v2
+  source_query_set: dochop_qa_qa_query_routing_v1
+  target_document_pool: scigraphqa_qa_query_routing_v2
+  control_label: same_domain
+  notes: dochop_qa/qa -> scigraphqa/qa (group=pdf_multimodal->pdf_multimodal, domain=science->science)
+- name: dochop_qa_qa_query_routing_v1__to__spiqa_dataset_repo_query_routing_v2
+  source_query_set: dochop_qa_qa_query_routing_v1
+  target_document_pool: spiqa_dataset_repo_query_routing_v2
+  control_label: same_domain
+  notes: dochop_qa/qa -> spiqa/dataset_repo (group=pdf_multimodal->pdf_multimodal,
+    domain=science->science)
+- name: dochop_qa_qa_query_routing_v1__to__bioasq_qa_query_routing_v1
+  source_query_set: dochop_qa_qa_query_routing_v1
+  target_document_pool: bioasq_qa_query_routing_v1
+  control_label: cross_group
+  notes: dochop_qa/qa -> bioasq/qa (group=pdf_multimodal->science, domain=science->biomedical)
+- name: dochop_qa_qa_query_routing_v1__to__scirgen_geo_qa_query_routing_v1
+  source_query_set: dochop_qa_qa_query_routing_v1
+  target_document_pool: scirgen_geo_qa_query_routing_v1
+  control_label: cross_group
+  notes: dochop_qa/qa -> scirgen_geo/qa (group=pdf_multimodal->science, domain=science->geoscience)
+- name: dochop_qa_qa_query_routing_v1__to__scidqa_qa_query_routing_v1
+  source_query_set: dochop_qa_qa_query_routing_v1
+  target_document_pool: scidqa_qa_query_routing_v1
+  control_label: same_domain
+  notes: dochop_qa/qa -> scidqa/qa (group=pdf_multimodal->science, domain=science->science)
+- name: dochop_qa_qa_query_routing_v1__to__scifact_claims_query_routing_v1
+  source_query_set: dochop_qa_qa_query_routing_v1
+  target_document_pool: scifact_claims_query_routing_v1
+  control_label: same_domain
+  notes: dochop_qa/qa -> scifact/claims (group=pdf_multimodal->science, domain=science->science)
+- name: dochop_qa_qa_query_routing_v1__to__natural_questions_qa_query_routing_v1
+  source_query_set: dochop_qa_qa_query_routing_v1
+  target_document_pool: natural_questions_qa_query_routing_v1
+  control_label: cross_group
+  notes: dochop_qa/qa -> natural_questions/qa (group=pdf_multimodal->wiki, domain=science->open)
+- name: dochop_qa_qa_query_routing_v1__to__wikitablequestions_qa_query_routing_v1
+  source_query_set: dochop_qa_qa_query_routing_v1
+  target_document_pool: wikitablequestions_qa_query_routing_v1
+  control_label: cross_group
+  notes: dochop_qa/qa -> wikitablequestions/qa (group=pdf_multimodal->wiki, domain=science->open)
+- name: scigraphqa_qa_query_routing_v2__to__finragbench_v_dataset_repo_query_routing_v2
+  source_query_set: scigraphqa_qa_query_routing_v2
+  target_document_pool: finragbench_v_dataset_repo_query_routing_v2
+  control_label: cross_group
+  notes: scigraphqa/qa -> finragbench_v/dataset_repo (group=pdf_multimodal->finance,
+    domain=science->finance)
+- name: scigraphqa_qa_query_routing_v2__to__omnieval_qa_query_routing_v1
+  source_query_set: scigraphqa_qa_query_routing_v2
+  target_document_pool: omnieval_qa_query_routing_v1
+  control_label: cross_group
+  notes: scigraphqa/qa -> omnieval/qa (group=pdf_multimodal->finance, domain=science->finance)
+- name: scigraphqa_qa_query_routing_v2__to__barexam_qa_qa_query_routing_v1
+  source_query_set: scigraphqa_qa_query_routing_v2
+  target_document_pool: barexam_qa_qa_query_routing_v1
+  control_label: cross_group
+  notes: scigraphqa/qa -> barexam_qa/qa (group=pdf_multimodal->legal, domain=science->legal)
+- name: scigraphqa_qa_query_routing_v2__to__housing_qa_questions_aux_query_routing_v1
+  source_query_set: scigraphqa_qa_query_routing_v2
+  target_document_pool: housing_qa_questions_aux_query_routing_v1
+  control_label: cross_group
+  notes: scigraphqa/qa -> housing_qa/questions_aux (group=pdf_multimodal->legal, domain=science->legal)
+- name: scigraphqa_qa_query_routing_v2__to__open_australian_legal_qa_qa_query_routing_v1
+  source_query_set: scigraphqa_qa_query_routing_v2
+  target_document_pool: open_australian_legal_qa_qa_query_routing_v1
+  control_label: cross_group
+  notes: scigraphqa/qa -> open_australian_legal_qa/qa (group=pdf_multimodal->legal,
+    domain=science->legal)
+- name: scigraphqa_qa_query_routing_v2__to__docvqa_qa_query_routing_v1
+  source_query_set: scigraphqa_qa_query_routing_v2
+  target_document_pool: docvqa_qa_query_routing_v1
+  control_label: same_group
+  notes: scigraphqa/qa -> docvqa/qa (group=pdf_multimodal->pdf_multimodal, domain=science->document)
+- name: scigraphqa_qa_query_routing_v2__to__mrag_bench_qa_and_corpus_query_routing_v1
+  source_query_set: scigraphqa_qa_query_routing_v2
+  target_document_pool: mrag_bench_qa_and_corpus_query_routing_v1
+  control_label: same_group
+  notes: scigraphqa/qa -> mrag_bench/qa_and_corpus (group=pdf_multimodal->pdf_multimodal,
+    domain=science->multimodal)
+- name: scigraphqa_qa_query_routing_v2__to__chartqa_qa_query_routing_v1
+  source_query_set: scigraphqa_qa_query_routing_v2
+  target_document_pool: chartqa_qa_query_routing_v1
+  control_label: same_group
+  notes: scigraphqa/qa -> chartqa/qa (group=pdf_multimodal->pdf_multimodal, domain=science->open)
+- name: scigraphqa_qa_query_routing_v2__to__dochop_qa_qa_query_routing_v1
+  source_query_set: scigraphqa_qa_query_routing_v2
+  target_document_pool: dochop_qa_qa_query_routing_v1
+  control_label: same_domain
+  notes: scigraphqa/qa -> dochop_qa/qa (group=pdf_multimodal->pdf_multimodal, domain=science->science)
+- name: scigraphqa_qa_query_routing_v2__to__scigraphqa_qa_query_routing_v2
+  source_query_set: scigraphqa_qa_query_routing_v2
+  target_document_pool: scigraphqa_qa_query_routing_v2
+  control_label: self_control
+  notes: scigraphqa/qa -> scigraphqa/qa (group=pdf_multimodal->pdf_multimodal, domain=science->science)
+- name: scigraphqa_qa_query_routing_v2__to__spiqa_dataset_repo_query_routing_v2
+  source_query_set: scigraphqa_qa_query_routing_v2
+  target_document_pool: spiqa_dataset_repo_query_routing_v2
+  control_label: same_domain
+  notes: scigraphqa/qa -> spiqa/dataset_repo (group=pdf_multimodal->pdf_multimodal,
+    domain=science->science)
+- name: scigraphqa_qa_query_routing_v2__to__bioasq_qa_query_routing_v1
+  source_query_set: scigraphqa_qa_query_routing_v2
+  target_document_pool: bioasq_qa_query_routing_v1
+  control_label: cross_group
+  notes: scigraphqa/qa -> bioasq/qa (group=pdf_multimodal->science, domain=science->biomedical)
+- name: scigraphqa_qa_query_routing_v2__to__scirgen_geo_qa_query_routing_v1
+  source_query_set: scigraphqa_qa_query_routing_v2
+  target_document_pool: scirgen_geo_qa_query_routing_v1
+  control_label: cross_group
+  notes: scigraphqa/qa -> scirgen_geo/qa (group=pdf_multimodal->science, domain=science->geoscience)
+- name: scigraphqa_qa_query_routing_v2__to__scidqa_qa_query_routing_v1
+  source_query_set: scigraphqa_qa_query_routing_v2
+  target_document_pool: scidqa_qa_query_routing_v1
+  control_label: same_domain
+  notes: scigraphqa/qa -> scidqa/qa (group=pdf_multimodal->science, domain=science->science)
+- name: scigraphqa_qa_query_routing_v2__to__scifact_claims_query_routing_v1
+  source_query_set: scigraphqa_qa_query_routing_v2
+  target_document_pool: scifact_claims_query_routing_v1
+  control_label: same_domain
+  notes: scigraphqa/qa -> scifact/claims (group=pdf_multimodal->science, domain=science->science)
+- name: scigraphqa_qa_query_routing_v2__to__natural_questions_qa_query_routing_v1
+  source_query_set: scigraphqa_qa_query_routing_v2
+  target_document_pool: natural_questions_qa_query_routing_v1
+  control_label: cross_group
+  notes: scigraphqa/qa -> natural_questions/qa (group=pdf_multimodal->wiki, domain=science->open)
+- name: scigraphqa_qa_query_routing_v2__to__wikitablequestions_qa_query_routing_v1
+  source_query_set: scigraphqa_qa_query_routing_v2
+  target_document_pool: wikitablequestions_qa_query_routing_v1
+  control_label: cross_group
+  notes: scigraphqa/qa -> wikitablequestions/qa (group=pdf_multimodal->wiki, domain=science->open)
+- name: spiqa_dataset_repo_query_routing_v2__to__finragbench_v_dataset_repo_query_routing_v2
+  source_query_set: spiqa_dataset_repo_query_routing_v2
+  target_document_pool: finragbench_v_dataset_repo_query_routing_v2
+  control_label: cross_group
+  notes: spiqa/dataset_repo -> finragbench_v/dataset_repo (group=pdf_multimodal->finance,
+    domain=science->finance)
+- name: spiqa_dataset_repo_query_routing_v2__to__omnieval_qa_query_routing_v1
+  source_query_set: spiqa_dataset_repo_query_routing_v2
+  target_document_pool: omnieval_qa_query_routing_v1
+  control_label: cross_group
+  notes: spiqa/dataset_repo -> omnieval/qa (group=pdf_multimodal->finance, domain=science->finance)
+- name: spiqa_dataset_repo_query_routing_v2__to__barexam_qa_qa_query_routing_v1
+  source_query_set: spiqa_dataset_repo_query_routing_v2
+  target_document_pool: barexam_qa_qa_query_routing_v1
+  control_label: cross_group
+  notes: spiqa/dataset_repo -> barexam_qa/qa (group=pdf_multimodal->legal, domain=science->legal)
+- name: spiqa_dataset_repo_query_routing_v2__to__housing_qa_questions_aux_query_routing_v1
+  source_query_set: spiqa_dataset_repo_query_routing_v2
+  target_document_pool: housing_qa_questions_aux_query_routing_v1
+  control_label: cross_group
+  notes: spiqa/dataset_repo -> housing_qa/questions_aux (group=pdf_multimodal->legal,
+    domain=science->legal)
+- name: spiqa_dataset_repo_query_routing_v2__to__open_australian_legal_qa_qa_query_routing_v1
+  source_query_set: spiqa_dataset_repo_query_routing_v2
+  target_document_pool: open_australian_legal_qa_qa_query_routing_v1
+  control_label: cross_group
+  notes: spiqa/dataset_repo -> open_australian_legal_qa/qa (group=pdf_multimodal->legal,
+    domain=science->legal)
+- name: spiqa_dataset_repo_query_routing_v2__to__docvqa_qa_query_routing_v1
+  source_query_set: spiqa_dataset_repo_query_routing_v2
+  target_document_pool: docvqa_qa_query_routing_v1
+  control_label: same_group
+  notes: spiqa/dataset_repo -> docvqa/qa (group=pdf_multimodal->pdf_multimodal, domain=science->document)
+- name: spiqa_dataset_repo_query_routing_v2__to__mrag_bench_qa_and_corpus_query_routing_v1
+  source_query_set: spiqa_dataset_repo_query_routing_v2
+  target_document_pool: mrag_bench_qa_and_corpus_query_routing_v1
+  control_label: same_group
+  notes: spiqa/dataset_repo -> mrag_bench/qa_and_corpus (group=pdf_multimodal->pdf_multimodal,
+    domain=science->multimodal)
+- name: spiqa_dataset_repo_query_routing_v2__to__chartqa_qa_query_routing_v1
+  source_query_set: spiqa_dataset_repo_query_routing_v2
+  target_document_pool: chartqa_qa_query_routing_v1
+  control_label: same_group
+  notes: spiqa/dataset_repo -> chartqa/qa (group=pdf_multimodal->pdf_multimodal, domain=science->open)
+- name: spiqa_dataset_repo_query_routing_v2__to__dochop_qa_qa_query_routing_v1
+  source_query_set: spiqa_dataset_repo_query_routing_v2
+  target_document_pool: dochop_qa_qa_query_routing_v1
+  control_label: same_domain
+  notes: spiqa/dataset_repo -> dochop_qa/qa (group=pdf_multimodal->pdf_multimodal,
+    domain=science->science)
+- name: spiqa_dataset_repo_query_routing_v2__to__scigraphqa_qa_query_routing_v2
+  source_query_set: spiqa_dataset_repo_query_routing_v2
+  target_document_pool: scigraphqa_qa_query_routing_v2
+  control_label: same_domain
+  notes: spiqa/dataset_repo -> scigraphqa/qa (group=pdf_multimodal->pdf_multimodal,
+    domain=science->science)
+- name: spiqa_dataset_repo_query_routing_v2__to__spiqa_dataset_repo_query_routing_v2
+  source_query_set: spiqa_dataset_repo_query_routing_v2
+  target_document_pool: spiqa_dataset_repo_query_routing_v2
+  control_label: self_control
+  notes: spiqa/dataset_repo -> spiqa/dataset_repo (group=pdf_multimodal->pdf_multimodal,
+    domain=science->science)
+- name: spiqa_dataset_repo_query_routing_v2__to__bioasq_qa_query_routing_v1
+  source_query_set: spiqa_dataset_repo_query_routing_v2
+  target_document_pool: bioasq_qa_query_routing_v1
+  control_label: cross_group
+  notes: spiqa/dataset_repo -> bioasq/qa (group=pdf_multimodal->science, domain=science->biomedical)
+- name: spiqa_dataset_repo_query_routing_v2__to__scirgen_geo_qa_query_routing_v1
+  source_query_set: spiqa_dataset_repo_query_routing_v2
+  target_document_pool: scirgen_geo_qa_query_routing_v1
+  control_label: cross_group
+  notes: spiqa/dataset_repo -> scirgen_geo/qa (group=pdf_multimodal->science, domain=science->geoscience)
+- name: spiqa_dataset_repo_query_routing_v2__to__scidqa_qa_query_routing_v1
+  source_query_set: spiqa_dataset_repo_query_routing_v2
+  target_document_pool: scidqa_qa_query_routing_v1
+  control_label: same_domain
+  notes: spiqa/dataset_repo -> scidqa/qa (group=pdf_multimodal->science, domain=science->science)
+- name: spiqa_dataset_repo_query_routing_v2__to__scifact_claims_query_routing_v1
+  source_query_set: spiqa_dataset_repo_query_routing_v2
+  target_document_pool: scifact_claims_query_routing_v1
+  control_label: same_domain
+  notes: spiqa/dataset_repo -> scifact/claims (group=pdf_multimodal->science, domain=science->science)
+- name: spiqa_dataset_repo_query_routing_v2__to__natural_questions_qa_query_routing_v1
+  source_query_set: spiqa_dataset_repo_query_routing_v2
+  target_document_pool: natural_questions_qa_query_routing_v1
+  control_label: cross_group
+  notes: spiqa/dataset_repo -> natural_questions/qa (group=pdf_multimodal->wiki, domain=science->open)
+- name: spiqa_dataset_repo_query_routing_v2__to__wikitablequestions_qa_query_routing_v1
+  source_query_set: spiqa_dataset_repo_query_routing_v2
+  target_document_pool: wikitablequestions_qa_query_routing_v1
+  control_label: cross_group
+  notes: spiqa/dataset_repo -> wikitablequestions/qa (group=pdf_multimodal->wiki,
+    domain=science->open)
+- name: bioasq_qa_query_routing_v1__to__finragbench_v_dataset_repo_query_routing_v2
+  source_query_set: bioasq_qa_query_routing_v1
+  target_document_pool: finragbench_v_dataset_repo_query_routing_v2
+  control_label: cross_group
+  notes: bioasq/qa -> finragbench_v/dataset_repo (group=science->finance, domain=biomedical->finance)
+- name: bioasq_qa_query_routing_v1__to__omnieval_qa_query_routing_v1
+  source_query_set: bioasq_qa_query_routing_v1
+  target_document_pool: omnieval_qa_query_routing_v1
+  control_label: cross_group
+  notes: bioasq/qa -> omnieval/qa (group=science->finance, domain=biomedical->finance)
+- name: bioasq_qa_query_routing_v1__to__barexam_qa_qa_query_routing_v1
+  source_query_set: bioasq_qa_query_routing_v1
+  target_document_pool: barexam_qa_qa_query_routing_v1
+  control_label: cross_group
+  notes: bioasq/qa -> barexam_qa/qa (group=science->legal, domain=biomedical->legal)
+- name: bioasq_qa_query_routing_v1__to__housing_qa_questions_aux_query_routing_v1
+  source_query_set: bioasq_qa_query_routing_v1
+  target_document_pool: housing_qa_questions_aux_query_routing_v1
+  control_label: cross_group
+  notes: bioasq/qa -> housing_qa/questions_aux (group=science->legal, domain=biomedical->legal)
+- name: bioasq_qa_query_routing_v1__to__open_australian_legal_qa_qa_query_routing_v1
+  source_query_set: bioasq_qa_query_routing_v1
+  target_document_pool: open_australian_legal_qa_qa_query_routing_v1
+  control_label: cross_group
+  notes: bioasq/qa -> open_australian_legal_qa/qa (group=science->legal, domain=biomedical->legal)
+- name: bioasq_qa_query_routing_v1__to__docvqa_qa_query_routing_v1
+  source_query_set: bioasq_qa_query_routing_v1
+  target_document_pool: docvqa_qa_query_routing_v1
+  control_label: cross_group
+  notes: bioasq/qa -> docvqa/qa (group=science->pdf_multimodal, domain=biomedical->document)
+- name: bioasq_qa_query_routing_v1__to__mrag_bench_qa_and_corpus_query_routing_v1
+  source_query_set: bioasq_qa_query_routing_v1
+  target_document_pool: mrag_bench_qa_and_corpus_query_routing_v1
+  control_label: cross_group
+  notes: bioasq/qa -> mrag_bench/qa_and_corpus (group=science->pdf_multimodal, domain=biomedical->multimodal)
+- name: bioasq_qa_query_routing_v1__to__chartqa_qa_query_routing_v1
+  source_query_set: bioasq_qa_query_routing_v1
+  target_document_pool: chartqa_qa_query_routing_v1
+  control_label: cross_group
+  notes: bioasq/qa -> chartqa/qa (group=science->pdf_multimodal, domain=biomedical->open)
+- name: bioasq_qa_query_routing_v1__to__dochop_qa_qa_query_routing_v1
+  source_query_set: bioasq_qa_query_routing_v1
+  target_document_pool: dochop_qa_qa_query_routing_v1
+  control_label: cross_group
+  notes: bioasq/qa -> dochop_qa/qa (group=science->pdf_multimodal, domain=biomedical->science)
+- name: bioasq_qa_query_routing_v1__to__scigraphqa_qa_query_routing_v2
+  source_query_set: bioasq_qa_query_routing_v1
+  target_document_pool: scigraphqa_qa_query_routing_v2
+  control_label: cross_group
+  notes: bioasq/qa -> scigraphqa/qa (group=science->pdf_multimodal, domain=biomedical->science)
+- name: bioasq_qa_query_routing_v1__to__spiqa_dataset_repo_query_routing_v2
+  source_query_set: bioasq_qa_query_routing_v1
+  target_document_pool: spiqa_dataset_repo_query_routing_v2
+  control_label: cross_group
+  notes: bioasq/qa -> spiqa/dataset_repo (group=science->pdf_multimodal, domain=biomedical->science)
+- name: bioasq_qa_query_routing_v1__to__bioasq_qa_query_routing_v1
+  source_query_set: bioasq_qa_query_routing_v1
+  target_document_pool: bioasq_qa_query_routing_v1
+  control_label: self_control
+  notes: bioasq/qa -> bioasq/qa (group=science->science, domain=biomedical->biomedical)
+- name: bioasq_qa_query_routing_v1__to__scirgen_geo_qa_query_routing_v1
+  source_query_set: bioasq_qa_query_routing_v1
+  target_document_pool: scirgen_geo_qa_query_routing_v1
+  control_label: same_group
+  notes: bioasq/qa -> scirgen_geo/qa (group=science->science, domain=biomedical->geoscience)
+- name: bioasq_qa_query_routing_v1__to__scidqa_qa_query_routing_v1
+  source_query_set: bioasq_qa_query_routing_v1
+  target_document_pool: scidqa_qa_query_routing_v1
+  control_label: same_group
+  notes: bioasq/qa -> scidqa/qa (group=science->science, domain=biomedical->science)
+- name: bioasq_qa_query_routing_v1__to__scifact_claims_query_routing_v1
+  source_query_set: bioasq_qa_query_routing_v1
+  target_document_pool: scifact_claims_query_routing_v1
+  control_label: same_group
+  notes: bioasq/qa -> scifact/claims (group=science->science, domain=biomedical->science)
+- name: bioasq_qa_query_routing_v1__to__natural_questions_qa_query_routing_v1
+  source_query_set: bioasq_qa_query_routing_v1
+  target_document_pool: natural_questions_qa_query_routing_v1
+  control_label: cross_group
+  notes: bioasq/qa -> natural_questions/qa (group=science->wiki, domain=biomedical->open)
+- name: bioasq_qa_query_routing_v1__to__wikitablequestions_qa_query_routing_v1
+  source_query_set: bioasq_qa_query_routing_v1
+  target_document_pool: wikitablequestions_qa_query_routing_v1
+  control_label: cross_group
+  notes: bioasq/qa -> wikitablequestions/qa (group=science->wiki, domain=biomedical->open)
+- name: scirgen_geo_qa_query_routing_v1__to__finragbench_v_dataset_repo_query_routing_v2
+  source_query_set: scirgen_geo_qa_query_routing_v1
+  target_document_pool: finragbench_v_dataset_repo_query_routing_v2
+  control_label: cross_group
+  notes: scirgen_geo/qa -> finragbench_v/dataset_repo (group=science->finance, domain=geoscience->finance)
+- name: scirgen_geo_qa_query_routing_v1__to__omnieval_qa_query_routing_v1
+  source_query_set: scirgen_geo_qa_query_routing_v1
+  target_document_pool: omnieval_qa_query_routing_v1
+  control_label: cross_group
+  notes: scirgen_geo/qa -> omnieval/qa (group=science->finance, domain=geoscience->finance)
+- name: scirgen_geo_qa_query_routing_v1__to__barexam_qa_qa_query_routing_v1
+  source_query_set: scirgen_geo_qa_query_routing_v1
+  target_document_pool: barexam_qa_qa_query_routing_v1
+  control_label: cross_group
+  notes: scirgen_geo/qa -> barexam_qa/qa (group=science->legal, domain=geoscience->legal)
+- name: scirgen_geo_qa_query_routing_v1__to__housing_qa_questions_aux_query_routing_v1
+  source_query_set: scirgen_geo_qa_query_routing_v1
+  target_document_pool: housing_qa_questions_aux_query_routing_v1
+  control_label: cross_group
+  notes: scirgen_geo/qa -> housing_qa/questions_aux (group=science->legal, domain=geoscience->legal)
+- name: scirgen_geo_qa_query_routing_v1__to__open_australian_legal_qa_qa_query_routing_v1
+  source_query_set: scirgen_geo_qa_query_routing_v1
+  target_document_pool: open_australian_legal_qa_qa_query_routing_v1
+  control_label: cross_group
+  notes: scirgen_geo/qa -> open_australian_legal_qa/qa (group=science->legal, domain=geoscience->legal)
+- name: scirgen_geo_qa_query_routing_v1__to__docvqa_qa_query_routing_v1
+  source_query_set: scirgen_geo_qa_query_routing_v1
+  target_document_pool: docvqa_qa_query_routing_v1
+  control_label: cross_group
+  notes: scirgen_geo/qa -> docvqa/qa (group=science->pdf_multimodal, domain=geoscience->document)
+- name: scirgen_geo_qa_query_routing_v1__to__mrag_bench_qa_and_corpus_query_routing_v1
+  source_query_set: scirgen_geo_qa_query_routing_v1
+  target_document_pool: mrag_bench_qa_and_corpus_query_routing_v1
+  control_label: cross_group
+  notes: scirgen_geo/qa -> mrag_bench/qa_and_corpus (group=science->pdf_multimodal,
+    domain=geoscience->multimodal)
+- name: scirgen_geo_qa_query_routing_v1__to__chartqa_qa_query_routing_v1
+  source_query_set: scirgen_geo_qa_query_routing_v1
+  target_document_pool: chartqa_qa_query_routing_v1
+  control_label: cross_group
+  notes: scirgen_geo/qa -> chartqa/qa (group=science->pdf_multimodal, domain=geoscience->open)
+- name: scirgen_geo_qa_query_routing_v1__to__dochop_qa_qa_query_routing_v1
+  source_query_set: scirgen_geo_qa_query_routing_v1
+  target_document_pool: dochop_qa_qa_query_routing_v1
+  control_label: cross_group
+  notes: scirgen_geo/qa -> dochop_qa/qa (group=science->pdf_multimodal, domain=geoscience->science)
+- name: scirgen_geo_qa_query_routing_v1__to__scigraphqa_qa_query_routing_v2
+  source_query_set: scirgen_geo_qa_query_routing_v1
+  target_document_pool: scigraphqa_qa_query_routing_v2
+  control_label: cross_group
+  notes: scirgen_geo/qa -> scigraphqa/qa (group=science->pdf_multimodal, domain=geoscience->science)
+- name: scirgen_geo_qa_query_routing_v1__to__spiqa_dataset_repo_query_routing_v2
+  source_query_set: scirgen_geo_qa_query_routing_v1
+  target_document_pool: spiqa_dataset_repo_query_routing_v2
+  control_label: cross_group
+  notes: scirgen_geo/qa -> spiqa/dataset_repo (group=science->pdf_multimodal, domain=geoscience->science)
+- name: scirgen_geo_qa_query_routing_v1__to__bioasq_qa_query_routing_v1
+  source_query_set: scirgen_geo_qa_query_routing_v1
+  target_document_pool: bioasq_qa_query_routing_v1
+  control_label: same_group
+  notes: scirgen_geo/qa -> bioasq/qa (group=science->science, domain=geoscience->biomedical)
+- name: scirgen_geo_qa_query_routing_v1__to__scirgen_geo_qa_query_routing_v1
+  source_query_set: scirgen_geo_qa_query_routing_v1
+  target_document_pool: scirgen_geo_qa_query_routing_v1
+  control_label: self_control
+  notes: scirgen_geo/qa -> scirgen_geo/qa (group=science->science, domain=geoscience->geoscience)
+- name: scirgen_geo_qa_query_routing_v1__to__scidqa_qa_query_routing_v1
+  source_query_set: scirgen_geo_qa_query_routing_v1
+  target_document_pool: scidqa_qa_query_routing_v1
+  control_label: same_group
+  notes: scirgen_geo/qa -> scidqa/qa (group=science->science, domain=geoscience->science)
+- name: scirgen_geo_qa_query_routing_v1__to__scifact_claims_query_routing_v1
+  source_query_set: scirgen_geo_qa_query_routing_v1
+  target_document_pool: scifact_claims_query_routing_v1
+  control_label: same_group
+  notes: scirgen_geo/qa -> scifact/claims (group=science->science, domain=geoscience->science)
+- name: scirgen_geo_qa_query_routing_v1__to__natural_questions_qa_query_routing_v1
+  source_query_set: scirgen_geo_qa_query_routing_v1
+  target_document_pool: natural_questions_qa_query_routing_v1
+  control_label: cross_group
+  notes: scirgen_geo/qa -> natural_questions/qa (group=science->wiki, domain=geoscience->open)
+- name: scirgen_geo_qa_query_routing_v1__to__wikitablequestions_qa_query_routing_v1
+  source_query_set: scirgen_geo_qa_query_routing_v1
+  target_document_pool: wikitablequestions_qa_query_routing_v1
+  control_label: cross_group
+  notes: scirgen_geo/qa -> wikitablequestions/qa (group=science->wiki, domain=geoscience->open)
+- name: scidqa_qa_query_routing_v1__to__finragbench_v_dataset_repo_query_routing_v2
+  source_query_set: scidqa_qa_query_routing_v1
+  target_document_pool: finragbench_v_dataset_repo_query_routing_v2
+  control_label: cross_group
+  notes: scidqa/qa -> finragbench_v/dataset_repo (group=science->finance, domain=science->finance)
+- name: scidqa_qa_query_routing_v1__to__omnieval_qa_query_routing_v1
+  source_query_set: scidqa_qa_query_routing_v1
+  target_document_pool: omnieval_qa_query_routing_v1
+  control_label: cross_group
+  notes: scidqa/qa -> omnieval/qa (group=science->finance, domain=science->finance)
+- name: scidqa_qa_query_routing_v1__to__barexam_qa_qa_query_routing_v1
+  source_query_set: scidqa_qa_query_routing_v1
+  target_document_pool: barexam_qa_qa_query_routing_v1
+  control_label: cross_group
+  notes: scidqa/qa -> barexam_qa/qa (group=science->legal, domain=science->legal)
+- name: scidqa_qa_query_routing_v1__to__housing_qa_questions_aux_query_routing_v1
+  source_query_set: scidqa_qa_query_routing_v1
+  target_document_pool: housing_qa_questions_aux_query_routing_v1
+  control_label: cross_group
+  notes: scidqa/qa -> housing_qa/questions_aux (group=science->legal, domain=science->legal)
+- name: scidqa_qa_query_routing_v1__to__open_australian_legal_qa_qa_query_routing_v1
+  source_query_set: scidqa_qa_query_routing_v1
+  target_document_pool: open_australian_legal_qa_qa_query_routing_v1
+  control_label: cross_group
+  notes: scidqa/qa -> open_australian_legal_qa/qa (group=science->legal, domain=science->legal)
+- name: scidqa_qa_query_routing_v1__to__docvqa_qa_query_routing_v1
+  source_query_set: scidqa_qa_query_routing_v1
+  target_document_pool: docvqa_qa_query_routing_v1
+  control_label: cross_group
+  notes: scidqa/qa -> docvqa/qa (group=science->pdf_multimodal, domain=science->document)
+- name: scidqa_qa_query_routing_v1__to__mrag_bench_qa_and_corpus_query_routing_v1
+  source_query_set: scidqa_qa_query_routing_v1
+  target_document_pool: mrag_bench_qa_and_corpus_query_routing_v1
+  control_label: cross_group
+  notes: scidqa/qa -> mrag_bench/qa_and_corpus (group=science->pdf_multimodal, domain=science->multimodal)
+- name: scidqa_qa_query_routing_v1__to__chartqa_qa_query_routing_v1
+  source_query_set: scidqa_qa_query_routing_v1
+  target_document_pool: chartqa_qa_query_routing_v1
+  control_label: cross_group
+  notes: scidqa/qa -> chartqa/qa (group=science->pdf_multimodal, domain=science->open)
+- name: scidqa_qa_query_routing_v1__to__dochop_qa_qa_query_routing_v1
+  source_query_set: scidqa_qa_query_routing_v1
+  target_document_pool: dochop_qa_qa_query_routing_v1
+  control_label: same_domain
+  notes: scidqa/qa -> dochop_qa/qa (group=science->pdf_multimodal, domain=science->science)
+- name: scidqa_qa_query_routing_v1__to__scigraphqa_qa_query_routing_v2
+  source_query_set: scidqa_qa_query_routing_v1
+  target_document_pool: scigraphqa_qa_query_routing_v2
+  control_label: same_domain
+  notes: scidqa/qa -> scigraphqa/qa (group=science->pdf_multimodal, domain=science->science)
+- name: scidqa_qa_query_routing_v1__to__spiqa_dataset_repo_query_routing_v2
+  source_query_set: scidqa_qa_query_routing_v1
+  target_document_pool: spiqa_dataset_repo_query_routing_v2
+  control_label: same_domain
+  notes: scidqa/qa -> spiqa/dataset_repo (group=science->pdf_multimodal, domain=science->science)
+- name: scidqa_qa_query_routing_v1__to__bioasq_qa_query_routing_v1
+  source_query_set: scidqa_qa_query_routing_v1
+  target_document_pool: bioasq_qa_query_routing_v1
+  control_label: same_group
+  notes: scidqa/qa -> bioasq/qa (group=science->science, domain=science->biomedical)
+- name: scidqa_qa_query_routing_v1__to__scirgen_geo_qa_query_routing_v1
+  source_query_set: scidqa_qa_query_routing_v1
+  target_document_pool: scirgen_geo_qa_query_routing_v1
+  control_label: same_group
+  notes: scidqa/qa -> scirgen_geo/qa (group=science->science, domain=science->geoscience)
+- name: scidqa_qa_query_routing_v1__to__scidqa_qa_query_routing_v1
+  source_query_set: scidqa_qa_query_routing_v1
+  target_document_pool: scidqa_qa_query_routing_v1
+  control_label: self_control
+  notes: scidqa/qa -> scidqa/qa (group=science->science, domain=science->science)
+- name: scidqa_qa_query_routing_v1__to__scifact_claims_query_routing_v1
+  source_query_set: scidqa_qa_query_routing_v1
+  target_document_pool: scifact_claims_query_routing_v1
+  control_label: same_domain
+  notes: scidqa/qa -> scifact/claims (group=science->science, domain=science->science)
+- name: scidqa_qa_query_routing_v1__to__natural_questions_qa_query_routing_v1
+  source_query_set: scidqa_qa_query_routing_v1
+  target_document_pool: natural_questions_qa_query_routing_v1
+  control_label: cross_group
+  notes: scidqa/qa -> natural_questions/qa (group=science->wiki, domain=science->open)
+- name: scidqa_qa_query_routing_v1__to__wikitablequestions_qa_query_routing_v1
+  source_query_set: scidqa_qa_query_routing_v1
+  target_document_pool: wikitablequestions_qa_query_routing_v1
+  control_label: cross_group
+  notes: scidqa/qa -> wikitablequestions/qa (group=science->wiki, domain=science->open)
+- name: scifact_claims_query_routing_v1__to__finragbench_v_dataset_repo_query_routing_v2
+  source_query_set: scifact_claims_query_routing_v1
+  target_document_pool: finragbench_v_dataset_repo_query_routing_v2
+  control_label: cross_group
+  notes: scifact/claims -> finragbench_v/dataset_repo (group=science->finance, domain=science->finance)
+- name: scifact_claims_query_routing_v1__to__omnieval_qa_query_routing_v1
+  source_query_set: scifact_claims_query_routing_v1
+  target_document_pool: omnieval_qa_query_routing_v1
+  control_label: cross_group
+  notes: scifact/claims -> omnieval/qa (group=science->finance, domain=science->finance)
+- name: scifact_claims_query_routing_v1__to__barexam_qa_qa_query_routing_v1
+  source_query_set: scifact_claims_query_routing_v1
+  target_document_pool: barexam_qa_qa_query_routing_v1
+  control_label: cross_group
+  notes: scifact/claims -> barexam_qa/qa (group=science->legal, domain=science->legal)
+- name: scifact_claims_query_routing_v1__to__housing_qa_questions_aux_query_routing_v1
+  source_query_set: scifact_claims_query_routing_v1
+  target_document_pool: housing_qa_questions_aux_query_routing_v1
+  control_label: cross_group
+  notes: scifact/claims -> housing_qa/questions_aux (group=science->legal, domain=science->legal)
+- name: scifact_claims_query_routing_v1__to__open_australian_legal_qa_qa_query_routing_v1
+  source_query_set: scifact_claims_query_routing_v1
+  target_document_pool: open_australian_legal_qa_qa_query_routing_v1
+  control_label: cross_group
+  notes: scifact/claims -> open_australian_legal_qa/qa (group=science->legal, domain=science->legal)
+- name: scifact_claims_query_routing_v1__to__docvqa_qa_query_routing_v1
+  source_query_set: scifact_claims_query_routing_v1
+  target_document_pool: docvqa_qa_query_routing_v1
+  control_label: cross_group
+  notes: scifact/claims -> docvqa/qa (group=science->pdf_multimodal, domain=science->document)
+- name: scifact_claims_query_routing_v1__to__mrag_bench_qa_and_corpus_query_routing_v1
+  source_query_set: scifact_claims_query_routing_v1
+  target_document_pool: mrag_bench_qa_and_corpus_query_routing_v1
+  control_label: cross_group
+  notes: scifact/claims -> mrag_bench/qa_and_corpus (group=science->pdf_multimodal,
+    domain=science->multimodal)
+- name: scifact_claims_query_routing_v1__to__chartqa_qa_query_routing_v1
+  source_query_set: scifact_claims_query_routing_v1
+  target_document_pool: chartqa_qa_query_routing_v1
+  control_label: cross_group
+  notes: scifact/claims -> chartqa/qa (group=science->pdf_multimodal, domain=science->open)
+- name: scifact_claims_query_routing_v1__to__dochop_qa_qa_query_routing_v1
+  source_query_set: scifact_claims_query_routing_v1
+  target_document_pool: dochop_qa_qa_query_routing_v1
+  control_label: same_domain
+  notes: scifact/claims -> dochop_qa/qa (group=science->pdf_multimodal, domain=science->science)
+- name: scifact_claims_query_routing_v1__to__scigraphqa_qa_query_routing_v2
+  source_query_set: scifact_claims_query_routing_v1
+  target_document_pool: scigraphqa_qa_query_routing_v2
+  control_label: same_domain
+  notes: scifact/claims -> scigraphqa/qa (group=science->pdf_multimodal, domain=science->science)
+- name: scifact_claims_query_routing_v1__to__spiqa_dataset_repo_query_routing_v2
+  source_query_set: scifact_claims_query_routing_v1
+  target_document_pool: spiqa_dataset_repo_query_routing_v2
+  control_label: same_domain
+  notes: scifact/claims -> spiqa/dataset_repo (group=science->pdf_multimodal, domain=science->science)
+- name: scifact_claims_query_routing_v1__to__bioasq_qa_query_routing_v1
+  source_query_set: scifact_claims_query_routing_v1
+  target_document_pool: bioasq_qa_query_routing_v1
+  control_label: same_group
+  notes: scifact/claims -> bioasq/qa (group=science->science, domain=science->biomedical)
+- name: scifact_claims_query_routing_v1__to__scirgen_geo_qa_query_routing_v1
+  source_query_set: scifact_claims_query_routing_v1
+  target_document_pool: scirgen_geo_qa_query_routing_v1
+  control_label: same_group
+  notes: scifact/claims -> scirgen_geo/qa (group=science->science, domain=science->geoscience)
+- name: scifact_claims_query_routing_v1__to__scidqa_qa_query_routing_v1
+  source_query_set: scifact_claims_query_routing_v1
+  target_document_pool: scidqa_qa_query_routing_v1
+  control_label: same_domain
+  notes: scifact/claims -> scidqa/qa (group=science->science, domain=science->science)
+- name: scifact_claims_query_routing_v1__to__scifact_claims_query_routing_v1
+  source_query_set: scifact_claims_query_routing_v1
+  target_document_pool: scifact_claims_query_routing_v1
+  control_label: self_control
+  notes: scifact/claims -> scifact/claims (group=science->science, domain=science->science)
+- name: scifact_claims_query_routing_v1__to__natural_questions_qa_query_routing_v1
+  source_query_set: scifact_claims_query_routing_v1
+  target_document_pool: natural_questions_qa_query_routing_v1
+  control_label: cross_group
+  notes: scifact/claims -> natural_questions/qa (group=science->wiki, domain=science->open)
+- name: scifact_claims_query_routing_v1__to__wikitablequestions_qa_query_routing_v1
+  source_query_set: scifact_claims_query_routing_v1
+  target_document_pool: wikitablequestions_qa_query_routing_v1
+  control_label: cross_group
+  notes: scifact/claims -> wikitablequestions/qa (group=science->wiki, domain=science->open)
+- name: natural_questions_qa_query_routing_v1__to__finragbench_v_dataset_repo_query_routing_v2
+  source_query_set: natural_questions_qa_query_routing_v1
+  target_document_pool: finragbench_v_dataset_repo_query_routing_v2
+  control_label: cross_group
+  notes: natural_questions/qa -> finragbench_v/dataset_repo (group=wiki->finance,
+    domain=open->finance)
+- name: natural_questions_qa_query_routing_v1__to__omnieval_qa_query_routing_v1
+  source_query_set: natural_questions_qa_query_routing_v1
+  target_document_pool: omnieval_qa_query_routing_v1
+  control_label: cross_group
+  notes: natural_questions/qa -> omnieval/qa (group=wiki->finance, domain=open->finance)
+- name: natural_questions_qa_query_routing_v1__to__barexam_qa_qa_query_routing_v1
+  source_query_set: natural_questions_qa_query_routing_v1
+  target_document_pool: barexam_qa_qa_query_routing_v1
+  control_label: cross_group
+  notes: natural_questions/qa -> barexam_qa/qa (group=wiki->legal, domain=open->legal)
+- name: natural_questions_qa_query_routing_v1__to__housing_qa_questions_aux_query_routing_v1
+  source_query_set: natural_questions_qa_query_routing_v1
+  target_document_pool: housing_qa_questions_aux_query_routing_v1
+  control_label: cross_group
+  notes: natural_questions/qa -> housing_qa/questions_aux (group=wiki->legal, domain=open->legal)
+- name: natural_questions_qa_query_routing_v1__to__open_australian_legal_qa_qa_query_routing_v1
+  source_query_set: natural_questions_qa_query_routing_v1
+  target_document_pool: open_australian_legal_qa_qa_query_routing_v1
+  control_label: cross_group
+  notes: natural_questions/qa -> open_australian_legal_qa/qa (group=wiki->legal, domain=open->legal)
+- name: natural_questions_qa_query_routing_v1__to__docvqa_qa_query_routing_v1
+  source_query_set: natural_questions_qa_query_routing_v1
+  target_document_pool: docvqa_qa_query_routing_v1
+  control_label: cross_group
+  notes: natural_questions/qa -> docvqa/qa (group=wiki->pdf_multimodal, domain=open->document)
+- name: natural_questions_qa_query_routing_v1__to__mrag_bench_qa_and_corpus_query_routing_v1
+  source_query_set: natural_questions_qa_query_routing_v1
+  target_document_pool: mrag_bench_qa_and_corpus_query_routing_v1
+  control_label: cross_group
+  notes: natural_questions/qa -> mrag_bench/qa_and_corpus (group=wiki->pdf_multimodal,
+    domain=open->multimodal)
+- name: natural_questions_qa_query_routing_v1__to__chartqa_qa_query_routing_v1
+  source_query_set: natural_questions_qa_query_routing_v1
+  target_document_pool: chartqa_qa_query_routing_v1
+  control_label: same_domain
+  notes: natural_questions/qa -> chartqa/qa (group=wiki->pdf_multimodal, domain=open->open)
+- name: natural_questions_qa_query_routing_v1__to__dochop_qa_qa_query_routing_v1
+  source_query_set: natural_questions_qa_query_routing_v1
+  target_document_pool: dochop_qa_qa_query_routing_v1
+  control_label: cross_group
+  notes: natural_questions/qa -> dochop_qa/qa (group=wiki->pdf_multimodal, domain=open->science)
+- name: natural_questions_qa_query_routing_v1__to__scigraphqa_qa_query_routing_v2
+  source_query_set: natural_questions_qa_query_routing_v1
+  target_document_pool: scigraphqa_qa_query_routing_v2
+  control_label: cross_group
+  notes: natural_questions/qa -> scigraphqa/qa (group=wiki->pdf_multimodal, domain=open->science)
+- name: natural_questions_qa_query_routing_v1__to__spiqa_dataset_repo_query_routing_v2
+  source_query_set: natural_questions_qa_query_routing_v1
+  target_document_pool: spiqa_dataset_repo_query_routing_v2
+  control_label: cross_group
+  notes: natural_questions/qa -> spiqa/dataset_repo (group=wiki->pdf_multimodal, domain=open->science)
+- name: natural_questions_qa_query_routing_v1__to__bioasq_qa_query_routing_v1
+  source_query_set: natural_questions_qa_query_routing_v1
+  target_document_pool: bioasq_qa_query_routing_v1
+  control_label: cross_group
+  notes: natural_questions/qa -> bioasq/qa (group=wiki->science, domain=open->biomedical)
+- name: natural_questions_qa_query_routing_v1__to__scirgen_geo_qa_query_routing_v1
+  source_query_set: natural_questions_qa_query_routing_v1
+  target_document_pool: scirgen_geo_qa_query_routing_v1
+  control_label: cross_group
+  notes: natural_questions/qa -> scirgen_geo/qa (group=wiki->science, domain=open->geoscience)
+- name: natural_questions_qa_query_routing_v1__to__scidqa_qa_query_routing_v1
+  source_query_set: natural_questions_qa_query_routing_v1
+  target_document_pool: scidqa_qa_query_routing_v1
+  control_label: cross_group
+  notes: natural_questions/qa -> scidqa/qa (group=wiki->science, domain=open->science)
+- name: natural_questions_qa_query_routing_v1__to__scifact_claims_query_routing_v1
+  source_query_set: natural_questions_qa_query_routing_v1
+  target_document_pool: scifact_claims_query_routing_v1
+  control_label: cross_group
+  notes: natural_questions/qa -> scifact/claims (group=wiki->science, domain=open->science)
+- name: natural_questions_qa_query_routing_v1__to__natural_questions_qa_query_routing_v1
+  source_query_set: natural_questions_qa_query_routing_v1
+  target_document_pool: natural_questions_qa_query_routing_v1
+  control_label: self_control
+  notes: natural_questions/qa -> natural_questions/qa (group=wiki->wiki, domain=open->open)
+- name: natural_questions_qa_query_routing_v1__to__wikitablequestions_qa_query_routing_v1
+  source_query_set: natural_questions_qa_query_routing_v1
+  target_document_pool: wikitablequestions_qa_query_routing_v1
+  control_label: same_domain
+  notes: natural_questions/qa -> wikitablequestions/qa (group=wiki->wiki, domain=open->open)
+- name: wikitablequestions_qa_query_routing_v1__to__finragbench_v_dataset_repo_query_routing_v2
+  source_query_set: wikitablequestions_qa_query_routing_v1
+  target_document_pool: finragbench_v_dataset_repo_query_routing_v2
+  control_label: cross_group
+  notes: wikitablequestions/qa -> finragbench_v/dataset_repo (group=wiki->finance,
+    domain=open->finance)
+- name: wikitablequestions_qa_query_routing_v1__to__omnieval_qa_query_routing_v1
+  source_query_set: wikitablequestions_qa_query_routing_v1
+  target_document_pool: omnieval_qa_query_routing_v1
+  control_label: cross_group
+  notes: wikitablequestions/qa -> omnieval/qa (group=wiki->finance, domain=open->finance)
+- name: wikitablequestions_qa_query_routing_v1__to__barexam_qa_qa_query_routing_v1
+  source_query_set: wikitablequestions_qa_query_routing_v1
+  target_document_pool: barexam_qa_qa_query_routing_v1
+  control_label: cross_group
+  notes: wikitablequestions/qa -> barexam_qa/qa (group=wiki->legal, domain=open->legal)
+- name: wikitablequestions_qa_query_routing_v1__to__housing_qa_questions_aux_query_routing_v1
+  source_query_set: wikitablequestions_qa_query_routing_v1
+  target_document_pool: housing_qa_questions_aux_query_routing_v1
+  control_label: cross_group
+  notes: wikitablequestions/qa -> housing_qa/questions_aux (group=wiki->legal, domain=open->legal)
+- name: wikitablequestions_qa_query_routing_v1__to__open_australian_legal_qa_qa_query_routing_v1
+  source_query_set: wikitablequestions_qa_query_routing_v1
+  target_document_pool: open_australian_legal_qa_qa_query_routing_v1
+  control_label: cross_group
+  notes: wikitablequestions/qa -> open_australian_legal_qa/qa (group=wiki->legal,
+    domain=open->legal)
+- name: wikitablequestions_qa_query_routing_v1__to__docvqa_qa_query_routing_v1
+  source_query_set: wikitablequestions_qa_query_routing_v1
+  target_document_pool: docvqa_qa_query_routing_v1
+  control_label: cross_group
+  notes: wikitablequestions/qa -> docvqa/qa (group=wiki->pdf_multimodal, domain=open->document)
+- name: wikitablequestions_qa_query_routing_v1__to__mrag_bench_qa_and_corpus_query_routing_v1
+  source_query_set: wikitablequestions_qa_query_routing_v1
+  target_document_pool: mrag_bench_qa_and_corpus_query_routing_v1
+  control_label: cross_group
+  notes: wikitablequestions/qa -> mrag_bench/qa_and_corpus (group=wiki->pdf_multimodal,
+    domain=open->multimodal)
+- name: wikitablequestions_qa_query_routing_v1__to__chartqa_qa_query_routing_v1
+  source_query_set: wikitablequestions_qa_query_routing_v1
+  target_document_pool: chartqa_qa_query_routing_v1
+  control_label: same_domain
+  notes: wikitablequestions/qa -> chartqa/qa (group=wiki->pdf_multimodal, domain=open->open)
+- name: wikitablequestions_qa_query_routing_v1__to__dochop_qa_qa_query_routing_v1
+  source_query_set: wikitablequestions_qa_query_routing_v1
+  target_document_pool: dochop_qa_qa_query_routing_v1
+  control_label: cross_group
+  notes: wikitablequestions/qa -> dochop_qa/qa (group=wiki->pdf_multimodal, domain=open->science)
+- name: wikitablequestions_qa_query_routing_v1__to__scigraphqa_qa_query_routing_v2
+  source_query_set: wikitablequestions_qa_query_routing_v1
+  target_document_pool: scigraphqa_qa_query_routing_v2
+  control_label: cross_group
+  notes: wikitablequestions/qa -> scigraphqa/qa (group=wiki->pdf_multimodal, domain=open->science)
+- name: wikitablequestions_qa_query_routing_v1__to__spiqa_dataset_repo_query_routing_v2
+  source_query_set: wikitablequestions_qa_query_routing_v1
+  target_document_pool: spiqa_dataset_repo_query_routing_v2
+  control_label: cross_group
+  notes: wikitablequestions/qa -> spiqa/dataset_repo (group=wiki->pdf_multimodal,
+    domain=open->science)
+- name: wikitablequestions_qa_query_routing_v1__to__bioasq_qa_query_routing_v1
+  source_query_set: wikitablequestions_qa_query_routing_v1
+  target_document_pool: bioasq_qa_query_routing_v1
+  control_label: cross_group
+  notes: wikitablequestions/qa -> bioasq/qa (group=wiki->science, domain=open->biomedical)
+- name: wikitablequestions_qa_query_routing_v1__to__scirgen_geo_qa_query_routing_v1
+  source_query_set: wikitablequestions_qa_query_routing_v1
+  target_document_pool: scirgen_geo_qa_query_routing_v1
+  control_label: cross_group
+  notes: wikitablequestions/qa -> scirgen_geo/qa (group=wiki->science, domain=open->geoscience)
+- name: wikitablequestions_qa_query_routing_v1__to__scidqa_qa_query_routing_v1
+  source_query_set: wikitablequestions_qa_query_routing_v1
+  target_document_pool: scidqa_qa_query_routing_v1
+  control_label: cross_group
+  notes: wikitablequestions/qa -> scidqa/qa (group=wiki->science, domain=open->science)
+- name: wikitablequestions_qa_query_routing_v1__to__scifact_claims_query_routing_v1
+  source_query_set: wikitablequestions_qa_query_routing_v1
+  target_document_pool: scifact_claims_query_routing_v1
+  control_label: cross_group
+  notes: wikitablequestions/qa -> scifact/claims (group=wiki->science, domain=open->science)
+- name: wikitablequestions_qa_query_routing_v1__to__natural_questions_qa_query_routing_v1
+  source_query_set: wikitablequestions_qa_query_routing_v1
+  target_document_pool: natural_questions_qa_query_routing_v1
+  control_label: same_domain
+  notes: wikitablequestions/qa -> natural_questions/qa (group=wiki->wiki, domain=open->open)
+- name: wikitablequestions_qa_query_routing_v1__to__wikitablequestions_qa_query_routing_v1
+  source_query_set: wikitablequestions_qa_query_routing_v1
+  target_document_pool: wikitablequestions_qa_query_routing_v1
+  control_label: self_control
+  notes: wikitablequestions/qa -> wikitablequestions/qa (group=wiki->wiki, domain=open->open)
+source_metadata:
+- source_name: finragbench_v_dataset_repo_query_routing_v2
+  dataset: finragbench_v
+  artifact: dataset_repo
+  group: finance
+  domain: finance
+  modalities:
+  - image
+  - table
+  - text
+  - pdf
+  display_name: FinRAGBench-V
+- source_name: omnieval_qa_query_routing_v1
+  dataset: omnieval
+  artifact: qa
+  group: finance
+  domain: finance
+  modalities:
+  - text
+  display_name: OmniEval
+- source_name: barexam_qa_qa_query_routing_v1
+  dataset: barexam_qa
+  artifact: qa
+  group: legal
+  domain: legal
+  modalities:
+  - text
+  display_name: Bar Exam QA
+- source_name: housing_qa_questions_aux_query_routing_v1
+  dataset: housing_qa
+  artifact: questions_aux
+  group: legal
+  domain: legal
+  modalities:
+  - text
+  display_name: HousingQA
+- source_name: open_australian_legal_qa_qa_query_routing_v1
+  dataset: open_australian_legal_qa
+  artifact: qa
+  group: legal
+  domain: legal
+  modalities:
+  - text
+  display_name: Open Australian Legal QA
+- source_name: docvqa_qa_query_routing_v1
+  dataset: docvqa
+  artifact: qa
+  group: pdf_multimodal
+  domain: document
+  modalities:
+  - image
+  - text
+  display_name: DocVQA
+- source_name: mrag_bench_qa_and_corpus_query_routing_v1
+  dataset: mrag_bench
+  artifact: qa_and_corpus
+  group: pdf_multimodal
+  domain: multimodal
+  modalities:
+  - image
+  - text
+  display_name: MRAG-Bench
+- source_name: chartqa_qa_query_routing_v1
+  dataset: chartqa
+  artifact: qa
+  group: pdf_multimodal
+  domain: open
+  modalities:
+  - image
+  - table
+  - text
+  display_name: ChartQA
+- source_name: dochop_qa_qa_query_routing_v1
+  dataset: dochop_qa
+  artifact: qa
+  group: pdf_multimodal
+  domain: science
+  modalities:
+  - text
+  - table
+  display_name: DocHop-QA
+- source_name: scigraphqa_qa_query_routing_v2
+  dataset: scigraphqa
+  artifact: qa
+  group: pdf_multimodal
+  domain: science
+  modalities:
+  - image
+  - table
+  - text
+  display_name: SciGraphQA
+- source_name: spiqa_dataset_repo_query_routing_v2
+  dataset: spiqa
+  artifact: dataset_repo
+  group: pdf_multimodal
+  domain: science
+  modalities:
+  - image
+  - table
+  - text
+  display_name: SPIQA
+- source_name: bioasq_qa_query_routing_v1
+  dataset: bioasq
+  artifact: qa
+  group: science
+  domain: biomedical
+  modalities:
+  - text
+  display_name: BioASQ
+- source_name: scirgen_geo_qa_query_routing_v1
+  dataset: scirgen_geo
+  artifact: qa
+  group: science
+  domain: geoscience
+  modalities:
+  - text
+  display_name: ScIRGen-Geo
+- source_name: scidqa_qa_query_routing_v1
+  dataset: scidqa
+  artifact: qa
+  group: science
+  domain: science
+  modalities:
+  - text
+  - table
+  display_name: SciDQA
+- source_name: scifact_claims_query_routing_v1
+  dataset: scifact
+  artifact: claims
+  group: science
+  domain: science
+  modalities:
+  - text
+  display_name: SciFact
+- source_name: natural_questions_qa_query_routing_v1
+  dataset: natural_questions
+  artifact: qa
+  group: wiki
+  domain: open
+  modalities:
+  - text
+  display_name: Natural Questions
+- source_name: wikitablequestions_qa_query_routing_v1
+  dataset: wikitablequestions
+  artifact: qa
+  group: wiki
+  domain: open
+  modalities:
+  - table
+  display_name: WikiTableQuestions
