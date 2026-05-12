@@ -2,7 +2,7 @@
 
 ## 1. 目录说明
 
-当前顶层 `docs/` 只保留 8 份主文档，分别覆盖：
+当前顶层 `docs/` 的“主线文档”保留 8 份，分别覆盖：
 
 1. 文档导航
 2. 数据集盘点与访问
@@ -13,7 +13,9 @@
 7. 视觉与图谱数据集方案
 8. 当前项目状态与下一步
 
-历史版本、实验稿和临时拆分文档归档到：
+除此以外，`docs/` 中也保留“评测与实验专题文档”，用于论文实验设计与结果沉淀。
+
+历史版本、实验稿和临时拆分文档主要归档到：
 
 - `/home/cxu/mmrag2/docs_archive/2026-04-consolidation`
 
@@ -28,6 +30,11 @@
 5. [QUERY_FILTERING_METHOD.md](/home/cxu/mmrag2/docs/QUERY_FILTERING_METHOD.md)
 6. [QUERY_CONTEXT_INDEPENDENT_FILTERING.md](/home/cxu/mmrag2/docs/QUERY_CONTEXT_INDEPENDENT_FILTERING.md)
 7. [VISUAL_AND_GRAPH_BOUNDARY_PLAN.md](/home/cxu/mmrag2/docs/VISUAL_AND_GRAPH_BOUNDARY_PLAN.md)
+
+如果进入论文实验阶段，建议在主线阅读后继续看：
+
+8. [DATASET_PAPER_EVALUATION_EXPERIMENT_DESIGN_V1.md](/home/cxu/mmrag2/docs/DATASET_PAPER_EVALUATION_EXPERIMENT_DESIGN_V1.md)
+9. [DATASET_PAPER_EVALUATION_METHODS_AND_BASELINES_V1.md](/home/cxu/mmrag2/docs/DATASET_PAPER_EVALUATION_METHODS_AND_BASELINES_V1.md)
 
 ## 3. 每份文档回答什么问题
 

@@ -1,9 +1,14 @@
 #!/usr/bin/env python3
-"""Fill a user-provided PPTX template with mmRAG progress content."""
+"""Fill a user-provided PPTX template with an mmRAG progress deck.
+
+Focus: non-text modalities, final dataset organization, and quantity statistics.
+No external dependencies (edits PPTX XML in-place).
+"""
 
 from __future__ import annotations
 
 import copy
+import json
 import xml.etree.ElementTree as ET
 from datetime import datetime
 from pathlib import Path
@@ -20,129 +25,186 @@ ET.register_namespace("p", NS["p"])
 ET.register_namespace("r", "http://schemas.openxmlformats.org/officeDocument/2006/relationships")
 
 
-CONTENT = {
-    1: {
-        "title": ["面向真实知识环境的 RAG 评测集构建"],
-        "subtitle": ["mmRAG2.0 毕设阶段进度汇报", "匡亚明学院 徐川 221240097", "指导老师：程龚"],
-        "notes": [
-            "各位老师好，我本阶段的工作围绕 mmRAG2.0 展开，目标是构建一个贴近真实知识环境的 RAG 评测集。",
-            "这一阶段我主要推进了三部分内容，分别是数据集部署、边界确认方法，以及在边界确定后的 query 筛选流程。",
-            "下面我按照这条主线，简要汇报当前已经完成的工作和下一步计划。",
-        ],
-    },
-    2: {
-        "title": ["数据集部署情况"],
-        "body": [
-            "• 本地已部署数据约 341G，已登记 34 个 artifact。",
-            "• 当前状态：ready 33 / manual 1；standardized 14 / raw 12。",
-            "• 已可直接结构化读取的主力数据包括 BioASQ、DocVQA、ChartQA、SciFact 等。",
-            "• housing_qa、natural_questions、mrag_bench、omnieval 等 raw 快照已可接入分析。",
-            "• 目前仅 chemlit_qa 仍是待补齐的数据缺口。",
-        ],
-        "notes": [
-            "首先是数据部署情况。目前本地已经整理了大约 341G 数据，并完成了 34 个 artifact 的登记和状态审计。",
-            "其中有一部分数据已经可以直接结构化读取，另一部分虽然仍然保留原始快照形式，但已经能够通过统一入口接入后续分析流程。",
-            "也就是说，项目的数据侧已经从之前的零散下载，推进到了统一注册、统一访问和可批量处理的阶段，这为后面的边界分析和筛选实验提供了基础。",
-        ],
-    },
-    3: {
-        "title": ["边界确认方法设计"],
-        "body": [
-            "• 先做 first-pass analysis，观察字段、长度分布、主题词和噪声模式。",
-            "• 再做 lexical bucketing + 均匀抽样，兼顾头部和长尾，控制分析成本。",
-            "• 将 question + answer + title + snippet 组成联合语义输入，做 embedding 和聚类。",
-            "• 最后结合 cluster 关键词和代表性样例，人工归纳数据集边界。",
-            "• 原因：cluster 只是证据，不是边界本身，最终需要人工保证语义纯度。",
-        ],
-        "notes": [
-            "边界确认这部分，我采用的是先观察、再聚类、最后人工归纳的思路。",
-            "具体做法是，先通过 first-pass analysis 了解数据字段、主题词和噪声模式，再通过 lexical bucketing 和均匀抽样控制成本，同时覆盖头部和长尾样本。",
-            "随后把 question、answer、title 和 snippet 组合成联合语义输入，做 embedding 和聚类分析。",
-            "这里聚类的作用不是直接等于边界，而是提供证据，最后仍然由人工来归纳数据集真正的功能边界，这样可解释性会更强。",
-        ],
-    },
-    4: {
-        "title": ["边界确认效果"],
-        "body": [
-            "• HousingQA：可恢复 eviction、service、court、writ 等清晰主题簇。",
-            "• Natural Questions：在超大规模开放域数据中也能恢复 entertainment、science、sports 等语义簇。",
-            "• DocVQA：暴露出 source、https、n/a 等 OCR 与模板噪声问题。",
-            "• 结论：当前流程既能发现主干主题，也能识别边缘内容和脏数据风险。",
-        ],
-        "notes": [
-            "从目前的结果来看，这套边界确认流程在不同类型数据上都能给出有效反馈。",
-            "比如在 HousingQA 上，可以恢复出 eviction、service、court 这些很清晰的主题簇，说明方法能够支持稳定边界的识别。",
-            "在 Natural Questions 这种超大规模开放域数据上，也能够分离出 entertainment、science、sports 等语义簇，说明流程具有一定可扩展性。",
-            "另外在 DocVQA 上，我也观察到了 source、https、n/a 这一类明显的 OCR 和模板噪声，这说明这个流程不仅能看边界，也能发现数据清洗风险。",
-        ],
-    },
-    5: {
-        "title": ["筛选方法设计"],
-        "body": [
-            "• 在边界确定后，对全量 query 做 keep / review / drop 三分类。",
-            "• 当前 demo 采用三段式：hard rules、positive/negative group scoring、prototype margin。",
-            "• 目标是保留全量扫描能力、保持可解释性，并尽量不依赖大模型。",
-            "• 正式方向已明确为 family-level calibration + dataset-level overlay。",
-            "• 第二阶段 query independence 将在第一阶段候选集上再做抽样判断。",
-        ],
-        "notes": [
-            "在边界确定之后，下一步就是做 query 的筛选，也就是从原始数据里筛出更适合进入评测集的候选问题。",
-            "当前 demo 采用的是三段式设计，分别是 hard rules、positive 和 negative group 的加权打分，以及 prototype margin。",
-            "这样设计的原因是，希望它既能支持全量扫描，又保持较强的可解释性，同时尽量减少对大模型的依赖，避免成本过高。",
-            "后续正式版本会进一步做 family-level calibration，再叠加 dataset overlay，使参数迁移更稳定。",
-        ],
-    },
-    6: {
-        "title": ["筛选效果"],
-        "body": [
-            "• HousingQA：全量 9297 条，keep 8013 / review 699 / drop 585。",
-            "• 说明方法能保留驱逐程序相关核心 query，并排除边缘但不属于目标边界的问题。",
-            "• Natural Questions：全量 323033 条，keep 6934 / review 30227 / drop 285872。",
-            "• 说明方法在超大规模开放域数据中也有较强的边界收缩能力。",
-        ],
-        "notes": [
-            "从筛选结果来看，当前 demo 已经体现出比较明确的区分能力。",
-            "在 HousingQA 上，它能够保留驱逐程序相关的核心 query，同时把与主题相邻但并不属于目标边界的问题筛出去。",
-            "在 Natural Questions 上，即使面对三十多万条开放域数据，方法也能把候选范围明显压缩下来，说明它在大规模数据上也具备一定的边界收缩能力。",
-            "因此目前这套筛选流程已经具备初步的工程可运行性，也为后续正式评测集构建提供了基础。",
-        ],
-    },
-    7: {
-        "title": ["后续计划"],
-        "body": [
-            "• 继续推进大规模数据处理和更多数据集接入。",
-            "• 建立 family 级别的参数校准和 dataset overlay。",
-            "• 补充分组相关性标注与小规模 calibration 集。",
-            "• 引入第二阶段 query independence 判断。",
-            "• 最终报告 boundary pass rate、independence pass rate 和 effective usable yield。",
-        ],
-        "notes": [
-            "下一阶段我主要会继续推进四部分工作。",
-            "第一，是继续做更大规模的数据处理，并接入更多数据集；第二，是完善 family 级别的参数校准，以及分组相关性标注。",
-            "第三，是把第二阶段的 query independence 判断接进流程里，使筛选结果更接近最终可用 query。",
-            "最后，我希望能够基于这套流程，逐步报告 boundary pass rate、independence pass rate 和 effective usable yield 这些更完整的指标。",
-        ],
-    },
-    8: {
-        "title": ["当前总结"],
-        "body": [
-            "• 已完成数据统一接入、边界确认流程和可运行的筛选 demo。",
-            "• 当前方法已经在中等规模、超大规模和困难数据上完成初步验证。",
-            "• 边界确认和 query 筛选正在从 demo 走向正式科研版流程。",
-            "• 现阶段的核心目标，是把这些流程转化为可用的 RAG 评测集构建方案。",
-        ],
-        "notes": [
-            "最后总结一下，目前我已经完成了数据统一接入、边界确认方法，以及可运行的筛选 demo 的初步实现。",
-            "这些工作已经在中等规模数据、超大规模开放域数据，以及带有明显噪声的数据上做了初步验证。",
-            "接下来我会把这些流程进一步 formalize，让它们真正服务于 mmRAG2.0 的评测集构建，而不只是停留在实验性 demo 阶段。",
-        ],
-    },
-    9: {
-        "title": ["谢谢！"],
-        "subtitle": ["面向真实知识环境的 RAG 评测集构建", "匡亚明学院 徐川 221240097"],
-        "notes": ["谢谢老师。"],
-    },
-}
+def _read_json(path: Path) -> dict:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _counter(items: list[str]) -> dict[str, int]:
+    out: dict[str, int] = {}
+    for item in items:
+        out[item] = out.get(item, 0) + 1
+    return out
+
+
+def build_stats(root: Path) -> dict[str, object]:
+    manifest_path = root / "data/processed/filtered_unified_dataset/formal_complete_current/manifest.json"
+    eng_root = root / "data/processed/filtered_unified_dataset/formal_complete_current/engineering_normalized_v1"
+    qads_path = eng_root / "qads/all_qads.jsonl"
+    docs_path = eng_root / "documents/all_documents.jsonl"
+
+    manifest = _read_json(manifest_path)
+
+    qads_by_dataset: dict[str, int] = {}
+    qads_total = 0
+    with qads_path.open("r", encoding="utf-8") as f:
+        for line in f:
+            if not line.strip():
+                continue
+            row = json.loads(line)
+            ds = row.get("dataset") or "unknown"
+            qads_by_dataset[ds] = qads_by_dataset.get(ds, 0) + 1
+            qads_total += 1
+
+    docs_total = 0
+    docs_by_dataset: dict[str, int] = {}
+    modality_hints: list[str] = []
+    raw_storage_kinds: list[str] = []
+    with docs_path.open("r", encoding="utf-8") as f:
+        for line in f:
+            if not line.strip():
+                continue
+            row = json.loads(line)
+            ds = (row.get("access") or {}).get("dataset") or row.get("dataset") or "unknown"
+            docs_by_dataset[ds] = docs_by_dataset.get(ds, 0) + 1
+            docs_total += 1
+            modality_hints.append(row.get("modality_hint") or "unknown")
+            raw_storage_kinds.append(((row.get("raw_storage") or {}).get("kind")) or "unknown")
+
+    return {
+        "manifest": manifest,
+        "qads_total": qads_total,
+        "qads_by_dataset": qads_by_dataset,
+        "docs_total": docs_total,
+        "docs_by_dataset": docs_by_dataset,
+        "modality_hint_counts": _counter(modality_hints),
+        "raw_storage_kind_counts": _counter(raw_storage_kinds),
+        "paths": {
+            "manifest": str(manifest_path),
+            "all_records": str(root / "data/processed/filtered_unified_dataset/formal_complete_current/all_records.jsonl"),
+            "engineering_root": str(eng_root),
+        },
+    }
+
+
+def build_content(stats: dict[str, object], date_text: str) -> dict[int, dict[str, list[str]]]:
+    manifest: dict = stats["manifest"]  # type: ignore[assignment]
+    qads_total: int = int(stats["qads_total"])  # type: ignore[arg-type]
+    docs_total: int = int(stats["docs_total"])  # type: ignore[arg-type]
+    qads_by_dataset: dict[str, int] = stats["qads_by_dataset"]  # type: ignore[assignment]
+    docs_by_dataset: dict[str, int] = stats["docs_by_dataset"]  # type: ignore[assignment]
+    modality_counts: dict[str, int] = stats["modality_hint_counts"]  # type: ignore[assignment]
+    raw_storage_counts: dict[str, int] = stats["raw_storage_kind_counts"]  # type: ignore[assignment]
+    paths: dict[str, str] = stats["paths"]  # type: ignore[assignment]
+
+    datasets_in_manifest = manifest.get("datasets") or []
+    exported_counts: dict[str, int] = {}
+    for d in datasets_in_manifest:
+        ds = d.get("dataset") or "unknown"
+        exported_counts[ds] = int(d.get("exported_count") or 0)
+
+    non_text_candidates = [
+        ("docvqa", "图像（文档页）", "external_file（HF bytes 可加载）"),
+        ("chartqa", "图像（图表）", "materialized_payload（blobs/*.bin）"),
+        ("finragbench_v", "PDF/图像（归档成员）", "archive_member（tar.gz 内成员）"),
+        ("wikitablequestions", "表格（结构化）", "materialized_payload（payload.json）"),
+    ]
+
+    non_text_lines = [
+        f"• {slug}: {kind}｜QAD {qads_by_dataset.get(slug,0)}｜Doc {docs_by_dataset.get(slug,0)}｜存储 {storage}"
+        for slug, kind, storage in non_text_candidates
+        if (qads_by_dataset.get(slug, 0) or docs_by_dataset.get(slug, 0))
+    ]
+
+    per_ds_lines: list[str] = []
+    for ds, cnt in sorted(qads_by_dataset.items(), key=lambda kv: (-kv[1], kv[0])):
+        exported = exported_counts.get(ds, 0)
+        per_ds_lines.append(f"• {ds}: QAD {cnt}（exported {exported}）")
+
+    modality_line = "｜".join(
+        f"{k}:{v}" for k, v in sorted(modality_counts.items(), key=lambda kv: (-kv[1], kv[0]))
+    )
+    raw_storage_line = "｜".join(
+        f"{k}:{v}" for k, v in sorted(raw_storage_counts.items(), key=lambda kv: (-kv[1], kv[0]))
+    )
+
+    org_lines = [
+        "• filtered_unified_dataset/formal_complete_current/",
+        "  - manifest.json（全局索引）",
+        "  - all_records.jsonl（统一 record 视图）",
+        "  - datasets/*.jsonl（按数据集导出）",
+        "  - engineering_normalized_v1/（工程版：QAD+Doc 拆分）",
+        "    - qads/all_qads.jsonl（QAD 主表）",
+        "    - documents/all_documents.jsonl（Doc 索引）",
+        "    - raw_documents/<dataset>/<artifact>/<split>/record_*/doc_*/payload.json(+blobs)（落盘 payload）",
+    ]
+
+    schema_version = manifest.get("schema_version") or "unknown"
+
+    return {
+        1: {
+            "title": ["mmRAG2.0 工程数据集进度汇报"],
+            "subtitle": [f"重点：文本外模态处理 + 最终数据组织与统计（{date_text}）"],
+            "notes": ["本次汇报聚焦工程数据集整理完成度，尤其是文本外模态（图像/表格/PDF）的处理与落盘形式。"],
+        },
+        2: {
+            "title": ["工程数据集完成度概览"],
+            "body": [
+                f"• 当前工程导出：QAD {qads_total}｜Doc {docs_total}｜数据集 {len(qads_by_dataset)}",
+                f"• filtered_unified schema: {schema_version}｜total_records: {manifest.get('total_records')}",
+                f"• 关键产物：{Path(paths['engineering_root']).as_posix()}",
+                f"• 关键产物：{Path(paths['manifest']).as_posix()}",
+                f"• 关键产物：{Path(paths['all_records']).as_posix()}",
+                f"• 文档模态（documents/all_documents.jsonl）：{modality_line}",
+                f"• 原始存储（raw_storage.kind）：{raw_storage_line}",
+            ],
+        },
+        3: {
+            "title": ["文本外模态：覆盖范围"],
+            "body": non_text_lines
+            + ["• 目标：统一 record→documents 结构下，支持文本检索 + 图像/表格/PDF 引用与复现实验。"],
+        },
+        4: {
+            "title": ["文本外模态：处理与落盘方式"],
+            "body": [
+                "• 图像（ChartQA）：raw→HF arrow→工程导出时 materialize 为 payload.json + blobs/blob_*.bin。",
+                "• 图像（DocVQA）：raw→HF arrow；工程导出为 external_file 引用，运行时可解析并加载 bytes（byte_length 可追踪）。",
+                "• 归档（FinRAGBench-V）：pdf_en/pdf_ch.tar.gz；documents 以 archive_member 记录成员路径，按需解包读取。",
+                "• 表格（WikiTableQuestions）：table 文档落盘为结构化 payload（支持转文本/结构化渲染）。",
+            ],
+        },
+        5: {
+            "title": ["最终数据集组织形式"],
+            "body": org_lines,
+        },
+        6: {
+            "title": ["数量统计（按数据集）"],
+            "body": ["• QAD 数量（engineering_normalized_v1/qads/all_qads.jsonl）："] + per_ds_lines[:10],
+        },
+        7: {
+            "title": ["数量统计（补充）"],
+            "body": per_ds_lines[10:]
+            + ["• 注：exported=最终进入工程集的条目数（与 query 筛选/过滤链路绑定）。"],
+        },
+        8: {
+            "title": ["完成度核对 & 下一步"],
+            "body": [
+                "• 非文本数据可访问性：DocVQA/ChartQA 可在 unified view 返回 inline_binary（非仅引用）。",
+                "• 归档数据可定位：FinRAGBench-V 为 local_archive_reference（本地 tar.gz）。",
+                "• 下一步 1：统一 external_file 的根目录解析（避免仅 filename 造成歧义）。",
+                "• 下一步 2：为 archive_member 提供可选批量解包/缓存策略（加速训练/评测）。",
+                "• 下一步 3：补充最终“发布包”形式（索引+必要 payload，或索引+可复现下载脚本）。",
+            ],
+        },
+        9: {
+            "title": ["谢谢！"],
+            "subtitle": ["mmRAG2.0 工程数据集进度汇报"],
+            "notes": ["谢谢老师。"],
+        },
+    }
+
+
+# Will be populated in main().
+CONTENT: dict[int, dict[str, list[str]]] = {}
 
 
 def qn(tag: str) -> str:
@@ -243,12 +305,19 @@ def fill_notes(xml_bytes: bytes, slide_number: int) -> bytes:
 
 
 def main() -> None:
-    template = Path("tempfiles/开题报告.pptx")
-    output = Path("outputs/ppt/mmrag_progress_from_template_2026-03-23.pptx")
-    outline = Path("outputs/ppt/mmrag_progress_from_template_2026-03-23_outline.md")
-    output.parent.mkdir(parents=True, exist_ok=True)
+    root = Path(__file__).resolve().parents[1]
+    template = root / "tempfiles/开题报告.pptx"
 
-    date_text = "2026/3/23"
+    now = datetime.now()
+    date_text = f"{now.year}/{now.month}/{now.day}"
+
+    stats = build_stats(root)
+    global CONTENT
+    CONTENT = build_content(stats, date_text)
+
+    output = root / f"outputs/ppt/mmrag_progress_from_template_{now.date().isoformat()}.pptx"
+    outline = root / f"outputs/ppt/mmrag_progress_from_template_{now.date().isoformat()}_outline.md"
+    output.parent.mkdir(parents=True, exist_ok=True)
 
     with ZipFile(template) as zin, ZipFile(output, "w", ZIP_DEFLATED) as zout:
         for item in zin.infolist():
@@ -277,3 +346,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+

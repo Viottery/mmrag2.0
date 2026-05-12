@@ -1,0 +1,24 @@
+\chapter{绪论}
+
+\section{研究背景}
+检索增强生成（Retrieval-Augmented Generation, RAG）系统在真实应用中常面临跨领域、跨模态和跨结构的复杂知识输入。
+现有评测基准多数以任务类型划分，难以直接刻画“问题应路由到哪个数据源”的能力。
+
+\section{研究问题}
+本文围绕以下问题展开：
+\begin{enumerate}
+  \item 如何构建面向真实知识环境的多模态 RAG 评测数据资产？
+  \item 如何通过 Query 过滤流程提升 query-only 路由可分性？
+  \item 如何设计覆盖路由、检索、生成和端到端系统的统一评测框架？
+\end{enumerate}
+
+\section{研究目标与贡献}
+本文主要贡献包括：
+\begin{enumerate}
+  \item 提出 content-boundary-driven 的数据组织与边界审查框架。
+  \item 设计两阶段 Query 过滤流程（query-routing + context-independence）。
+  \item 给出论文导向的评测实验体系，覆盖跨域与跨模态混合压力场景。
+\end{enumerate}
+
+\section{论文结构}
+本文其余章节安排如下：第二章介绍相关工作；第三章描述数据资产与边界构建；第四章介绍两阶段 Query 过滤；第五章给出评测框架与基线；第六章呈现实验与分析；第七章说明工程实现；第八章总结与展望。

@@ -40,6 +40,7 @@ data/processed/**
 !data/processed/boundaries/
 !data/processed/boundaries/**/
 !data/processed/boundaries/**/*.yaml
+data/processed/filtered_unified_dataset/formal_complete_current/engineering_normalized_v1/
 
 # Generated outputs, logs, and runtime files
 outputs/**
@@ -47,6 +48,12 @@ outputs/**
 *.log
 *.pid
 tempfiles/
+
+# Local backup snapshots and thesis binary assets
+backups/
+nju_thesis_template/assets/fonts_src/
+nju_thesis_template/assets/word_specs/
+nju_thesis_template/assets/archives/
 
 # Secrets and credentials
 *.pem

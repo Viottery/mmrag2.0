@@ -1,0 +1,80 @@
+\RequirePackage{expl3}
+\ExplSyntaxOn
+\cs_if_exist:NF \__kernel_kern:n
+  { \cs_new_protected:Npn \__kernel_kern:n #1 { \tex_kern:D #1 \scan_stop: } }
+\ExplSyntaxOff
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% 本科毕业论文主文件（按章节拆分）
+% 编译：latexmk -xelatex thesis.tex
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\documentclass[
+  type = bachelor,
+  fontset = none,
+  linespread = 1.5
+]{njuthesis}
+
+\input{njuthesis-setup.def}
+
+% 字体配置：优先使用宋体/黑体/楷体 + Times New Roman。
+% 若本机缺失对应字体，则回退到可用字体以保证可编译。
+\IfFontExistsTF{Times New Roman}
+  {\setmainfont{Times New Roman}}
+  {\setmainfont{Latin Modern Roman}}
+\IfFontExistsTF{SimSun}
+  {\setCJKmainfont[BoldFont=SimHei]{SimSun}}
+  {\setCJKmainfont{FandolSong-Regular}}
+\IfFontExistsTF{SimHei}
+  {\setCJKsansfont{SimHei}}
+  {\setCJKsansfont{FandolHei-Regular}}
+\IfFontExistsTF{KaiTi}
+  {\setCJKfamilyfont{kai}{KaiTi}\setCJKfamilyfont{zhkai}{KaiTi}}
+  {\setCJKfamilyfont{kai}{FandolKai-Regular}}
+
+\begin{document}
+
+\maketitle
+\raggedbottom
+
+\begin{abstract}
+本文围绕 mmRAG2.0 基准构建展开，目标是建立一个面向真实知识环境的多模态 RAG 评测数据集与评测流程。
+论文提出以内容边界为核心的数据组织方法，并设计两阶段 Query 过滤流程：第一阶段进行 query-routing 可分性过滤，第二阶段进行 context-independence 过滤。
+在此基础上，论文给出覆盖路由、检索、生成与端到端系统的评测框架，并讨论跨域与跨模态混合场景下的评测稳定性。
+实验设计与工程实现表明，该框架可为后续 RAG 系统比较提供可复现、可扩展的数据基础。
+
+\end{abstract}
+
+\begin{abstract*}
+This thesis focuses on building the mmRAG2.0 benchmark for realistic multimodal RAG evaluation.
+A content-boundary-driven organization scheme is adopted, together with a two-stage query filtering pipeline:
+query-routing filtering and context-independence filtering.
+Based on the curated dataset, we define an evaluation framework that covers routing, retrieval, generation, and end-to-end RAG systems,
+with dedicated stress settings for cross-domain and cross-modal mixtures.
+The resulting framework provides a reproducible and extensible benchmark foundation for future RAG studies.
+
+\end{abstract*}
+
+\tableofcontents
+
+\mainmatter
+
+\include{chapters/01_introduction}
+\include{chapters/02_related_work}
+\include{chapters/03_dataset_construction_and_two_stage_filtering}
+\include{chapters/05_evaluation_framework_and_baselines}
+\include{chapters/06_experiments_and_analysis}
+\include{chapters/07_engineering_implementation}
+\include{chapters/08_conclusion_and_future_work}
+
+\printbibliography
+
+\begin{acknowledgement}
+感谢导师和课题组同学在选题、实验设计与工程实现中的指导与帮助。
+感谢南京大学开源社区提供的论文模板与技术支持。
+\end{acknowledgement}
+
+\appendix
+\include{chapters/appendix}
+
+\end{document}

@@ -1,0 +1,28 @@
+\chapter{数据集构建}
+
+\section{数据集来源与范围}
+本文使用项目当前正式覆盖的数据集，包含文本/表格与图表/视觉两大类型。
+可在正文中补充具体数据集列表与统计表。
+
+\section{统一访问与资产组织}
+介绍项目中统一访问接口、目录组织和元数据字段设计，说明可追溯性保障方式。
+
+\section{内容边界定义与审查流程}
+给出“数据集即语义空间”的边界定义原则，说明 positive/negative group 的构建逻辑。
+并说明 first-pass 观察、抽样复核、聚类归纳和规则固化流程。
+
+\section{阶段一：Query-Routing 过滤}
+介绍 keep/review/drop 三分策略、规则体系与评分机制。
+说明“可分优先于典型”的设计选择。
+
+\section{阶段二：Context-Independence 过滤}
+介绍 cluster 构建、LLM 判定流程、上下文依赖类型标注与筛选准则。
+
+\section{数据口径与正式产物}
+在本节中补充正式清单与输出目录，例如 manifest、selected\_queries 等资产。
+
+\section{质量与成本分析指标}
+给出 selected\_count、judgment\_count、yield、单位样本判断成本等指标定义。
+
+\section{本章小结}
+总结数据构建与两阶段过滤流程在路由可分性、可复现性和工程可执行性上的作用。

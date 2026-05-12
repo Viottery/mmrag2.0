@@ -1,0 +1,22 @@
+version: 1
+experiment:
+  id: E9
+  name: E9_rag_matrix
+input:
+  selected_root: outputs/query_context_independent_filtering_formal_complete_current
+  manifest_path: outputs/query_routing_filtering_complete_current/indices/manifest.json
+  datasets_yaml: configs/datasets.yaml
+runtime:
+  output_dir: outputs/paper_eval_v1/E9_rag_matrix
+  dry_run: false
+  sample_per_source: 80
+  max_sources: 6
+  random_seed: 42
+  test_ratio: 0.2
+  dev_ratio: 0.1
+settings:
+  router_models: [tfidf_logreg, tfidf_svm, tfidf_nb, hierarchical_tfidf, api_router:GLM-4-FlashX, api_router:DeepSeek-V3.1, api_router:Kimi-K2.5]
+  retrievers: [bm25, dense_bge_base, dense_e5_base, dense_contriever, hybrid_rrf_bge, bm25_rerank_bge]
+  generators: [api_gen:GLM-4-FlashX, api_gen:DeepSeek-V3.1, api_gen:Kimi-K2.5]
+  top_k: 10
+  annotation_path: ""

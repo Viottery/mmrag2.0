@@ -1,0 +1,27 @@
+\chapter{评测框架与基线方法}
+
+\section{评测目标与研究问题（RQ）}
+围绕路由可分性提升、跨域鲁棒性、跨模态鲁棒性和校准/拒答能力展开。
+
+\section{统一实验协议}
+说明数据划分方式（in-domain、cross-domain、cross-modal、mixed-stress）、随机种子与复现约束。
+
+\section{指标体系}
+\subsection{路由指标}
+包括 Top1 Accuracy、Macro-F1、ECE、Brier、Risk@Coverage。
+
+\subsection{检索指标}
+包括 Recall@k、MRR、nDCG 和 evidence coverage。
+
+\subsection{生成与端到端指标}
+包括 EM、ROUGE-L、faithfulness、citation precision/recall 与 utility。
+
+\section{基线模型池}
+\subsection{路由器}
+Rule Router、TFIDF+SVM、Embedding Router、LLM Zero-shot/Few-shot、Hierarchical Router。
+
+\subsection{检索器与生成器}
+BM25、Dense、Hybrid、Rerank 以及轻量/中型/API 生成器。
+
+\section{评测模块设计}
+介绍 M0--M11 模块化实验设计及其对应研究问题。
