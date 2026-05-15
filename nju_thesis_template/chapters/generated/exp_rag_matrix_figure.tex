@@ -1,0 +1,60 @@
+
+\begin{figure}[htbp]
+  \centering
+  \resizebox{0.6\textwidth}{!}{%
+  \begin{tikzpicture}[font=\footnotesize]
+    \definecolor{heat1}{RGB}{238,244,248}
+    \definecolor{heat2}{RGB}{202,224,238}
+    \definecolor{heat3}{RGB}{154,196,219}
+    \definecolor{heat4}{RGB}{99,158,196}
+    \definecolor{heat5}{RGB}{42,104,160}
+    \node[anchor=north,font=\scriptsize,align=center,text width=1.70cm] at (0.875,6.72) {GLM-4-FlashX};
+    \node[anchor=north,font=\scriptsize,align=center,text width=1.70cm] at (2.725,6.72) {DeepSeek-V3.1};
+    \node[anchor=north,font=\scriptsize,align=center,text width=1.70cm] at (4.575,6.72) {Kimi-K2.5};
+    \node[anchor=east] at (-0.15,5.35) {BM25};
+    \fill[heat1] (0.00,5.00) rectangle (1.75,5.70);
+    \node at (0.875,5.35) {0.228};
+    \fill[heat2] (1.85,5.00) rectangle (3.60,5.70);
+    \node at (2.725,5.35) {0.262};
+    \fill[heat5] (3.70,5.00) rectangle (5.45,5.70);
+    \node at (4.575,5.35) {0.345};
+    \node[anchor=east] at (-0.15,4.35) {BM25+BGE重排};
+    \fill[heat1] (0.00,4.00) rectangle (1.75,4.70);
+    \node at (0.875,4.35) {0.229};
+    \fill[heat2] (1.85,4.00) rectangle (3.60,4.70);
+    \node at (2.725,4.35) {0.270};
+    \fill[heat4] (3.70,4.00) rectangle (5.45,4.70);
+    \node at (4.575,4.35) {0.333};
+    \node[anchor=east] at (-0.15,3.35) {Hybrid RRF+BGE};
+    \fill[heat1] (0.00,3.00) rectangle (1.75,3.70);
+    \node at (0.875,3.35) {0.246};
+    \fill[heat3] (1.85,3.00) rectangle (3.60,3.70);
+    \node at (2.725,3.35) {0.289};
+    \fill[heat5] (3.70,3.00) rectangle (5.45,3.70);
+    \node at (4.575,3.35) {0.360};
+    \node[anchor=east] at (-0.15,2.35) {E5向量检索};
+    \fill[heat1] (0.00,2.00) rectangle (1.75,2.70);
+    \node at (0.875,2.35) {0.248};
+    \fill[heat2] (1.85,2.00) rectangle (3.60,2.70);
+    \node at (2.725,2.35) {0.283};
+    \fill[heat5] (3.70,2.00) rectangle (5.45,2.70);
+    \node at (4.575,2.35) {0.372};
+    \node[anchor=east] at (-0.15,1.35) {Contriever};
+    \fill[heat1] (0.00,1.00) rectangle (1.75,1.70);
+    \node at (0.875,1.35) {0.247};
+    \fill[heat3] (1.85,1.00) rectangle (3.60,1.70);
+    \node at (2.725,1.35) {0.286};
+    \fill[heat5] (3.70,1.00) rectangle (5.45,1.70);
+    \node at (4.575,1.35) {0.350};
+    \node[anchor=east] at (-0.15,0.35) {BGE稠密};
+    \fill[heat1] (0.00,0.00) rectangle (1.75,0.70);
+    \node at (0.875,0.35) {0.254};
+    \fill[heat3] (1.85,0.00) rectangle (3.60,0.70);
+    \node at (2.725,0.35) {0.292};
+    \fill[heat5] (3.70,0.00) rectangle (5.45,0.70);
+    \node at (4.575,0.35) {0.371};
+  \end{tikzpicture}%
+  }
+  \caption{不同检索器与生成器组合的 Token-F1 热力图}
+  \label{fig:exp-rag-matrix}
+\end{figure}

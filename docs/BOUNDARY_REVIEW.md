@@ -10,7 +10,7 @@
 
 视觉与图谱数据集的接入策略单独见：
 
-- [VISUAL_AND_GRAPH_BOUNDARY_PLAN.md](/home/cxu/mmrag2/docs/VISUAL_AND_GRAPH_BOUNDARY_PLAN.md)
+- [VISUAL_AND_GRAPH_BOUNDARY_PLAN.md](VISUAL_AND_GRAPH_BOUNDARY_PLAN.md)
 
 ## 2. 当前一级赛道
 

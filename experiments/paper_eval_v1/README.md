@@ -66,3 +66,16 @@ done
 11. `E10_adaptive_rag` -> `E10`
 12. `E11_evaluator_study` -> `E11`
 13. `E12_error_analysis` -> `E12`
+
+开放式路由实验包（2026-05-13，candidate-conditioned open-world）：
+
+1. `E17_open_candidate_routing`
+2. `E18_unseen_generalization`
+3. `E19_open_reject_risk`
+4. `E20_incremental_label_growth`
+
+批量入口：
+
+```bash
+sh scripts/paper_eval_v1/run_open_world_all.sh
+```

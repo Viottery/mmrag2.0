@@ -1,0 +1,20 @@
+
+\begin{table}[htbp]
+  \centering
+  \caption{路由基线方法比较}
+  \label{tab:exp-router-benchmark}
+  \small
+  \begin{tabular}{lrrrrrr}
+    \toprule
+    方法 & Acc & Macro-F1 & 领域Acc & 组别Acc & ECE & Brier \\
+    \midrule
+    TF-IDF+SVM & 0.892 & 0.872 & 0.952 & 0.936 & 0.658 & 0.038 \\
+    TF-IDF+LR & 0.854 & 0.834 & 0.930 & 0.911 & 0.473 & 0.028 \\
+    层次TF-IDF & 0.850 & 0.826 & 0.927 & 0.911 & 0.239 & 0.018 \\
+    TF-IDF+NB & 0.771 & 0.710 & 0.841 & 0.818 & 0.426 & 0.032 \\
+    Kimi-K2.5 & 0.459 & 0.400 & 0.701 & 0.729 & 0.041 & 0.064 \\
+    DeepSeek-V3.1 & 0.398 & 0.332 & 0.561 & 0.611 & 0.102 & 0.071 \\
+    GLM-4-FlashX & 0.226 & 0.143 & 0.420 & 0.570 & 0.274 & 0.091 \\
+    \bottomrule
+  \end{tabular}
+\end{table}

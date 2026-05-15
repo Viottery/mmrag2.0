@@ -1,0 +1,18 @@
+version: 1
+experiment:
+  id: E17
+  name: E17_open_candidate_routing
+input:
+  selected_root: outputs/query_context_independent_filtering_formal_complete_current
+  datasets_yaml: configs/datasets.yaml
+runtime:
+  output_dir: outputs/paper_eval_open/E17_open_candidate_routing
+  random_seed: 42
+settings:
+  train_class_ratio: 0.6
+  seen_test_class_ratio: 0.2
+  min_samples_per_class: 30
+  candidate_sizes: [4, 8, 16]
+  difficulties: [easy, medium, hard]
+  unseen_negative_ratio: 0.5
+  methods: [tfidf_svm_projected, profile_tfidf, api_router:DeepSeek-V3.1]

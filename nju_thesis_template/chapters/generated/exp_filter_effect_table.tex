@@ -1,0 +1,16 @@
+
+\begin{table}[htbp]
+  \centering
+  \caption{查询筛选前后的路由结果比较}
+  \label{tab:exp-filter-effect}
+  \small
+  \begin{tabular}{llrrrrr}
+    \toprule
+    数据范围 & 最优模型 & 测试数 & Acc & Macro-F1 & 领域Acc & 组别Acc \\
+    \midrule
+    原始候选池 & TF-IDF+SVM & 333 & 0.748 & 0.747 & 0.841 & 0.841 \\
+    第一阶段保留池 & TF-IDF+SVM & 335 & 0.869 & 0.863 & 0.958 & 0.937 \\
+    第二阶段选集 & TF-IDF+SVM & 314 & 0.892 & 0.872 & 0.952 & 0.936 \\
+    \bottomrule
+  \end{tabular}
+\end{table}

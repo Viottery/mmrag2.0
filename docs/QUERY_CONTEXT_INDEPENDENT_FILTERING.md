@@ -95,7 +95,7 @@
 
 当前默认 manifest：
 
-- [outputs/query_routing_filtering_adjusted_full_v2/indices/manifest.json](/home/cxu/mmrag2/outputs/query_routing_filtering_adjusted_full_v2/indices/manifest.json)
+- [outputs/query_routing_filtering_adjusted_full_v2/indices/manifest.json](../outputs/query_routing_filtering_adjusted_full_v2/indices/manifest.json)
 
 ### 6.2 当前输出
 
@@ -142,15 +142,15 @@
 
 当前入口：
 
-- [run_query_context_independence_filter.py](/home/cxu/mmrag2/scripts/run_query_context_independence_filter.py)
+- [run_query_context_independence_filter.py](../scripts/run_query_context_independence_filter.py)
 
 核心实现：
 
-- [context_independence.py](/home/cxu/mmrag2/src/mmrag/query_selection/context_independence.py)
+- [context_independence.py](../src/mmrag/query_selection/context_independence.py)
 
 配置模板：
 
-- [query_context_independent_filtering_v1.yaml](/home/cxu/mmrag2/configs/query_context_independent_filtering_v1.yaml)
+- [query_context_independent_filtering_v1.yaml](../configs/query_context_independent_filtering_v1.yaml)
 
 ## 10. `.env` 与 API 配置
 
@@ -167,7 +167,7 @@
 
 模板文件：
 
-- [.env.example](/home/cxu/mmrag2/.env.example)
+- [.env.example](../.env.example)
 
 安全约定：
 

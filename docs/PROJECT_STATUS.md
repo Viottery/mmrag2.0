@@ -1,104 +1,87 @@
-# 项目状态与下一步
+# 项目状态与发布前事项
 
 ## 1. 当前阶段总览
 
-目前项目主线已经推进到：
+截至 `2026-05-14`，mmRAG2 已从“方法探索和数据准备”进入“论文配套仓库整理与发布准备”阶段。
 
-1. 数据集盘点基本完成
-2. 统一访问入口已经建立
-3. 文本主导数据集的边界定义已形成第一版稳定结论
-4. query-routing 第一阶段过滤方法已明确并完成多轮调整
-5. query context-independence 第二阶段框架已落地
-6. 视觉与图谱数据集已形成接入分层方案
+当前已经形成相对完整的闭环：
+
+1. 数据注册表和本地统一访问入口已经建立。
+2. 内容边界方法、第一阶段 query-routing filtering、第二阶段 context-independence filtering 已形成稳定文档口径。
+3. 正式二阶段 query 子集已经落盘，并支撑论文主实验。
+4. V1 论文实验 E0-E12 已形成结果综合。
+5. 开放候选路由 E17-E20 与 BGE-small V2 open-router 已补充到结果叙事中。
+6. RAG V2 文本实验已有分片执行入口和本地输出。
+7. README、复现说明、文档索引和本地仓库审计已整理为论文 artifact 入口。
 
 ## 2. 已完成的核心工作
 
-### 2.1 数据侧
+### 2.1 数据与边界
 
-- 数据集盘点与完整性分级已完成
-- 多模态数据集的本地组织方式已整理
-- 统一访问接口已接通主要数据集
+- `configs/datasets.yaml` 已登记 24 个候选数据集。
+- `data/processed/boundaries/` 已保留 29 份边界/路由 YAML spec。
+- `docs/DATASET_INVENTORY.md`、`docs/BOUNDARY_METHOD_AND_WORKFLOW.md`、`docs/BOUNDARY_REVIEW.md` 已形成主线说明。
 
-### 2.2 边界侧
+### 2.2 Query 筛选
 
-- 已完成文本主导数据集的第一版边界审查
-- 已完成表格相关数据集的边界可行性判断与边界审查
-- 已明确 `wiki-based` 与 `vertical-domain` 的一级赛道口径
+- 第一阶段 query-routing filtering 方法已明确：目标是筛出 `query-only routeable` 样本，而不是只保留最模板化样本。
+- 第二阶段 context-independence filtering 已落地：通过聚类和 LLM 判断保留脱离原始上下文仍成立的 query。
+- 当前正式输出位于 `outputs/query_context_independent_filtering_formal_complete_current/`。
+- 当前正式输出规模：17 个 source、448,974 个候选 query、12,010 个 cluster、9,435 个 selected query、19,924 条 LLM judgment。
 
-### 2.3 query 侧
+### 2.3 论文实验
 
-- 已完成 query-routing 第一阶段方法设计与全量结果整理
-- 已明确“可分”优先于“最典型”的方法口径
-- 已搭建第二阶段 context-independence filtering 框架
+- V1 主实验 E0-E12 已有统一入口、配置和本地结果。
+- 结果综合文档已整理为 `docs/PAPER_EVAL_RESULTS_SYNTHESIS_2026-05-13.md`。
+- 开放式路由实验 E17-E20 已补充，并包含 BGE-small bi-encoder 和 V2 profile-aware 结果。
+- RAG V2 文本实验已拆分为四路 shard，执行说明已更新。
 
-### 2.4 视觉与图谱侧
+### 2.4 文档和 artifact 入口
 
-- 已形成视觉数据集分层接入方案
-- 已形成图谱数据集标准化方案
-- 已明确 graph dump 问题目前属于交付形态讨论点
+- 根目录 `README.md` 已改写为论文配套仓库首页。
+- `docs/README.md` 已改为文档总导航。
+- `docs/REPRODUCIBILITY.md` 已补充环境、数据、实验和输出复现步骤。
+- `docs/REPOSITORY_AUDIT_2026-05-14.md` 已记录本地文件结构、数据体量、输出目录和发布检查项。
 
-## 3. 当前主线框架
+## 3. 当前最重要的结果口径
 
-当前最稳定的整体框架是：
+论文写作时建议优先引用以下主线：
 
-1. 数据集盘点与统一访问
-2. 边界定义与边界审查
-3. query-routing 第一阶段候选池收缩
-4. query context-independence 第二阶段过滤
-5. 视觉与图谱数据集按可用性分层纳入
+1. 两阶段筛选提升 query-only 路由可分性。
+2. `tfidf_svm` 在多个路由设置下是稳定强基线。
+3. 风险-覆盖曲线支持可控路由叙事。
+4. 跨域/跨模态混合会暴露传统单域评测看不到的退化和错误模式。
+5. RAG 端到端效果明显受检索器、文档可用率和严格词面指标限制。
+6. LLM-as-Judge 结果说明 EM/F1 会低估部分语义正确回答。
+7. 开放候选路由仍难，但 profile-aware bi-encoder 是当前最有价值的开放路由方向。
 
-## 4. 当前仍未完成的重点
+## 4. 发布前仍需处理
 
-### 4.1 query 第二阶段生产化增强
+### 4.1 必须处理
 
-当前还缺：
+1. 在 `README.md` 中补最终论文 BibTeX。
+2. 添加或确认根目录代码 `LICENSE`。
+3. 确认哪些 `outputs/` 摘要需要作为小型 artifact bundle 发布。
+4. 确认所有正式结果是否需要重跑多 seed 或冻结模型版本。
+5. 检查公开仓库中不包含 `.env`、API token、gated raw data、临时日志、checkpoint 或不应发布的二进制。
 
-- 长任务断点续跑
-- 更细的成本统计
-- 并发请求调度
-- 更稳的异常恢复
+### 4.2 建议处理
 
-### 4.2 数据准备侧
+1. 将最终论文表格对应的 summary JSON 单独复制到一个小型、可追溯的 release 目录。
+2. 对 `nju_thesis_template/` 做取舍：公开仓库可只保留与论文复现相关的 TeX/生成表格，或将其移出 artifact。
+3. 对 `docs_archive/` 做最终清理：若公开仓库追求精简，可将 archive 移到单独 release 附件。
+4. 在干净环境中跑一次 `sh scripts/paper_eval_v1/smoke_test_all.sh` 和 RAG V2 `--help`/小样本检查。
 
-仍有一部分数据集处于：
+## 5. 当前推荐入口
 
-- 未完全补齐
-- 仍是 repo snapshot
-- 需要进一步标准化
+新读者应从这些文件开始：
 
-### 4.3 视觉与图谱侧
+1. `README.md`
+2. `docs/README.md`
+3. `docs/REPRODUCIBILITY.md`
+4. `docs/PAPER_EVAL_RESULTS_SYNTHESIS_2026-05-13.md`
+5. `docs/REPOSITORY_AUDIT_2026-05-14.md`
 
-仍需继续明确：
+## 6. 一句话结论
 
-- 哪些视觉集合要补轻量代理
-- `chartqa` 的视觉层策略
-- 图谱资源的 benchmark 最终交付形态
-
-## 5. 当前优先级建议
-
-建议当前优先级是：
-
-1. 先把 query 第二阶段真实跑通
-2. 再继续整理可直接进入主流程的视觉/表格数据集
-3. 再推进需要代理层的视觉集
-4. 最后再处理图谱 dump 与更重的交付形态问题
-
-## 6. 当前建议查看哪些文档
-
-建议优先看：
-
-- [DATASET_INVENTORY.md](/home/cxu/mmrag2/docs/DATASET_INVENTORY.md)
-- [BOUNDARY_REVIEW.md](/home/cxu/mmrag2/docs/BOUNDARY_REVIEW.md)
-- [QUERY_FILTERING_METHOD.md](/home/cxu/mmrag2/docs/QUERY_FILTERING_METHOD.md)
-- [QUERY_CONTEXT_INDEPENDENT_FILTERING.md](/home/cxu/mmrag2/docs/QUERY_CONTEXT_INDEPENDENT_FILTERING.md)
-- [VISUAL_AND_GRAPH_BOUNDARY_PLAN.md](/home/cxu/mmrag2/docs/VISUAL_AND_GRAPH_BOUNDARY_PLAN.md)
-
-## 7. 当前结论
-
-项目现在已经从“方法探索期”进入“主流程固化期”。
-
-最大的变化不是又新增了多少单点分析，而是：
-
-- 主线已经相对清晰
-- 文档口径已经可以统一
-- 后续工作可以围绕少数几份主文档持续推进
+项目主体已经具备论文配套仓库形态；剩余工作主要是 release hygiene、最终引用信息、许可证、数据许可边界和结果冻结，而不是重新设计主线方法。

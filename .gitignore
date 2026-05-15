@@ -45,9 +45,39 @@ data/processed/filtered_unified_dataset/formal_complete_current/engineering_norm
 # Generated outputs, logs, and runtime files
 outputs/**
 !outputs/.gitkeep
+logs/
+checkpoints/
 *.log
 *.pid
 tempfiles/
+
+# LaTeX build intermediates that may be emitted from the repository root
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.idx
+*.ilg
+*.ind
+*.lof
+*.lot
+*.out
+*.run.xml
+*.synctex.gz
+*.toc
+*.xdv
+*.acn
+*.acr
+*.alg
+*.glg
+*.glo
+*.gls
+*.ist
+*.nav
+*.snm
+*.vrb
 
 # Local backup snapshots and thesis binary assets
 backups/

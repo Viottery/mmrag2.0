@@ -11,50 +11,50 @@
 % info 类用于录入个人信息
 %   带*号的为对应英文字段
 \njusetup[info]{
-    title = {第一行标题\\第二行标题\\第三行标题},
+    title = {一种多模态异构数据RAG评测基准的设计与实现},
     % 中文题目
     % 直接填写标题就是自动换行
     % 可以使用换行控制符(\\)手动指定换行位置
     %
-    title* = {My Title in English},
+    title* = {Design and Implementation of a Multimodal Heterogeneous-Data RAG Evaluation Benchmark},
     % 英文题目
     %
-    author = {姓名},
+    author = {徐川},
     % 作者姓名
     %
-    author* = {Ming Xing},
+    author* = {Chuan Xu},
     % 作者英文姓名
     % 一般使用拼音
     %
-    keywords = {我,就是,充数的,关键词},
+    keywords = {检索增强生成,多模态,异构数据,评测基准,RAG},
     % 中文关键词列表
     % 使用英文半角逗号(,)分隔
     %
-    keywords* = {Dummy,Keywords,Here,{It Is}},
+    keywords* = {Retrieval-Augmented Generation,Multimodal,Heterogeneous Data,Benchmark,Evaluation},
     % 英文关键词
     % 使用英文半角逗号(,)分隔
     %
-    grade = {2018},
+    grade = {2022},
     % 年级
     %
-    student-id = {181850195},
+    student-id = {221240097},
     % 学号或工号
     % 研究生请斟酌大小写字母格式
     % 本模板并不会自动更正大小写
     %
-    department = {化学化工学院},
-    department* = {School of Chemistry and Chemical Engineering},
+    department = {匡亚明学院},
+    department* = {Kuang Yaming Honors School},
     % 院系
     %
-    major = {化学},
-    major* = {Chemistry},
+    major = {理科强化班（计算机科学）},
+    major* = {Science Intensive Program (Computer Science)},
     % 专业
     %
     % major = {封面专业,摘要专业},
     % 研究生专业型学位可能遇到两处内容不一致的情况
     %
-    supervisor = {导师姓名,教授},
-    supervisor*= {Professor My Supervisor},
+    supervisor = {程龚,教授},
+    supervisor*= {Professor Gong Cheng},
     % 导师全称
     % 使用英文半角逗号(,)分隔中文姓名和职称
     %
@@ -63,7 +63,7 @@
     % 第二导师全称
     % 如果确实没有第二导师，不填写即可
     %
-    submit-date = {2022-05-20},
+    % submit-date = {2022-05-20},
     % 提交日期
     % 格式为 yyyy-mm-dd
     % 不填就是编译当天日期
@@ -158,15 +158,15 @@
     % path = {{./figure/}{./image/}},
     % 图片搜索路径
     %
-    nju-emblem = {nju-emblem},
-    nju-name = {nju-name},
+    % nju-emblem = {nju-emblem},
+    % nju-name = {nju-name},
     % 校徽和校名图片路径
     % 建议使用 PDF 格式的矢量图
     % 使用外置图片有助于减少编译时间
     % 空置时会自动使用 njuvisual 宏包绘制
     %
-    % nju-emblem = {nju-emblem-purple},
-    % nju-name = {nju-name-purple},
+    nju-emblem = {nju-emblem-purple},
+    nju-name = {nju-name-purple},
     % 替换为紫色版本
     % 这个选项只能填写一次
     % 切换时要注释掉上方的黑色版本

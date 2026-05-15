@@ -1,0 +1,22 @@
+
+\begin{table}[htbp]
+  \centering
+  \caption{模型辅助评估结果摘要}
+  \label{tab:exp-llm-judge}
+  \small
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{llllrr}
+    \toprule
+    实验 & 评估器 & 对象 & 样本数 & 平均分 & Pass@0.5 \\
+    \midrule
+    无检索生成 & DeepSeek-V4-Pro & GLM-4-FlashX & 511 & 0.360 & 0.421 \\
+    无检索生成 & DeepSeek-V4-Pro & DeepSeek-V3.1 & 511 & 0.407 & 0.466 \\
+    无检索生成 & DeepSeek-V4-Pro & Kimi-K2.5 & 511 & 0.406 & 0.450 \\
+    无检索生成 & Qwen3.5-Plus & GLM-4-FlashX & 511 & 0.380 & 0.446 \\
+    无检索生成 & Qwen3.5-Plus & DeepSeek-V3.1 & 511 & 0.427 & 0.485 \\
+    无检索生成 & Qwen3.5-Plus & Kimi-K2.5 & 511 & 0.433 & 0.479 \\
+    端到端RAG & DeepSeek-V4-Pro & BM25+BGE重排+DeepSeek-V3.1 & 511 & 0.271 & 0.321 \\
+    \bottomrule
+  \end{tabular}
+  }
+\end{table}

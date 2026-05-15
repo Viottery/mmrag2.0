@@ -1,0 +1,23 @@
+version: 2
+experiment:
+  id: RAG_V2
+  name: rag_text_only_chunk_topk
+input:
+  selected_root: outputs/query_context_independent_filtering_formal_complete_current
+runtime:
+  output_dir: outputs/paper_eval_v2_rag
+  sample_per_source: 80
+  max_sources: 6
+  random_seed: 42
+settings:
+  exclude_visual_sources: true
+  visual_source_keywords: ["chartqa", "docvqa", "finragbench_v", "spiqa", "scigraphqa", "mrag_bench"]
+  retrievers: [bm25, dense_bge_base, dense_e5_base, dense_contriever, hybrid_rrf_bge, bm25_rerank_bge]
+  generators: [api_gen:GLM-4-FlashX, api_gen:DeepSeek-V3.1, api_gen:Kimi-K2.5]
+  top_k_chunks: 30
+  top_k_docs_for_llm: [3, 5]
+  chunk_size_words: 500
+  chunk_overlap_words: 30
+  same_source_only: true
+  hallucination_metric: gold_hit
+  prompt_path: docs/prompts/RAG_V2_FORCE_ANSWER_PROMPT.md

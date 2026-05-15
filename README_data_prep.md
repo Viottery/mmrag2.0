@@ -1,296 +1,175 @@
-# mmRAG2.0 Data Prep
+# mmRAG2 Data Preparation
 
-这个仓库现在补上了一套“数据注册表 + 下载器 + 本地访问接口”，目标是先把 README 里提到的 benchmark 数据源统一管理起来，而不是靠零散脚本逐个下载。
+This document describes the dataset registry, local download/audit commands, and unified access layer used by mmRAG2. For the paper-facing repository overview, start with `README.md`; for full reproduction, see `docs/REPRODUCIBILITY.md`.
 
-截至 `2026-03-22`，当前本地数据状态已经从“准备下载”推进到“多数数据已落盘并可统一访问”：
+Local audit date: `2026-05-14`.
 
-- 已登记 artifact 总数：`34`
-- 状态统计：`ready 33 / manual 1`
-- 完整性统计：`standardized 14 / raw 12 / repo_only 4 / placeholder 3 / missing 1`
-- `data/raw/` 总占用约：`341G`
+## Current Local Snapshot
 
-当前只有 `chemlit_qa` 仍然是纯手工缺口；`OmniEval` 和 `BioASQ` 都已经落盘并接入统一入口。
+| Item | Value |
+|---|---:|
+| Registered candidate datasets | 24 |
+| Local `data/raw/` size | ~342G |
+| Local `data/processed/` size | ~5.9G |
+| Boundary/routing YAML specs | 29 |
+| Formal stage-2 selected sources | 17 |
+| Formal selected queries | 9,435 |
 
-## 目录
+Large raw and processed dataset artifacts are ignored by git. Only small boundary/routing YAML specs under `data/processed/boundaries/` are intended to be versioned.
+
+## Key Files
 
 ```text
-configs/datasets.yaml       # 所有数据集与 artifact 的统一注册表
-src/mmrag/data/registry.py  # 读取配置
-src/mmrag/data/downloader.py
-src/mmrag/data/access.py
-src/mmrag/data/cli.py
-scripts/mmrag_data.py       # CLI 入口
-data/raw/                   # 下载后的原始数据
-data/processed/             # 预留给后续清洗/过滤
+configs/datasets.yaml              Dataset and artifact registry
+src/mmrag/data/registry.py         Registry loader
+src/mmrag/data/downloader.py       Dataset download helpers
+src/mmrag/data/access.py           Local artifact access layer
+src/mmrag/data/cli.py              CLI implementation
+scripts/mmrag_data.py              CLI entry point
+data/raw/                          Local raw upstream datasets, ignored by git
+data/processed/                    Local derived assets, mostly ignored by git
 ```
 
-当前本地数据盘点文档见：
+Related docs:
 
-- [docs/DATASET_INVENTORY.md](/home/cxu/mmrag2/docs/DATASET_INVENTORY.md)
-- [docs/DATA_ACCESS_INTERFACE.md](/home/cxu/mmrag2/docs/DATA_ACCESS_INTERFACE.md)
-- [docs/UNIFIED_DATASET_ACCESS.md](/home/cxu/mmrag2/docs/UNIFIED_DATASET_ACCESS.md)
-- [docs/TODO_PENDING_DATASETS.md](/home/cxu/mmrag2/docs/TODO_PENDING_DATASETS.md)
+1. `docs/DATASET_INVENTORY.md`: current dataset inventory and access status.
+2. `docs/REPOSITORY_AUDIT_2026-05-14.md`: local file and release-readiness audit.
+3. `docs/REPRODUCIBILITY.md`: end-to-end reproduction guide.
+4. `docs/QUERY_FILTERING_METHOD.md`: stage-1 query-routing filtering.
+5. `docs/QUERY_CONTEXT_INDEPENDENT_FILTERING.md`: stage-2 context-independence filtering.
 
-## 当前本地快照
+## Installation
 
-当前已经可直接结构化读取的 `standardized` artifact 包括：
-
-- `bioasq/qa`
-- `bioasq/corpus`
-- `chartqa/qa`
-- `dochop_qa/qa`
-- `docvqa/qa`
-- `open_australian_legal_qa/qa`
-- `open_australian_legal_qa/corpus`
-- `qald_9_plus/qa`
-- `scidqa/qa`
-- `scifact/corpus`
-- `scifact/claims`
-- `scigraphqa/qa`
-- `scirgen_geo/qa`
-- `wikitablequestions/qa`
-
-当前已经落到本地、可通过统一入口访问，但仍保留上游原始结构的 `raw` artifact 包括：
-
-- `barexam_qa/qa`
-- `barexam_qa/passages`
-- `finragbench_v/dataset_repo`
-- `housing_qa/questions`
-- `housing_qa/questions_aux`
-- `housing_qa/statutes`
-- `lc_quad_2/qa`
-- `mrag_bench/qa_and_corpus`
-- `natural_questions/qa`
-- `omnieval/qa`
-- `omnieval/corpus`
-- `spiqa/dataset_repo`
-
-## 安装
-
-推荐直接用 Anaconda：
+Recommended generic setup:
 
 ```bash
-/home/cxu/anaconda3/bin/conda env create -f environment.yml
-source /home/cxu/anaconda3/bin/activate mmrag2
-```
-
-如果环境已经存在，也可以直接更新：
-
-```bash
-/home/cxu/anaconda3/bin/conda env update -f environment.yml --prune
-```
-
-或者继续使用 `pip` 方式：
-
-```bash
+cd mmrag2
+python3 -m venv .venv
+. .venv/bin/activate
+python3 -m pip install --upgrade pip
 python3 -m pip install -e .
+python3 -m pip install -r requirements.txt
 ```
 
-如果你只想先看注册表，不装依赖也可以；`list` 和 `status` 之类命令不依赖 `datasets`。
+Conda alternative:
 
-## 常用命令
+```bash
+conda env create -f environment.yml
+conda activate mmrag2
+python3 -m pip install -e .
+python3 -m pip install -r requirements.txt
+```
 
-列出所有数据集：
+Some local scripts also work with `PYTHONPATH=src` instead of editable install:
+
+```bash
+PYTHONPATH=src python3 scripts/mmrag_data.py list
+```
+
+## Common Commands
+
+List registered datasets:
 
 ```bash
 python3 scripts/mmrag_data.py list
 ```
 
-查看依赖是否齐：
+Check optional dependencies:
 
 ```bash
 python3 scripts/mmrag_data.py doctor
 ```
 
-查看本地状态：
+Show local dataset status:
 
 ```bash
 python3 scripts/mmrag_data.py status
 ```
 
-做一次真实完整性审计：
+Run a local completeness/access audit:
 
 ```bash
 python3 scripts/mmrag_data.py audit
 ```
 
-查看某个数据集的配置：
+Inspect one dataset spec:
 
 ```bash
 python3 scripts/mmrag_data.py show housing_qa
 ```
 
-查看某个 artifact 的访问 manifest：
+Inspect an artifact manifest:
 
 ```bash
 python3 scripts/mmrag_data.py manifest natural_questions --artifact qa
 ```
 
-下载单个数据集：
+Preview a downloaded artifact:
+
+```bash
+python3 scripts/mmrag_data.py preview chartqa --limit 1
+python3 scripts/mmrag_data.py preview natural_questions --artifact qa --split validation --limit 1 --truncate-chars 160
+```
+
+Download one dataset:
 
 ```bash
 python3 scripts/mmrag_data.py download housing_qa --allow-remote-code
 ```
 
-下载所有已登记数据集：
-
-```bash
-python3 scripts/mmrag_data.py download --all --allow-remote-code
-```
-
-只下载公开可直接获取的部分，先跳过 gated 和纯人工项：
+Download public non-gated/non-manual datasets:
 
 ```bash
 python3 scripts/mmrag_data.py download --all --allow-remote-code --skip-gated --skip-manual
 ```
 
-预览已下载数据：
+## Dataset Groups
 
-```bash
-python3 scripts/mmrag_data.py preview chartqa --limit 1
-```
+| Group | Registered Examples | Notes |
+|---|---|---|
+| Wiki/open-domain | `natural_questions`, `wikitablequestions`, `lc_quad_2`, `qald_9_plus` | Text, table, and graph baselines |
+| Science/biomedical | `bioasq`, `scifact`, `scirgen_geo`, `scidqa`, `chemlit_qa` | Scientific and biomedical knowledge sources |
+| Finance | `omnieval`, `finragbench_v`, `fintextqa` | Includes gated/manual and multimodal financial assets |
+| Legal | `open_australian_legal_qa`, `barexam_qa`, `housing_qa`, `lexrag`, `legalbench_rag` | Strong vertical-domain text sources |
+| PDF/multimodal | `spiqa`, `pdf_mvqa`, `scigraphqa`, `chartqa`, `docvqa`, `dochop_qa`, `mrag_bench` | PDF, table, chart, document-image, and multimodal QA |
 
-按 split 预览结构化数据，并截断超长字段：
+## Access Modes
 
-```bash
-python3 scripts/mmrag_data.py preview natural_questions --artifact qa --split validation --limit 1 --truncate-chars 160
-```
+The registry supports multiple artifact forms:
 
-对于原始文件包，`preview` 会返回文件列表和 manifest：
+1. Hugging Face saved datasets (`hf_saved`).
+2. Hugging Face snapshots or gated snapshots.
+3. Local path-based raw bundles.
+4. Git repository snapshots.
+5. Manual placeholders for restricted or not-yet-pinned datasets.
 
-```bash
-python3 scripts/mmrag_data.py preview barexam_qa --artifact passages --limit 10
-```
+A directory existing locally does not necessarily mean the artifact is benchmark-ready. Use `audit` and dataset-specific manifests to distinguish complete artifacts from placeholders or raw snapshots.
 
-做一次“逐数据集抽样读取”验证，并把结果写文件：
+## Manual or Restricted Datasets
 
-```bash
-python3 scripts/validate_dataset_samples.py
-```
-
-演示旧入口和统一入口的访问方式，并直接打印控制台样本：
-
-```bash
-python3 scripts/test_unified_access.py
-```
-
-检查统一入口里返回的 `documents` 到底是正文、本地文件，还是只有 URL/文件名引用：
-
-```bash
-python3 scripts/check_reference_only_documents.py
-```
-
-默认输出：
-
-- `outputs/dataset_checks/reference_content_report.json`
-- `outputs/dataset_checks/reference_content_report.md`
-
-准备 `bigbio/bioasq_task_b` 并接入现有入口：
-
-```bash
-conda create -y -n bioasq_dl python=3.10
-conda activate bioasq_dl
-pip install "datasets==2.19.2" "huggingface_hub<1.0" pyarrow
-mkdir -p /home/cxu/mmrag2/data/raw/bioasq/source_files
-# 如果你已经有 training11b.json，直接这样准备：
-python /home/cxu/mmrag2/scripts/prepare_bioasq_task_b.py \
-  --source-json /home/cxu/mmrag2/data/raw/bioasq/source_files/training11b.json \
-  --force
-
-# 如果你后面补齐了官方 zip，再走 data_dir 模式：
-#   BioASQ-training11b.zip
-#   Task11BGoldenEnriched.zip
-python /home/cxu/mmrag2/scripts/prepare_bioasq_task_b.py \
-  --config-name bioasq_11b_source \
-  --data-dir /home/cxu/mmrag2/data/raw/bioasq/source_files \
-  --force
-```
-
-准备完成后回到项目环境检查：
-
-```bash
-source /home/cxu/anaconda3/bin/activate mmrag2
-python /home/cxu/mmrag2/scripts/mmrag_data.py audit bioasq
-python /home/cxu/mmrag2/scripts/test_unified_access.py bioasq:qa
-```
-
-获取 `BioASQ` 文档语料并写回统一入口：
-
-```bash
-source /home/cxu/anaconda3/bin/activate mmrag2
-python /home/cxu/mmrag2/scripts/fetch_bioasq_documents.py \
-  --batch-size 100 \
-  --sleep-seconds 0.4
-```
-
-这一步会产出：
-
-- `/home/cxu/mmrag2/data/raw/bioasq/corpus/hf_saved`
-- `/home/cxu/mmrag2/data/raw/bioasq/qa/derived/pubmed_fetch_cache.jsonl`
-- `/home/cxu/mmrag2/data/raw/bioasq/qa/hf_saved` 中的 `retrieved_documents`
-
-再次检查：
-
-```bash
-source /home/cxu/anaconda3/bin/activate mmrag2
-python /home/cxu/mmrag2/scripts/mmrag_data.py audit bioasq
-python /home/cxu/mmrag2/scripts/test_unified_access.py bioasq:qa bioasq:corpus
-```
-
-`OmniEval` 当前已经在本地接入完成，可以直接检查：
-
-```bash
-source /home/cxu/anaconda3/bin/activate mmrag2
-python /home/cxu/mmrag2/scripts/mmrag_data.py audit omnieval
-python /home/cxu/mmrag2/scripts/test_unified_access.py omnieval:qa omnieval:corpus:data
-```
-
-说明：
-
-- 当前自动获取的是 `PubMed` 元数据和摘要，不保证每篇都能得到出版社全文
-- 对 `BioASQ QA` 来说，统一入口会优先使用 `retrieved_documents`
-- 抓取脚本支持断点续跑，缓存文件是 `qa/derived/pubmed_fetch_cache.jsonl`
-
-默认输出：
-
-- `outputs/dataset_checks/sample_read_report.json`
-- `outputs/dataset_checks/sample_read_report.md`
-
-只验证部分数据集：
-
-```bash
-python3 scripts/validate_dataset_samples.py chartqa natural_questions housing_qa
-```
-
-## 关于 `trust_remote_code`
-
-部分 Hugging Face 数据集仓库依赖自定义加载脚本，比如：
-
-- `wikitablequestions`
-- `scifact`
-- `housing_qa`
-
-这些默认会被阻止，避免我们无意识执行远端代码。确认来源可信后，加上：
-
-```bash
---allow-remote-code
-```
-
-## 关于人工占位数据集
-
-如果某个数据集暂时无法自动下载，工具不会直接失败，而是会在对应目录里创建：
+Some datasets require manual setup, upstream approval, or replacement by an approved mirror. The CLI may create a marker file such as:
 
 ```text
 MANUAL_SETUP_REQUIRED.json
 ```
 
-这样我们后续仍然可以：
+This keeps the directory structure stable while making the missing/manual status explicit.
 
-- 保持统一目录结构
-- 继续写过滤/标注/访问代码
-- 在补齐数据源后无缝接回同一套接口
+## `trust_remote_code`
 
-## Python 接口
+Some Hugging Face datasets require custom loader code, for example:
+
+1. `wikitablequestions`
+2. `scifact`
+3. `housing_qa`
+
+The download CLI blocks this by default. If you have reviewed the upstream source and accept the risk, pass:
+
+```bash
+--allow-remote-code
+```
+
+## Python Interface
 
 ```python
 from mmrag.data import DatasetRegistry, DatasetDownloadManager, LocalDatasetCatalog
@@ -310,7 +189,7 @@ preview = handle.head(limit=1)
 dataset = handle.load()
 ```
 
-对于原始快照或文件包：
+For raw snapshots or file bundles:
 
 ```python
 from mmrag.data import LocalDatasetCatalog
@@ -323,16 +202,68 @@ path = handle.load()
 files = handle.local_files(limit=20)
 ```
 
-## 当前实现边界
+## Validation Helpers
 
-- 这是“数据准备系统”的第一版，不是最终 benchmark 构建脚本
-- README 里提到的“筛 query”逻辑还没开始做
-- 对于极大数据集，`download --all` 可能占用很多磁盘；当前 `data/raw/` 已约 `173G`
-- 某些 benchmark 公开的是“repo/脚本”而不是直接可下载数据，本工具会明确标成 `manual`
-- `status` 只表示目录存在；是否真正完整要看 `audit`
+Validate sampled dataset access:
 
-下一步最自然的工作是：
+```bash
+python3 scripts/validate_dataset_samples.py
+python3 scripts/validate_dataset_samples.py chartqa natural_questions housing_qa
+```
 
-1. 真正安装依赖并跑一次公开数据下载
-2. 为每个数据集补统一字段映射
-3. 在 `data/processed/` 下生成 mmRAG 的标准化 schema
+Check whether returned documents contain usable text or only references:
+
+```bash
+python3 scripts/check_reference_only_documents.py
+```
+
+Default outputs:
+
+```text
+outputs/dataset_checks/sample_read_report.json
+outputs/dataset_checks/sample_read_report.md
+outputs/dataset_checks/reference_content_report.json
+outputs/dataset_checks/reference_content_report.md
+```
+
+## BioASQ Notes
+
+BioASQ is normalized from `bigbio/bioasq_task_b` plus local official/source files. Example preparation flow:
+
+```bash
+conda create -y -n bioasq_dl python=3.10
+conda activate bioasq_dl
+pip install "datasets==2.19.2" "huggingface_hub<1.0" pyarrow
+mkdir -p data/raw/bioasq/source_files
+
+python scripts/prepare_bioasq_task_b.py \
+  --source-json data/raw/bioasq/source_files/training11b.json \
+  --force
+```
+
+Fetch PubMed metadata/abstracts for the BioASQ corpus:
+
+```bash
+conda activate mmrag2
+python scripts/fetch_bioasq_documents.py \
+  --batch-size 100 \
+  --sleep-seconds 0.4
+```
+
+Then audit:
+
+```bash
+python scripts/mmrag_data.py audit bioasq
+python scripts/test_unified_access.py bioasq:qa bioasq:corpus
+```
+
+## Current Scope Boundary
+
+This data-preparation layer is not the whole benchmark. It provides the registry and local access substrate. The benchmark construction continues through:
+
+1. Boundary review and query-routing specs.
+2. Stage-1 query-routing filtering.
+3. Stage-2 context-independence filtering.
+4. Paper experiment suites under `experiments/`.
+
+For those steps, use `docs/REPRODUCIBILITY.md` as the canonical entry point.

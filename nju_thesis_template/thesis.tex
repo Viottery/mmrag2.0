@@ -11,11 +11,14 @@
 
 \documentclass[
   type = bachelor,
+  decl-page,
+  oneside,
   fontset = none,
   linespread = 1.5
 ]{njuthesis}
 
 \input{njuthesis-setup.def}
+\usepackage{tikz}
 
 % 字体配置：优先使用宋体/黑体/楷体 + Times New Roman。
 % 若本机缺失对应字体，则回退到可用字体以保证可编译。
@@ -28,9 +31,12 @@
 \IfFontExistsTF{SimHei}
   {\setCJKsansfont{SimHei}}
   {\setCJKsansfont{FandolHei-Regular}}
+\IfFontExistsTF{SimSun}
+  {\setCJKmonofont{SimSun}}
+  {\setCJKmonofont{FandolSong-Regular}}
 \IfFontExistsTF{KaiTi}
-  {\setCJKfamilyfont{kai}{KaiTi}\setCJKfamilyfont{zhkai}{KaiTi}}
-  {\setCJKfamilyfont{kai}{FandolKai-Regular}}
+  {\setCJKfamilyfont{kai}[BoldFont=KaiTi]{KaiTi}\setCJKfamilyfont{zhkai}[BoldFont=KaiTi]{KaiTi}}
+  {\setCJKfamilyfont{kai}[BoldFont=FandolKai-Regular]{FandolKai-Regular}}
 
 \begin{document}
 
@@ -38,20 +44,12 @@
 \raggedbottom
 
 \begin{abstract}
-本文围绕 mmRAG2.0 基准构建展开，目标是建立一个面向真实知识环境的多模态 RAG 评测数据集与评测流程。
-论文提出以内容边界为核心的数据组织方法，并设计两阶段 Query 过滤流程：第一阶段进行 query-routing 可分性过滤，第二阶段进行 context-independence 过滤。
-在此基础上，论文给出覆盖路由、检索、生成与端到端系统的评测框架，并讨论跨域与跨模态混合场景下的评测稳定性。
-实验设计与工程实现表明，该框架可为后续 RAG 系统比较提供可复现、可扩展的数据基础。
+真实应用中的检索增强生成（RAG）系统需要在多领域、多结构与多模态文档间选择信息来源，使“数据源选择/路由”成为影响端到端质量的关键能力。本文面向该问题提出 mmRAG2.0 基准：在统一异构知识环境中显式刻画路由、检索与生成的耦合关系，并将内容边界作为保证路由标签可解释性的基本约束。在此基础上，本文给出覆盖路由、检索、生成与端到端 RAG 的评测设置，用于系统性分析跨领域与跨模态混合场景下的鲁棒性与误差传播。实验结果表明，异构混合会引入显著性能退化，路由错误是重要瓶颈；视觉输入对视觉问答具有正向增益，但多模态检索仍有提升空间。
 
 \end{abstract}
 
 \begin{abstract*}
-This thesis focuses on building the mmRAG2.0 benchmark for realistic multimodal RAG evaluation.
-A content-boundary-driven organization scheme is adopted, together with a two-stage query filtering pipeline:
-query-routing filtering and context-independence filtering.
-Based on the curated dataset, we define an evaluation framework that covers routing, retrieval, generation, and end-to-end RAG systems,
-with dedicated stress settings for cross-domain and cross-modal mixtures.
-The resulting framework provides a reproducible and extensible benchmark foundation for future RAG studies.
+RAG systems deployed in practice must operate over heterogeneous documents spanning domains, structures, and modalities, where source selection (routing) becomes a key capability that governs end-to-end quality. This thesis introduces mmRAG2.0, a benchmark that builds a unified heterogeneous knowledge environment and makes the coupling between routing, retrieval, and generation explicit, with content boundaries serving as a prerequisite for interpretable routing labels. We further define an evaluation suite that covers routing, retrieval, generation, and end-to-end RAG to study robustness and error propagation under cross-domain and cross-modal mixtures. Experiments show that heterogeneous mixtures lead to clear degradation, routing errors are a major bottleneck, and while visual inputs improve visual question answering, multimodal retrieval remains an open challenge.
 
 \end{abstract*}
 

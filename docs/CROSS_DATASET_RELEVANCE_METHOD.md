@@ -372,11 +372,11 @@ heuristic overlap 不能直接当最终真值。
 当前仓库里已补了一套初步 pilot 代码：
 
 - 入口脚本：
-  [scripts/run_cross_dataset_relevance_experiment.py](/home/cxu/mmrag2/scripts/run_cross_dataset_relevance_experiment.py)
+  [scripts/run_cross_dataset_relevance_experiment.py](../scripts/run_cross_dataset_relevance_experiment.py)
 - 核心实现：
-  [src/mmrag/cross_dataset/relevance.py](/home/cxu/mmrag2/src/mmrag/cross_dataset/relevance.py)
+  [src/mmrag/cross_dataset/relevance.py](../src/mmrag/cross_dataset/relevance.py)
 - pilot 配置：
-  [configs/cross_dataset_relevance_pilot_v1.yaml](/home/cxu/mmrag2/configs/cross_dataset_relevance_pilot_v1.yaml)
+  [configs/cross_dataset_relevance_pilot_v1.yaml](../configs/cross_dataset_relevance_pilot_v1.yaml)
 
 这套代码当前支持：
 

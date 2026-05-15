@@ -127,10 +127,10 @@
 
 如果是新数据集，建议按这个顺序推进：
 
-1. 先查 [DATASET_INVENTORY.md](/home/cxu/mmrag2/docs/DATASET_INVENTORY.md)
+1. 先查 [DATASET_INVENTORY.md](DATASET_INVENTORY.md)
 2. 再按本文流程做边界发现
-3. 把结论沉淀到 [BOUNDARY_REVIEW.md](/home/cxu/mmrag2/docs/BOUNDARY_REVIEW.md)
-4. 如果已进入 query 阶段，再看 [QUERY_FILTERING_METHOD.md](/home/cxu/mmrag2/docs/QUERY_FILTERING_METHOD.md)
+3. 把结论沉淀到 [BOUNDARY_REVIEW.md](BOUNDARY_REVIEW.md)
+4. 如果已进入 query 阶段，再看 [QUERY_FILTERING_METHOD.md](QUERY_FILTERING_METHOD.md)
 
 ## 9. 当前结论
 

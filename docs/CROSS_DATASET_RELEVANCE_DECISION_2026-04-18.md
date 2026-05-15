@@ -24,16 +24,16 @@
 
 方法设计文档：
 
-- [CROSS_DATASET_RELEVANCE_METHOD.md](/home/cxu/mmrag2/docs/CROSS_DATASET_RELEVANCE_METHOD.md)
+- [CROSS_DATASET_RELEVANCE_METHOD.md](CROSS_DATASET_RELEVANCE_METHOD.md)
 
 小规模 heuristic probe：
 
-- [CROSS_DATASET_RELEVANCE_PROBE_NOTE_2026-04-18.md](/home/cxu/mmrag2/docs/CROSS_DATASET_RELEVANCE_PROBE_NOTE_2026-04-18.md)
+- [CROSS_DATASET_RELEVANCE_PROBE_NOTE_2026-04-18.md](CROSS_DATASET_RELEVANCE_PROBE_NOTE_2026-04-18.md)
 
 本次更进一步的小预算 LLM probe 输出：
 
-- 汇总： [outputs/cross_dataset_relevance_llm_probe_v1/summary.md](/home/cxu/mmrag2/outputs/cross_dataset_relevance_llm_probe_v1/summary.md)
-- 结构化汇总： [outputs/cross_dataset_relevance_llm_probe_v1/summary.json](/home/cxu/mmrag2/outputs/cross_dataset_relevance_llm_probe_v1/summary.json)
+- 汇总： [outputs/cross_dataset_relevance_llm_probe_v1/summary.md](../outputs/cross_dataset_relevance_llm_probe_v1/summary.md)
+- 结构化汇总： [outputs/cross_dataset_relevance_llm_probe_v1/summary.json](../outputs/cross_dataset_relevance_llm_probe_v1/summary.json)
 
 本次 LLM probe 的预算控制为：
 

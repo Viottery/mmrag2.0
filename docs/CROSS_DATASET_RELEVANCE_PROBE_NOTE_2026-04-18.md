@@ -29,15 +29,15 @@
 
 代码入口：
 
-- [scripts/run_cross_dataset_relevance_experiment.py](/home/cxu/mmrag2/scripts/run_cross_dataset_relevance_experiment.py)
+- [scripts/run_cross_dataset_relevance_experiment.py](../scripts/run_cross_dataset_relevance_experiment.py)
 
 核心实现：
 
-- [src/mmrag/cross_dataset/relevance.py](/home/cxu/mmrag2/src/mmrag/cross_dataset/relevance.py)
+- [src/mmrag/cross_dataset/relevance.py](../src/mmrag/cross_dataset/relevance.py)
 
 方法文档：
 
-- [CROSS_DATASET_RELEVANCE_METHOD.md](/home/cxu/mmrag2/docs/CROSS_DATASET_RELEVANCE_METHOD.md)
+- [CROSS_DATASET_RELEVANCE_METHOD.md](CROSS_DATASET_RELEVANCE_METHOD.md)
 
 本次主要看了两类小实验。
 
@@ -45,7 +45,7 @@
 
 输出目录：
 
-- [outputs/cross_dataset_relevance_smoke_v2/summary.md](/home/cxu/mmrag2/outputs/cross_dataset_relevance_smoke_v2/summary.md)
+- [outputs/cross_dataset_relevance_smoke_v2/summary.md](../outputs/cross_dataset_relevance_smoke_v2/summary.md)
 
 结果摘要：
 
@@ -56,7 +56,7 @@
 
 输出目录：
 
-- [outputs/cross_dataset_relevance_probe_v2/summary.md](/home/cxu/mmrag2/outputs/cross_dataset_relevance_probe_v2/summary.md)
+- [outputs/cross_dataset_relevance_probe_v2/summary.md](../outputs/cross_dataset_relevance_probe_v2/summary.md)
 
 结果摘要：
 

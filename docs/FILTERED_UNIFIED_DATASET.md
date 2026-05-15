@@ -12,7 +12,7 @@
 
 当前导出脚本：
 
-- [export_filtered_unified_dataset.py](/home/cxu/mmrag2/scripts/export_filtered_unified_dataset.py)
+- [export_filtered_unified_dataset.py](../scripts/export_filtered_unified_dataset.py)
 
 默认输入：
 

@@ -1,0 +1,16 @@
+version: 1
+experiment:
+  id: E20
+  name: E20_incremental_label_growth
+input:
+  selected_root: outputs/query_context_independent_filtering_formal_complete_current
+  datasets_yaml: configs/datasets.yaml
+runtime:
+  output_dir: outputs/paper_eval_open/E20_incremental_label_growth
+  random_seed: 42
+settings:
+  min_samples_per_class: 30
+  candidate_sizes: [8]
+  difficulties: [hard]
+  unseen_negative_ratio: 0.5
+  incremental_known_class_counts: [4, 6, 8, 10]

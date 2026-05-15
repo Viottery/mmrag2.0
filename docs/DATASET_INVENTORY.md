@@ -38,7 +38,7 @@
 
 这类数据集需要进一步分层处理，详见：
 
-- [VISUAL_AND_GRAPH_BOUNDARY_PLAN.md](/home/cxu/mmrag2/docs/VISUAL_AND_GRAPH_BOUNDARY_PLAN.md)
+- [VISUAL_AND_GRAPH_BOUNDARY_PLAN.md](VISUAL_AND_GRAPH_BOUNDARY_PLAN.md)
 
 ### 3.4 图谱数据集
 

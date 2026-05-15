@@ -1,0 +1,18 @@
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[font=\small]
+    \definecolor{errbar}{RGB}{82,135,183}
+    \node[anchor=east] at (0,2.38) {模态冲突};
+    \fill[errbar] (0.2,2.20) rectangle (6.40,2.56);
+    \node[anchor=west] at (6.55,2.38) {20};
+    \node[anchor=east] at (0,1.48) {跨领域语义混淆};
+    \fill[errbar] (0.2,1.30) rectangle (2.37,1.66);
+    \node[anchor=west] at (2.52,1.48) {7};
+    \node[anchor=east] at (0,0.58) {其他};
+    \fill[errbar] (0.2,0.40) rectangle (2.37,0.76);
+    \node[anchor=west] at (2.52,0.58) {7};
+  \end{tikzpicture}
+  \caption{最优路由模型的错误类型分布}
+  \label{fig:exp-error-taxonomy}
+\end{figure}

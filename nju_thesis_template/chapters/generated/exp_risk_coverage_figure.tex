@@ -1,0 +1,30 @@
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[font=\small]
+    \definecolor{expblue}{RGB}{42,92,156}
+    \draw[->] (0,0) -- (8.4,0) node[right] {覆盖率};
+    \draw[->] (0,0) -- (0,4.9) node[above] {风险};
+    \foreach \x/\lab in {0/0,4/0.5,8/1.0} {
+      \draw (\x,0) -- (\x,-0.06) node[below] {\lab};
+      \draw[gray!25] (\x,0) -- (\x,4.6);
+    }
+    \foreach \y/\lab in {0/0,2.3/0.08,4.6/0.16} {
+      \draw (0,\y) -- (-0.06,\y) node[left] {\lab};
+      \draw[gray!25] (0,\y) -- (8,\y);
+    }
+    \draw[expblue, very thick] (8.000,4.258) -- (7.987,4.218) -- (6.943,3.218) -- (6.166,2.673) -- (5.248,1.884) -- (4.268,1.287) -- (2.854,0.513) -- (1.656,0.221) -- (0.561,0.000) -- (0.051,0.000);
+    \fill[expblue] (8.000,4.258) circle (1.4pt);
+    \fill[expblue] (7.987,4.218) circle (1.4pt);
+    \fill[expblue] (6.943,3.218) circle (1.4pt);
+    \fill[expblue] (6.166,2.673) circle (1.4pt);
+    \fill[expblue] (5.248,1.884) circle (1.4pt);
+    \fill[expblue] (4.268,1.287) circle (1.4pt);
+    \fill[expblue] (2.854,0.513) circle (1.4pt);
+    \fill[expblue] (1.656,0.221) circle (1.4pt);
+    \fill[expblue] (0.561,0.000) circle (1.4pt);
+    \fill[expblue] (0.051,0.000) circle (1.4pt);
+  \end{tikzpicture}
+  \caption{路由任务的风险--覆盖率曲线}
+  \label{fig:exp-risk-coverage}
+\end{figure}

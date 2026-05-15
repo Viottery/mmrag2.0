@@ -1280,6 +1280,68 @@ def evaluate_rag_pipelines(
     return {"pipelines": summary_rows, "rows": rows_out, "row_count": len(rows_out)}
 
 
+def evaluate_rag_pipelines_oracle_source(
+    rows: list[dict[str, Any]],
+    retrievers: list[str],
+    generators: list[str],
+    top_k: int,
+) -> dict[str, Any]:
+    """
+    Oracle-routed variant of E9:
+    - Route each query to its gold source bucket (source_name).
+    - Run retrieval+generation with the same retriever/generator settings inside that routed bucket.
+    """
+    by_source: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for row in rows:
+        by_source[normalize_text(row.get("source_name", "unknown"))].append(row)
+
+    all_rows: list[dict[str, Any]] = []
+    pipeline_groups: dict[tuple[str, str], list[dict[str, Any]]] = defaultdict(list)
+
+    sources = sorted(by_source.keys())
+    total_sources = max(1, len(sources))
+    for src_idx, src in enumerate(sources, start=1):
+        log_progress("oracle_route_sources", src_idx, total_sources, f"source={src}")
+        sub_rows = by_source[src]
+        result = evaluate_rag_pipelines(sub_rows, retrievers=retrievers, generators=generators, top_k=top_k)
+        if result.get("warning"):
+            continue
+        sub_out = result.get("rows", [])
+        all_rows.extend(sub_out)
+        for item in sub_out:
+            key = (item.get("retriever", ""), item.get("generator", ""))
+            pipeline_groups[key].append(item)
+
+    summary_rows: list[dict[str, Any]] = []
+    for retriever, generator in sorted(pipeline_groups.keys()):
+        rs = pipeline_groups[(retriever, generator)]
+        if not rs:
+            continue
+        answerable = sum(1 for x in rs if normalize_text(x.get("gold_answer", "")))
+        denom_all = max(1, len(rs))
+        denom_gold = max(1, answerable)
+        total_em = sum(float(x.get("em", 0.0)) for x in rs)
+        total_f1 = sum(float(x.get("f1", 0.0)) for x in rs)
+        total_rel = sum(float(x.get("answer_relevance", 0.0)) for x in rs)
+        total_faith = sum(float(x.get("faithfulness", 0.0)) for x in rs)
+        total_cost = sum(float(x.get("proxy_token_cost", 0.0)) for x in rs)
+        summary_rows.append(
+            {
+                "retriever": retriever,
+                "generator": generator,
+                "query_count": len(rs),
+                "gold_answer_count": answerable,
+                "exact_match": round(total_em / denom_gold, 6),
+                "token_f1": round(total_f1 / denom_gold, 6),
+                "answer_relevance": round(total_rel / denom_all, 6),
+                "faithfulness": round(total_faith / denom_all, 6),
+                "mean_proxy_token_cost": round(total_cost / denom_all, 6),
+            }
+        )
+
+    return {"pipelines": summary_rows, "rows": all_rows, "row_count": len(all_rows)}
+
+
 def evaluate_adaptive_rag(
     rows: list[dict[str, Any]],
     top_k: int,
@@ -1692,10 +1754,15 @@ def run_e9(config: dict[str, Any], entries: list[dict[str, Any]], options: Runti
     )
     generators = list(settings.get("generators") or ["api_gen:GLM-4-FlashX", "api_gen:DeepSeek-V3.1", "api_gen:Kimi-K2.5"])
     top_k = int(settings.get("top_k", 5))
+    routing_mode = normalize_text(settings.get("routing_mode", "global")) or "global"
     rows = enrich_rows_with_keep_payload(load_selected_records(Path(config["input"]["selected_root"]), options))
-    print("[progress][E9] evaluating rag pipeline matrix", flush=True)
-    result = evaluate_rag_pipelines(rows, retrievers=retrievers, generators=generators, top_k=top_k)
-    payload = {"experiment": "E9", "rag_matrix_results": result}
+    if routing_mode == "oracle_source":
+        print("[progress][E9] evaluating rag pipeline matrix (oracle source routed)", flush=True)
+        result = evaluate_rag_pipelines_oracle_source(rows, retrievers=retrievers, generators=generators, top_k=top_k)
+    else:
+        print("[progress][E9] evaluating rag pipeline matrix", flush=True)
+        result = evaluate_rag_pipelines(rows, retrievers=retrievers, generators=generators, top_k=top_k)
+    payload = {"experiment": "E9", "routing_mode": routing_mode, "rag_matrix_results": result}
     write_json(options.output_dir / "summary.json", payload)
     if result.get("rows"):
         write_jsonl(options.output_dir / "rag_rows.jsonl", result["rows"])

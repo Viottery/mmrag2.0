@@ -2,7 +2,7 @@
 
 ## 1. 文档定位
 
-这份文档是 [DATASET_PAPER_EVALUATION_EXPERIMENT_DESIGN_V1.md](/home/cxu/mmrag2/docs/DATASET_PAPER_EVALUATION_EXPERIMENT_DESIGN_V1.md) 的“可执行细化版”，重点回答：
+这份文档是 [DATASET_PAPER_EVALUATION_EXPERIMENT_DESIGN_V1.md](DATASET_PAPER_EVALUATION_EXPERIMENT_DESIGN_V1.md) 的“可执行细化版”，重点回答：
 
 1. 每个实验具体怎么做（方法、模型、指标、算法思路）。
 2. 路由数据集上如何系统比较“现有评测方法/路由方法”。
