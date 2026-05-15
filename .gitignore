@@ -98,3 +98,6 @@ id_ed25519
 secrets.*
 credentials.*
 token.*
+
+# Local Hugging Face dataset upload staging area
+hf_dataset_upload/
