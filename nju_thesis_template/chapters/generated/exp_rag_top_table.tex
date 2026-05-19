@@ -4,17 +4,19 @@
   \caption{端到端RAG组合中 Token-F1 排名前六的结果}
   \label{tab:exp-rag-top}
   \small
-  \begin{tabular}{llrrr}
+  \begin{tabular}{llrrrrr}
     \toprule
-    检索器 & 生成器 & EM & Token-F1 & 答案命中率 \\
+    检索器 & 生成器 & EM & Token-F1 & 答案命中率 & 裁判均分 & 通过率(≥0.5) \\
     \midrule
-    E5向量检索 & Kimi-K2.5 & 0.236 & 0.372 & 0.270 \\
-    BGE稠密 & Kimi-K2.5 & 0.231 & 0.371 & 0.255 \\
-    Hybrid RRF+BGE & Kimi-K2.5 & 0.220 & 0.360 & 0.257 \\
-    Contriever & Kimi-K2.5 & 0.220 & 0.350 & 0.247 \\
-    BM25 & Kimi-K2.5 & 0.213 & 0.345 & 0.247 \\
-    BM25+BGE重排 & Kimi-K2.5 & 0.197 & 0.333 & 0.241 \\
-    标注文档条件 & Kimi-K2.5 & 0.281 & 0.431 & 0.312 \\
+    E5向量检索 & Kimi-K2.5 & 0.236 & 0.372 & 0.270 & 0.679 & 0.756 \\
+    BGE稠密 & Kimi-K2.5 & 0.231 & 0.371 & 0.255 & 0.682 & 0.745 \\
+    Hybrid RRF+BGE & Kimi-K2.5 & 0.220 & 0.360 & 0.257 & 0.668 & 0.743 \\
+    Contriever & Kimi-K2.5 & 0.220 & 0.350 & 0.247 & 0.636 & 0.693 \\
+    BM25 & Kimi-K2.5 & 0.213 & 0.345 & 0.247 & 0.648 & 0.719 \\
+    BM25+BGE重排 & Kimi-K2.5 & 0.197 & 0.333 & 0.241 & 0.664 & 0.753 \\
+    标注文档条件 & Kimi-K2.5 & 0.281 & 0.431 & 0.312 & 0.770 & 0.850 \\
+    \midrule
+    \multicolumn{7}{l}{\footnotesize 注：RAG 组合的裁判统计样本数为 381；标注文档条件的裁判统计基于可构造证据的子集（样本数为 333）。} \\
     \bottomrule
   \end{tabular}
 \end{table}

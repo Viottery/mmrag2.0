@@ -30,7 +30,7 @@
     % 中文关键词列表
     % 使用英文半角逗号(,)分隔
     %
-    keywords* = {Retrieval-Augmented Generation,Multimodal,Heterogeneous Data,Benchmark,Evaluation},
+    keywords* = {RAG,Multimodal,Heterogeneous Data,Benchmark,Evaluation},
     % 英文关键词
     % 使用英文半角逗号(,)分隔
     %
@@ -131,7 +131,7 @@
     % 默认为顺序编码制（numeric）
     % 可选著者-出版年制（author-year）
     %
-    resource = {njuthesis-sample.bib},
+    resource = {njuthesis-sample.dblp.bib},
     % 参考文献数据源
     % 需要带扩展名的完整文件名
     % 可使用逗号分隔多个文件

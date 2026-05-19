@@ -26,10 +26,10 @@
   {\setmainfont{Times New Roman}}
   {\setmainfont{Latin Modern Roman}}
 \IfFontExistsTF{SimSun}
-  {\setCJKmainfont[BoldFont=SimHei]{SimSun}}
+  {\setCJKmainfont[BoldFont=SimHei,BoldFeatures={AutoFakeBold=2.5}]{SimSun}}
   {\setCJKmainfont{FandolSong-Regular}}
 \IfFontExistsTF{SimHei}
-  {\setCJKsansfont{SimHei}}
+  {\setCJKsansfont[AutoFakeBold=2.5]{SimHei}}
   {\setCJKsansfont{FandolHei-Regular}}
 \IfFontExistsTF{SimSun}
   {\setCJKmonofont{SimSun}}
@@ -44,12 +44,12 @@
 \raggedbottom
 
 \begin{abstract}
-真实应用中的检索增强生成（RAG）系统需要在多领域、多结构与多模态文档间选择信息来源，使“数据源选择/路由”成为影响端到端质量的关键能力。本文面向该问题提出 mmRAG2.0 基准：在统一异构知识环境中显式刻画路由、检索与生成的耦合关系，并将内容边界作为保证路由标签可解释性的基本约束。在此基础上，本文给出覆盖路由、检索、生成与端到端 RAG 的评测设置，用于系统性分析跨领域与跨模态混合场景下的鲁棒性与误差传播。实验结果表明，异构混合会引入显著性能退化，路由错误是重要瓶颈；视觉输入对视觉问答具有正向增益，但多模态检索仍有提升空间。
+真实应用中的检索增强生成（RAG）系统需要在异构文档间选择信息来源，使数据集路由成为影响端到端质量的关键能力。本文面向该问题构建统一异构知识环境，将文本、表格、长文档与视觉问答等数据组织到同一评测框架中，显式刻画路由与后续问答链路的耦合关系，并将内容边界作为保证路由标签可解释性的基本约束。在此基础上，本文设计两阶段查询筛选流程，剔除路由不可分或脱离上下文即可回答的样本，并给出模块化与端到端评测设置，用于分析跨领域与跨模态混合场景下的鲁棒性与误差传播。实验结果表明，异构混合会引入显著性能退化，路由错误是端到端 RAG 的重要瓶颈；视觉输入对视觉问答具有正向增益，但多模态检索仍有提升空间。本文的工作为异构知识环境下 RAG 系统的路由评测、误差定位和基准复现提供了较为系统的实验依据。
 
 \end{abstract}
 
 \begin{abstract*}
-RAG systems deployed in practice must operate over heterogeneous documents spanning domains, structures, and modalities, where source selection (routing) becomes a key capability that governs end-to-end quality. This thesis introduces mmRAG2.0, a benchmark that builds a unified heterogeneous knowledge environment and makes the coupling between routing, retrieval, and generation explicit, with content boundaries serving as a prerequisite for interpretable routing labels. We further define an evaluation suite that covers routing, retrieval, generation, and end-to-end RAG to study robustness and error propagation under cross-domain and cross-modal mixtures. Experiments show that heterogeneous mixtures lead to clear degradation, routing errors are a major bottleneck, and while visual inputs improve visual question answering, multimodal retrieval remains an open challenge.
+RAG systems deployed in practice must operate over heterogeneous documents, where source selection (routing) becomes a key capability that governs end-to-end quality. This thesis builds a unified heterogeneous knowledge environment covering text, tables, long documents, and visual question answering, and analyzes how routing affects the downstream question-answering pipeline, with content boundaries serving as a prerequisite for interpretable routing labels. It further designs a two-stage query filtering procedure to remove samples that are not separable by routing or can be answered without document context. Based on this construction, this thesis defines modular and end-to-end evaluation settings to study robustness and error propagation under cross-domain and cross-modal mixtures. Experiments show that heterogeneous mixtures lead to clear degradation, routing errors are a major bottleneck for end-to-end RAG, and while visual inputs improve visual question answering, multimodal retrieval remains an open challenge. The resulting benchmark provides systematic evidence for routing evaluation, error analysis, and reproducible RAG assessment in heterogeneous knowledge environments.
 
 \end{abstract*}
 
@@ -68,8 +68,17 @@ RAG systems deployed in practice must operate over heterogeneous documents spann
 \printbibliography
 
 \begin{acknowledgement}
-感谢导师和课题组同学在选题、实验设计与工程实现中的指导与帮助。
-感谢南京大学开源社区提供的论文模板与技术支持。
+本科阶段的学习即将结束，回顾过去四年的学习、科研与生活经历，心中充满感激。
+
+衷心感谢程龚教授在本科阶段对我的指导与培养。从大创项目到后续课题研究与论文工作，老师始终给予我耐心指导与鼓励，使我受益匪浅。也感谢陈乔晟博士在科研过程中的帮助与支持，在论文阅读、实验设计和论文写作等方面给予了我许多细致指导。三年的课题组经历，让我逐渐学会如何开展科研工作。从大创到完成 mmRAG 相关工作并发表，这段经历对我而言意义深远。
+
+此外，我也想感谢一些特别的人和经历。感谢南京大学交响乐团的老师、同学与朋友们，让我的大学生活除了科研与学习之外，还拥有了音乐、舞台与许多难忘的回忆；感谢我的女朋友长久以来的陪伴、帮助与理解，在迷茫与压力之中始终给予我支持与鼓励。
+
+也感谢那些曾在平凡日子里给予我力量的人与故事。在追随真理的道路上，我逐渐学会保持思考、理性与清醒，也因此拥有了继续前行的勇气。那些与书页、风雪和漫长夜晚相伴的时光，也终将成为记忆中温柔而珍贵的一部分。
+
+最后，感谢我的家人一直以来的理解、支持与包容。在过去四年的学习与生活中，是你们给予了我始终坚定前行的底气，让我能够在迷茫与压力之中，依旧安心追寻自己热爱的方向。
+
+此外，感谢 njuthesis 提供的开源论文{\LaTeX}模板，在此向项目全体维护者表示感谢。
 \end{acknowledgement}
 
 \appendix

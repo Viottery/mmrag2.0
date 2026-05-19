@@ -23,29 +23,29 @@
   \caption{无检索上下文条件下的生成结果}
   \label{tab:exp-generator-results}
   \small
-  \begin{tabular}{lrrrrr}
+  \begin{tabular}{lrrrrrrr}
     \toprule
-    生成器 & 样本数 & EM & Token-F1 & 答案命中率 & 未命中率 \\
+    生成器 & 样本数 & EM & Token-F1 & 答案命中率 & 未命中率 & 裁判均分 & 通过率(≥0.5) \\
     \midrule
-    Kimi-K2.5 & 381 & 0.092 & 0.176 & 0.105 & 0.895 \\
-    DeepSeek-V3.1 & 381 & 0.108 & 0.152 & 0.113 & 0.887 \\
-    GLM-4-FlashX & 381 & 0.084 & 0.142 & 0.092 & 0.908 \\
+    Kimi-K2.5 & 381 & 0.092 & 0.176 & 0.105 & 0.895 & 0.439 & 0.504 \\
+    DeepSeek-V3.1 & 381 & 0.108 & 0.152 & 0.113 & 0.887 & 0.395 & 0.480 \\
+    GLM-4-FlashX & 381 & 0.084 & 0.142 & 0.092 & 0.908 & 0.330 & 0.388 \\
     \bottomrule
   \end{tabular}
 \end{table}
 
 \begin{table}[htbp]
   \centering
-  \caption{给定标注文档条件下的生成结果}
+  \caption{给定标注文档条件下的生成结果（裁判统计基于可构造证据的子集）}
   \label{tab:exp-oracle-results}
   \small
-  \begin{tabular}{lrrrrr}
+  \begin{tabular}{lrrrrrrr}
     \toprule
-    生成器 & 样本数 & EM & Token-F1 & 答案命中率 & 未命中率 \\
+    生成器 & 样本数 & EM & Token-F1 & 答案命中率 & 未命中率 & 裁判均分 & 通过率(≥0.5) \\
     \midrule
-    Kimi-K2.5 & 381 & 0.281 & 0.431 & 0.312 & 0.688 \\
-    DeepSeek-V3.1 & 381 & 0.192 & 0.302 & 0.213 & 0.787 \\
-    GLM-4-FlashX & 380 & 0.171 & 0.283 & 0.192 & 0.808 \\
+    Kimi-K2.5 & 381 & 0.281 & 0.431 & 0.312 & 0.688 & 0.770\footnote{裁判子集样本数为 333。} & 0.850 \\
+    DeepSeek-V3.1 & 381 & 0.192 & 0.302 & 0.213 & 0.787 & 0.649\footnote{裁判子集样本数为 317。} & 0.776 \\
+    GLM-4-FlashX & 380 & 0.171 & 0.283 & 0.192 & 0.808 & 0.611\footnote{裁判子集样本数为 310。} & 0.768 \\
     \bottomrule
   \end{tabular}
 \end{table}
