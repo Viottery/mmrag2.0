@@ -4,7 +4,7 @@
   \caption{视觉实验结果}
   \label{tab:exp-visual}
   \small
-  \begin{tabular}{llrl}
+  \begin{tabularx}{\textwidth}{@{}L{2.0cm}L{3.0cm}C{1.6cm}Y@{}}
     \toprule
     任务 & 方法 & 样本数 & 结果 \\
     \midrule
@@ -12,5 +12,5 @@
     视觉检索 & GLM-4V重排 & 537 & Hit@1=0.002 \\
     视觉检索 & CLIP相似度 & 537 & Hit@1=0.032, Hit@5=0.074 \\
     \bottomrule
-  \end{tabular}
+  \end{tabularx}
 \end{table}

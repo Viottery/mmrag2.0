@@ -11,7 +11,7 @@
 % info 类用于录入个人信息
 %   带*号的为对应英文字段
 \njusetup[info]{
-    title = {一种多模态异构数据RAG评测基准的设计与实现},
+    title = {一种多模态异构数据检索增强生成评测基准的设计与实现},
     % 中文题目
     % 直接填写标题就是自动换行
     % 可以使用换行控制符(\\)手动指定换行位置
@@ -137,19 +137,22 @@
     % 可使用逗号分隔多个文件
     % 此条等效于 \addbibresource 命令
     %
-    % option = {
-        % doi    = false,
-        % isbn   = false,
-        % url    = false,
-        % eprint = false,
-        % 关闭部分无用文献信息
+    option = {
+        doi         = false,
+        isbn        = false,
+        url         = false,
+        eprint      = false,
+        maxbibnames = 3,
+        minbibnames = 1,
+        giveninits  = true
+        % 关闭部分无用文献信息，并缩短作者显示
         %
         % refsection = chapter,
         % 将参考文献表置于每章后
         %
         % gbnamefmt = lowercase
         % 使用仅首字母大写的姓名
-    %   }
+      }
     % 额外的 biblatex 宏包选项
 }
 

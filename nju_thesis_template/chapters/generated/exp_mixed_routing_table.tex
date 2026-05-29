@@ -4,7 +4,7 @@
   \caption{跨领域与跨模态混合场景下的路由结果}
   \label{tab:exp-mixed-routing}
   \small
-  \begin{tabular}{lllrrr}
+  \begin{tabularx}{\textwidth}{@{}C{2.2cm}Y L{2.4cm}*{3}{Z}@{}}
     \toprule
     场景类型 & 场景 & 最优模型 & Acc & Macro-F1 & 领域Acc \\
     \midrule
@@ -16,5 +16,5 @@
     跨模态 & Mx2 表格-图表-文档 & TF-IDF+SVM & 0.881 & 0.846 & 0.914 \\
     跨模态 & Mx3 领域-模态混合 & TF-IDF+SVM & 0.881 & 0.846 & 0.914 \\
     \bottomrule
-  \end{tabular}
+  \end{tabularx}
 \end{table}

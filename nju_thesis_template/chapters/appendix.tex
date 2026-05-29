@@ -1,18 +1,20 @@
 \chapter{数据与实验补充材料}
 
-本附录补充正文未详细展开的数据范围、筛选判定、指标含义和错误类型划分。附录内容主要服务于论文评测设计的可读性，具体程序入口、运行环境和完整运行日志由配套材料保存。
+本附录补充正文未详细展开的数据集清单、实验配置、指标含义、补充实验结果和代表性错误案例。附录内容主要服务于论文评测设计的可读性，具体程序入口、运行环境和完整运行日志由配套材料保存。
 
-\section{数据集清单与统计补充}
-本文构建的异构文档环境覆盖 17 个数据集。不同数据集在内容范围和证据形式上存在差异，因而能够形成较为丰富的路由评测场景。表~\ref{tab:appendix-datasets} 给出数据集补充清单，其中“证据形态”描述路由评测中最主要的判别线索，实际数据仍可包含多种证据形式。
+\section{数据集清单}
+
+本文构建的异构文档环境覆盖 17 个数据集。不同数据集在内容范围和证据形式上存在差异，因而能够形成较为丰富的路由评测场景。表~\ref{tab:appendix-datasets} 给出完整数据集清单，其中“证据形态”描述路由评测中最主要的判别线索，实际数据仍可包含多种证据形式。
 
 \begin{table}[htbp]
   \centering
-  \caption{本文数据集补充清单}
+  \caption{本文使用的数据集清单}
   \label{tab:appendix-datasets}
-  \begin{tabular}{lll}
-    \hline
+  \small
+  \begin{tabularx}{\textwidth}{@{}L{5.1cm}L{2.8cm}Y@{}}
+    \toprule
     数据集标识 & 领域组别 & 主要证据形态 \\
-    \hline
+    \midrule
     \texttt{natural\_questions} & 开放域百科 & 文本 \\
     \texttt{wikitablequestions} & 开放域百科 & 表格 \\
     \texttt{bioasq} & 生物医学 & 文本 \\
@@ -30,93 +32,95 @@
     \texttt{mrag\_bench} & 多模态问答 & 文本与图像 \\
     \texttt{scigraphqa} & 科学视觉 & 科学图表 \\
     \texttt{spiqa} & 科学论文问答 & 论文图像与文本 \\
-    \hline
-  \end{tabular}
+    \bottomrule
+  \end{tabularx}
 \end{table}
 
-在样本筛选层面，第二阶段共覆盖候选查询 448,974 条，形成 12,010 个查询簇，并从中抽取 9,435 条代表性查询进行上下文独立性判定，累计得到 19,924 条判断记录。上述数字主要用于说明本文数据构建规模。正式实验仍应按照具体任务重新划分训练集、验证集和测试集，避免把构建阶段统计量直接等同于最终实验样本量。
+\section{完整实验配置}
 
-\section{查询筛选判定补充}
-
-本文的两阶段筛选分别控制路由可分性和上下文独立性。第一阶段以查询文本中的数据源线索为主要依据，将查询划分为保留、复核和剔除三类。第二阶段在第一阶段保留池上继续筛选，仅基于查询文本判断问题脱离原始材料后是否仍可理解。表~\ref{tab:appendix-filtering-decisions} 给出两阶段判定的补充说明。
+表~\ref{tab:appendix-exp-config} 汇总本文主要实验的配置。该表用于集中说明各实验使用的数据范围、模型或方法集合、关键参数与报告指标，正文第五章则侧重解释主要现象。
 
 \begin{table}[htbp]
   \centering
-  \caption{两阶段查询筛选判定说明}
-  \label{tab:appendix-filtering-decisions}
+  \caption{主要实验配置汇总}
+  \label{tab:appendix-exp-config}
   \small
-  \begin{tabular}{p{1.8cm}p{3.2cm}p{6.0cm}p{3.0cm}}
-    \hline
-    阶段 & 判定对象 & 主要依据 & 输出类别 \\
-    \hline
-    第一阶段 & 查询文本 & 领域线索、模态线索、相邻边界负向信号 & 保留、复核、剔除 \\
-    第二阶段 & 第一阶段保留查询 & 指代完整性、局部结构依赖、隐含主体依赖 & 通过、未通过 \\
-    \hline
-  \end{tabular}
-\end{table}
-
-第二阶段判定使用统一的提示模板。模板要求判定者只依据查询文本进行判断，判断问题本身在脱离原始文档、标题、答案和数据集身份后是否仍然成立。判定结果记录为结构化字段，包括判定结论、简要理由和上下文依赖类型。表~\ref{tab:appendix-filtering-parameters} 给出第二阶段的主要实现参数，表~\ref{tab:appendix-context-dependency-types} 给出本文使用的上下文依赖类型。
-
-提示模板由三部分组成：任务说明、判定标准和结构化输出要求。任务说明限定判定输入为查询文本；判定标准要求区分“需要检索才能回答”和“问题表述本身缺少必要对象”；结构化输出要求记录判定结论、简要理由和依赖类型。模板中包含通过和未通过两类示例，覆盖完整主体、局部指代、表格编号和隐含主体等情形。正文保留方法目标和关键参数，附录保留模板组成，以便读者理解判定结果的来源。
-
-\begin{table}[htbp]
-  \centering
-  \caption{第二阶段筛选的主要实现参数}
-  \label{tab:appendix-filtering-parameters}
-  \small
-  \begin{tabular}{p{3.2cm}p{10.5cm}}
-    \hline
-    项目 & 设置 \\
-    \hline
-    输入范围 & 第一阶段标记为保留的查询集合 \\
-    查询处理 & 对查询文本进行规范化和去重 \\
-    语义表示 & 使用 BGE-base 语义向量，批大小为 32，并进行向量归一化 \\
-    聚类设置 & 在每个数据集内部使用小批量 K 均值聚类，每个数据集最多形成 1000 个查询簇，随机种子为 42 \\
-    访问策略 & 按簇规模降序访问，每个簇最多检查 8 条代表查询，选取首个通过上下文独立性判定的样本 \\
-    判定设置 & 大语言模型温度为 0，输出包含判定结论、理由和依赖类型 \\
-    \hline
-  \end{tabular}
+  \begin{tabularx}{\textwidth}{@{}L{2.7cm}L{2.7cm}Y Y@{}}
+    \toprule
+    实验 & 数据范围 & 方法或模型 & 关键配置与指标 \\
+    \midrule
+    查询筛选影响 & \twoline{原始候选池}{两阶段筛选池} & TF-IDF+SVM 作为各范围最优监督路由器 & 固定划分协议；报告 Acc、Macro-F1、领域 Acc、组别 Acc \\
+    闭集路由 & 统一选集，路由划分为 1146/151/314 & TF-IDF+LR、TF-IDF+SVM、TF-IDF+NB、层次 TF-IDF、GLM-4-FlashX、DeepSeek-V3.1、Kimi-K2.5 & TF-IDF 使用 unigram/bigram，最大特征数 20,000；报告 Acc、Macro-F1、领域 Acc、组别 Acc、ECE、Brier \\
+    风险覆盖 & 闭集路由预测结果 & 以模型置信度为筛选信号 & 阈值 $\tau$ 控制自动处理样本；报告 Coverage 与 Risk \\
+    混合路由 & \twoline{跨领域、跨模态}{联合压力场景} & TF-IDF+SVM 等路由器，表中报告最优模型 & 比较不同混合场景下 Acc、Macro-F1 与领域 Acc \\
+    开放路由 & \twoline{16 个候选类别}{含已见与未见类} & 随机候选、朴素双编码器、类别画像消融、完整类别画像 & 候选集大小为 8；每类保留 8 条支持样例；报告 Acc、已见 Acc、未见 Acc、Hit@3、未见 Hit@3 \\
+    文本检索 & 文本 RAG 样本 381 条 & BM25、BGE、E5、Contriever、Hybrid RRF+BGE、BM25+BGE 重排 & 片段长度 500 词，重叠 30 词，召回 30 个片段；报告文档级命中率 \\
+    生成对照 & 文本 RAG 样本 381 条 & GLM-4-FlashX、DeepSeek-V3.1、Kimi-K2.5 & 无检索上下文与给定标注文档两种条件；报告 EM、Token-F1、答案命中率、未命中率、裁判均分和通过率 \\
+    端到端 RAG & 文本 RAG 样本 381 条 & 6 个检索器与 3 个生成器组合 & 片段级召回后按文档聚合，生成阶段考察 3 个和 5 个候选文档；正文报告输入 5 个候选文档的主要结果 \\
+    视觉实验 & 视觉子集 537 条 & GLM-4V-Flash、GLM-4V 重排、CLIP 相似度 & 视觉生成报告 EM 与 Token-F1；视觉检索报告 Hit@1 与 Hit@5 \\
+    错误分析 & TF-IDF+SVM 测试集错误样本 & 人工归类主要错误类型 & 统计模态冲突、跨领域语义混淆和其他错误，并结合代表性案例解释 \\
+    \bottomrule
+  \end{tabularx}
 \end{table}
 
 \begin{table}[htbp]
   \centering
-  \caption{上下文独立性判定中的主要依赖类型}
-  \label{tab:appendix-context-dependency-types}
+  \caption{实验数据范围与样本规模}
+  \label{tab:appendix-exp-scale}
   \small
-  \begin{tabular}{p{3.2cm}p{10.5cm}}
-    \hline
-    依赖类型 & 含义说明 \\
-    \hline
-    指代依赖 & 查询包含“它”“该公司”“上述方法”等缺少明确对象的表达 \\
-    文档局部依赖 & 查询依赖原始文档中的章节、标题、编号或前文说明 \\
-    表格或图表元素依赖 & 查询依赖特定表项、图项、坐标、曲线或页面位置 \\
-    隐含主体依赖 & 查询默认读者已经知道讨论对象或研究对象 \\
-    特定实体缺失 & 查询需要原始材料补充公司、样本、方法或数据集名称 \\
-    无明显依赖 & 查询脱离原始材料后仍可独立理解 \\
-    \hline
-  \end{tabular}
+  \begin{tabularx}{\textwidth}{@{}L{3.0cm}L{2.8cm}Y@{}}
+    \toprule
+    项目 & 数值 & 说明 \\
+    \midrule
+    统一选集 & 1,611 & 用于路由、检索、生成等实验的基础样本池 \\
+    可追溯率 & 1.000 & 样本来源和记录编号可回溯 \\
+    文档可用率 & 0.317 & 存在可直接使用文档内容的样本比例 \\
+    路由划分 & 1146/151/314 & 训练集、验证集、测试集 \\
+    文本 RAG 样本 & 381 & 用于检索、生成和端到端 RAG 实验 \\
+    视觉子集 & 537 & 用于视觉生成与视觉检索实验 \\
+    开放路由划分 & \shortstack{4066/724\\2609/1897} & 训练集、验证集、已见测试集和未见测试集 \\
+    \bottomrule
+  \end{tabularx}
 \end{table}
 
 \section{指标补充说明}
 路由评测中的宏平均 F1 值用于缓解类别规模不平衡带来的影响。其基本做法是先分别计算每个类别的 F1 值，再对所有类别取平均。若某一模型主要依赖大规模类别取得较高总体准确率，但在小规模类别上表现波动，宏平均 F1 值通常会更敏感地反映这一问题。
 
-校准指标用于描述模型置信度与真实正确率之间的关系。期望校准误差（Expected Calibration Error，简称ECE）将样本按置信度区间分组，比较每个区间内平均置信度和实际正确率的差异。布赖尔分数（Brier score）则直接衡量预测概率分布与真实标签之间的距离。两类指标侧重点不同，前者更直观地反映置信度分组偏差，后者更适合比较概率输出的整体质量。
+校准指标用于描述模型置信度与真实正确率之间的关系。ECE 将样本按置信度区间分组，比较每个区间内平均置信度和实际正确率的差异。布赖尔分数（Brier score）则直接衡量预测概率分布与真实标签之间的距离。两类指标侧重点不同，前者更直观地反映置信度分组偏差，后者更适合比较概率输出的整体质量。
 
-检索评测中，平均倒数排名（Mean Reciprocal Rank，简称MRR）关注第一个相关证据出现的位置，归一化折损累计增益（Normalized Discounted Cumulative Gain，简称NDCG）则允许不同相关性等级共同参与排序评价。对于证据粒度较粗或存在标注缺口的数据集，这些指标的解释需要结合样本证据结构，弱匹配结果更适合作为辅助分析信号。
+检索评测中，MRR 关注第一个相关证据出现的位置，nDCG 则允许不同相关性等级共同参与排序评价。对于证据粒度较粗或存在标注缺口的数据集，这些指标的解释需要结合样本证据结构，弱匹配结果更适合作为辅助分析信号。
 
-\section{补充实验结果摘要}
+\section{完整实验结果汇总}
 
-正文第六章报告了主要实验结果。本节补充若干汇总表，用于集中呈现模块化与视觉实验中的代表性结果。表~\ref{tab:appendix-routing-supplement} 给出主要路由模型的结果摘要。
+正文第五章报告了主要实验结果。本节以表格形式集中呈现各实验的完整或代表性数值，便于读者查阅不同设置下的指标差异。表~\ref{tab:appendix-filter-effect} 给出查询筛选前后的路由结果比较。
+
+\begin{table}[htbp]
+  \centering
+  \caption{查询筛选前后的路由结果比较}
+  \label{tab:appendix-filter-effect}
+  \small
+  \begin{tabularx}{\textwidth}{@{}L{3.0cm}L{2.5cm}C{1.3cm}*{4}{>{\centering\arraybackslash}X}@{}}
+    \toprule
+    数据范围 & 最优模型 & 测试数 & Acc & Macro-F1 & 领域 Acc & 组别 Acc \\
+    \midrule
+    原始候选池 & TF-IDF+SVM & 333 & 0.748 & 0.747 & 0.841 & 0.841 \\
+    第一阶段保留池 & TF-IDF+SVM & 335 & 0.869 & 0.863 & 0.958 & 0.937 \\
+    第二阶段选集 & TF-IDF+SVM & 314 & 0.892 & 0.872 & 0.952 & 0.936 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+表~\ref{tab:appendix-routing-supplement} 给出主要路由模型的完整结果摘要。
 
 \begin{table}[htbp]
   \centering
   \caption{路由模型补充结果摘要}
   \label{tab:appendix-routing-supplement}
   \small
-  \begin{tabular}{lrrrr}
-    \hline
-    方法 & 准确率 & 宏平均 F1 & 领域准确率 & 组别准确率 \\
-    \hline
+  \begin{tabularx}{\textwidth}{@{}L{3.5cm}*{4}{Z}@{}}
+    \toprule
+    方法 & 准确率 & \thead{宏平均\\F1} & \thead{领域\\准确率} & \thead{组别\\准确率} \\
+    \midrule
     TF-IDF+SVM & 0.892 & 0.872 & 0.952 & 0.936 \\
     TF-IDF+逻辑回归 & 0.854 & 0.834 & 0.930 & 0.911 \\
     层次 TF-IDF & 0.850 & 0.826 & 0.927 & 0.911 \\
@@ -124,96 +128,174 @@
     Kimi-K2.5 & 0.459 & 0.400 & 0.701 & 0.729 \\
     DeepSeek-V3.1 & 0.398 & 0.332 & 0.561 & 0.611 \\
     GLM-4-FlashX & 0.226 & 0.143 & 0.420 & 0.570 \\
-    \hline
-  \end{tabular}
+    \bottomrule
+  \end{tabularx}
 \end{table}
 
-表~\ref{tab:appendix-open-routing-supplement} 补充开放路由实验中的代表性结果。该实验在推理阶段给定候选类别集合，并考察训练阶段未出现类别的识别能力。
+表~\ref{tab:appendix-mixed-routing-supplement} 汇总跨领域与跨模态混合场景下的路由结果。
 
 \begin{table}[htbp]
   \centering
-  \caption{开放路由补充结果摘要}
+  \caption{跨领域与跨模态混合场景路由结果}
+  \label{tab:appendix-mixed-routing-supplement}
+  \small
+  \begin{tabularx}{\textwidth}{@{}C{2.2cm}Y L{2.4cm}*{3}{Z}@{}}
+    \toprule
+    场景类型 & 场景 & 最优模型 & Acc & Macro-F1 & 领域 Acc \\
+    \midrule
+    跨领域 & D1 领域内基准 & TF-IDF+SVM & 0.892 & 0.872 & 0.952 \\
+    跨领域 & D2 轻量跨组 & TF-IDF+SVM & 0.874 & 0.817 & 0.883 \\
+    跨领域 & D3 跨组 & TF-IDF+SVM & 0.874 & 0.817 & 0.883 \\
+    跨领域 & D4 困难跨组 & TF-IDF+SVM & 0.874 & 0.817 & 0.883 \\
+    跨模态 & Mx1 文本-表格 & TF-IDF+SVM & 0.892 & 0.872 & 0.952 \\
+    跨模态 & Mx2 表格-图表-文档 & TF-IDF+SVM & 0.881 & 0.846 & 0.914 \\
+    跨模态 & Mx3 领域-模态混合 & TF-IDF+SVM & 0.881 & 0.846 & 0.914 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+表~\ref{tab:appendix-open-routing-supplement} 补充开放路由主切分上的完整消融结果。该实验在推理阶段给定候选类别集合，并考察训练阶段未出现类别的识别能力。
+
+\begin{table}[htbp]
+  \centering
+  \caption{开放路由主切分结果摘要}
   \label{tab:appendix-open-routing-supplement}
   \small
-  \begin{tabular}{lrrrrr}
-    \hline
-    方法或切分 & 准确率 & 已见准确率 & 未见准确率 & Hit@3 & 未见 Hit@3 \\
-    \hline
+  \begin{tabularx}{\textwidth}{@{}L{3.4cm}*{5}{Z}@{}}
+    \toprule
+    方法或切分 & 准确率 & \thead{已见\\准确率} & \thead{未见\\准确率} & Hit@3 & \thead{未见\\Hit@3} \\
+    \midrule
     随机候选 & 0.125 & 0.125 & 0.124 & 0.369 & 0.364 \\
     朴素双编码器 & 0.345 & 0.533 & 0.089 & -- & -- \\
+    仅元数据画像 & 0.225 & 0.254 & 0.185 & 0.586 & 0.688 \\
     去除路由提示词 & 0.233 & 0.257 & 0.199 & 0.629 & 0.773 \\
+    去除支持样例 & 0.238 & 0.222 & 0.259 & 0.571 & 0.665 \\
     完整类别画像 & 0.323 & 0.207 & 0.484 & 0.581 & 0.674 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+表~\ref{tab:appendix-open-routing-splits} 展示完整类别画像在不同开放切分上的结果。
+
+\begin{table}[htbp]
+  \centering
+  \caption{完整类别画像在不同开放切分上的结果}
+  \label{tab:appendix-open-routing-splits}
+  \small
+  \begin{tabularx}{\textwidth}{@{}L{4.0cm}*{5}{Z}@{}}
+    \toprule
+    切分 & Acc & \thead{已见\\准确率} & \thead{未见\\准确率} & Hit@3 & \thead{未见\\Hit@3} \\
+    \midrule
+    主切分 & 0.323 & 0.207 & 0.484 & 0.581 & 0.674 \\
     完整画像替代切分一 & 0.306 & 0.427 & 0.142 & 0.756 & 0.930 \\
     完整画像替代切分二 & 0.207 & 0.233 & 0.186 & 0.366 & 0.234 \\
-    \hline
-  \end{tabular}
+    \bottomrule
+  \end{tabularx}
 \end{table}
 
-表~\ref{tab:appendix-retrieval-generation-supplement} 汇总检索与生成实验中的代表性结果。检索结果采用文档级命中率；生成结果分别列出无检索上下文与给定标注文档两种条件下的最佳词级 F1 值。
+表~\ref{tab:appendix-retriever-supplement} 汇总文本 RAG 检索器的文档命中结果。
 
 \begin{table}[htbp]
   \centering
-  \caption{检索与生成补充结果摘要}
-  \label{tab:appendix-retrieval-generation-supplement}
+  \caption{文本 RAG 检索器的文档命中结果}
+  \label{tab:appendix-retriever-supplement}
   \small
-  \begin{tabular}{p{2.5cm}p{4.2cm}p{6.4cm}}
-    \hline
-    任务 & 方法或条件 & 代表性结果 \\
-    \hline
-    文档检索 & E5 向量检索 & 文档命中率 0.934 \\
-    文档检索 & 混合融合检索 & 文档命中率 0.927 \\
-    文档检索 & BGE 稠密检索 & 文档命中率 0.919 \\
-    无检索生成 & Kimi-K2.5 & 词级 F1 为 0.176 \\
-    给定标注文档生成 & Kimi-K2.5 & 词级 F1 为 0.431 \\
-    视觉生成 & GLM-4V-Flash & 精确匹配 0.438，词级 F1 为 0.558 \\
-    视觉检索 & CLIP 相似度 & Hit@1 为 0.032，Hit@5 为 0.074 \\
-    \hline
-  \end{tabular}
+  \begin{tabularx}{0.72\textwidth}{@{}Y C{1.8cm}C{2.2cm}@{}}
+    \toprule
+    检索器 & 样本数 & 文档命中率 \\
+    \midrule
+    E5 向量检索 & 381 & 0.934 \\
+    Hybrid RRF+BGE & 381 & 0.927 \\
+    BGE 稠密 & 381 & 0.919 \\
+    Contriever & 381 & 0.832 \\
+    BM25 & 381 & 0.756 \\
+    BM25+BGE 重排 & 381 & 0.743 \\
+    \bottomrule
+  \end{tabularx}
 \end{table}
 
-\section{错误类型划分}
-为便于解释路由实验结果，本文将主要错误类型划分为表~\ref{tab:appendix-error-types} 所示的六类。该划分允许一个错误同时具有近邻数据集混淆和上下文依赖残留等特征。
+表~\ref{tab:appendix-generation-supplement} 汇总无检索上下文与给定标注文档两种条件下的生成结果。
 
 \begin{table}[htbp]
   \centering
-  \caption{路由评测中的主要错误类型}
-  \label{tab:appendix-error-types}
-  \begin{tabular}{ll}
-    \hline
-    错误类型 & 含义说明 \\
-    \hline
-    近邻数据集混淆 & 预测结果落在语义或任务形式接近的数据集上 \\
-    跨领域误路由 & 查询被分配到明显不同的专业领域 \\
-    跨模态误路由 & 文本、表格、图表或文档图像之间发生误判 \\
-    上下文依赖残留 & 查询脱离原始文档后仍包含指代不明或证据缺失问题 \\
-    标签边界争议 & 样本本身可被多个数据源合理解释 \\
-    证据粒度不一致 & 查询需要的证据粒度与目标数据集标注粒度不匹配 \\
-    \hline
-  \end{tabular}
+  \caption{生成对照实验结果}
+  \label{tab:appendix-generation-supplement}
+  \small
+  \setlength{\tabcolsep}{3.2pt}
+  \begin{tabularx}{\textwidth}{@{}L{2.1cm}L{2.6cm}C{1.0cm}*{6}{Z}@{}}
+    \toprule
+    条件 & 生成器 & 样本数 & EM & Token-F1 & \thead{答案\\命中率} & 未命中率 & 裁判均分 & \thead{通过率\\(≥0.5)} \\
+    \midrule
+    \twoline{无检索}{上下文} & Kimi-K2.5 & 381 & 0.092 & 0.176 & 0.105 & 0.895 & 0.439 & 0.504 \\
+    \twoline{无检索}{上下文} & DeepSeek-V3.1 & 381 & 0.108 & 0.152 & 0.113 & 0.887 & 0.395 & 0.480 \\
+    \twoline{无检索}{上下文} & GLM-4-FlashX & 381 & 0.084 & 0.142 & 0.092 & 0.908 & 0.330 & 0.388 \\
+    \twoline{给定}{标注文档} & Kimi-K2.5 & 381 & 0.281 & 0.431 & 0.312 & 0.688 & 0.770 & 0.850 \\
+    \twoline{给定}{标注文档} & DeepSeek-V3.1 & 381 & 0.192 & 0.302 & 0.213 & 0.787 & 0.649 & 0.776 \\
+    \twoline{给定}{标注文档} & GLM-4-FlashX & 380 & 0.171 & 0.283 & 0.192 & 0.808 & 0.611 & 0.768 \\
+    \bottomrule
+  \end{tabularx}
 \end{table}
 
-错误分析应结合错误类型、混淆矩阵、风险覆盖率曲线以及人工复核结果，观察错误是否集中在少数相邻数据集或少数依赖类型上。若错误高度集中，说明评测集可能暴露出明确的边界问题；若错误分散，则需要进一步区分模型能力不足和样本噪声之间的关系。
+表~\ref{tab:appendix-rag-top-supplement} 汇总端到端 RAG 组合中 Token-F1 排名前六的结果。
+
+\begin{table}[htbp]
+  \centering
+  \caption{端到端 RAG 组合结果摘要}
+  \label{tab:appendix-rag-top-supplement}
+  \small
+  \begin{tabularx}{\textwidth}{@{}L{2.7cm}L{2.1cm}*{5}{>{\centering\arraybackslash}X}@{}}
+    \toprule
+    检索器 & 生成器 & EM & Token-F1 & \thead{答案\\命中率} & \thead{裁判\\均分} & \thead{通过率\\(≥0.5)} \\
+    \midrule
+    E5 向量检索 & Kimi-K2.5 & 0.236 & 0.372 & 0.270 & 0.679 & 0.756 \\
+    BGE 稠密 & Kimi-K2.5 & 0.231 & 0.371 & 0.255 & 0.682 & 0.745 \\
+    Hybrid RRF+BGE & Kimi-K2.5 & 0.220 & 0.360 & 0.257 & 0.668 & 0.743 \\
+    Contriever & Kimi-K2.5 & 0.220 & 0.350 & 0.247 & 0.636 & 0.693 \\
+    BM25 & Kimi-K2.5 & 0.213 & 0.345 & 0.247 & 0.648 & 0.719 \\
+    BM25+BGE 重排 & Kimi-K2.5 & 0.197 & 0.333 & 0.241 & 0.664 & 0.753 \\
+    标注文档条件 & Kimi-K2.5 & 0.281 & 0.431 & 0.312 & 0.770 & 0.850 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+表~\ref{tab:appendix-visual-supplement} 汇总视觉生成与视觉检索实验结果。
+
+\begin{table}[htbp]
+  \centering
+  \caption{视觉实验结果}
+  \label{tab:appendix-visual-supplement}
+  \small
+  \begin{tabularx}{\textwidth}{@{}L{2.0cm}L{3.0cm}C{1.6cm}Y@{}}
+    \toprule
+    任务 & 方法 & 样本数 & 结果 \\
+    \midrule
+    视觉生成 & GLM-4V-Flash & 537 & EM=0.438, Token-F1=0.558 \\
+    视觉检索 & GLM-4V 重排 & 537 & Hit@1=0.002 \\
+    视觉检索 & CLIP 相似度 & 537 & Hit@1=0.032, Hit@5=0.074 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
 
 \section{代表性错误案例}
 
-表~\ref{tab:appendix-error-examples} 给出若干代表性错误案例，用于说明第六章错误类型划分的含义。为避免附录过长，表中仅保留错误类别、简化查询描述和解释要点。
+表~\ref{tab:appendix-error-examples} 给出若干代表性错误案例，用于说明第五章错误类型划分的含义。为避免附录过长，表中仅保留错误类别、简化查询描述和解释要点。
 
 \begin{table}[htbp]
   \centering
   \caption{路由错误代表性案例}
   \label{tab:appendix-error-examples}
   \small
-  \begin{tabular}{p{2.8cm}p{4.2cm}p{6.8cm}}
-    \hline
+  \begin{tabularx}{\textwidth}{@{}L{2.8cm}L{4.0cm}Y@{}}
+    \toprule
     错误类型 & 简化查询描述 & 解释要点 \\
-    \hline
+    \midrule
     跨模态误路由 & 金融报告中的图表数值比较 & 同时包含金融语义和图表证据需求，易被路由到普通金融文本 \\
     跨模态误路由 & 图表中最高或最低项目识别 & 表格操作词和图表证据需求相近，容易混淆表格问答与图表问答 \\
     近邻数据集混淆 & 科学论文实验结果或消融问题 & 科学领域语义稳定，但科学问答、论文图表和主张核验边界接近 \\
     上下文依赖残留 & “该方法”“上述结果”类查询 & 查询缺少独立主体，需要原始文档补足讨论对象 \\
     标签边界争议 & 同时涉及领域实体和证据形态的查询 & 查询可由领域语义或模态需求两种线索解释 \\
-    \hline
-  \end{tabular}
+    \bottomrule
+  \end{tabularx}
 \end{table}
 
 % \section{附录小结}

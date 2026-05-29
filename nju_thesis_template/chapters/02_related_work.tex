@@ -4,7 +4,7 @@
 
 \section{RAG 评测的发展脉络}
 
-检索增强生成（Retrieval-Augmented Generation，简称RAG）将外部检索与生成模型结合起来，用于缓解模型参数知识有限、事实更新困难和答案缺少依据等问题。Lewis 等提出的 RAG 框架通过神经检索器获取相关文档，再由生成模型基于文档生成答案\parencite{lewis2020rag}。REALM 将检索机制引入语言模型预训练过程，说明外部知识访问还可以发生在预训练阶段\parencite{guu2020realm}。稠密段落检索（Dense Passage Retrieval，简称DPR）使用双塔结构学习问题和段落表示，为开放域问答中的稠密检索提供了重要基础\parencite{karpukhin2020dpr}。融合解码器（Fusion-in-Decoder，简称FiD）则将多个检索文档分别编码后交给生成模型处理，在知识密集型问答中表现出较强能力\parencite{izacard2021fid}。Self-RAG 进一步把是否检索、如何生成和如何自我批评放入同一框架，反映出 RAG 系统正在从固定流水线转向更自适应的组织方式\parencite{asai2024selfrag}。
+RAG 将外部检索与生成模型结合起来，用于缓解模型参数知识有限、事实更新困难和答案缺少依据等问题。Lewis 等提出的 RAG 框架通过神经检索器获取相关文档，再由生成模型基于文档生成答案\parencite{lewis2020rag}。REALM 将检索机制引入语言模型预训练过程，说明外部知识访问还可以发生在预训练阶段\parencite{guu2020realm}。稠密段落检索（Dense Passage Retrieval，简称DPR）使用双塔结构学习问题和段落表示，为开放域问答中的稠密检索提供了重要基础\parencite{karpukhin2020dpr}。融合解码器（Fusion-in-Decoder，简称FiD）则将多个检索文档分别编码后交给生成模型处理，在知识密集型问答中表现出较强能力\parencite{izacard2021fid}。Self-RAG 进一步把是否检索、如何生成和如何自我批评放入同一框架，反映出 RAG 系统正在从固定流水线转向更自适应的组织方式\parencite{asai2024selfrag}。
 
 从基准演化的角度看，较早一批 RAG 评测主要围绕开放域文本问答和信息检索展开。自然问题（Natural Questions）提供了真实搜索场景中的开放域问答数据\parencite{kwiatkowski2019natural}。信息检索基准（Benchmarking Information Retrieval，简称BEIR）汇集多种信息检索任务，用统一协议比较不同检索模型的零样本能力\parencite{thakur2021beir}。知识密集型语言任务（Knowledge Intensive Language Tasks，简称KILT）将多个知识密集型任务统一到可追溯的维基百科语料上，强调系统输出与证据来源之间的联系\parencite{petroni2021kilt}。此后，RGB、RAGAS、ARES 和 RAGTruth 等工作分别从端到端 RAG 表现、自动化评价、组件级评估和幻觉标注等角度扩展了评测维度\parencite{chen2023rgb,es2023ragas,saadfalcon2024ares,niu2024ragtruth}。这类工作所回答的核心问题是：在给定语料库和目标任务较明确的条件下，系统能否召回支持答案的证据，并基于证据生成正确回答。
 

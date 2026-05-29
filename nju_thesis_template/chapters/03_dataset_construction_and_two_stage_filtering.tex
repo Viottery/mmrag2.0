@@ -14,18 +14,19 @@
   \centering
   \caption{本文评测环境中的主要数据类型}
   \label{tab:dataset-overview}
-  \begin{tabular}{lll}
-    \hline
+  \small
+  \begin{tabularx}{\textwidth}{@{}L{2.3cm}L{4.5cm}Y@{}}
+    \toprule
     类型 & 代表数据集 & 主要角色 \\
-    \hline
+    \midrule
     开放域文本 & \texttt{natural\_questions} & 普通文本知识问答 \\
     开放域表格 & \texttt{wikitablequestions} & 表格定位、计数与比较 \\
-    科学与生医 & \texttt{bioasq}, \texttt{scifact}, \texttt{scidqa} & 学术语义与证据型问答 \\
+    科学与生医 & \shortstack[l]{\texttt{bioasq}, \texttt{scifact}\\ \texttt{scidqa}} & 学术语义与证据型问答 \\
     法律 & \texttt{barexam\_qa}, \texttt{housing\_qa} & 法律概念、程序与案例语境 \\
     金融 & \texttt{omnieval}, \texttt{finragbench\_v} & 金融文本与图表证据 \\
-    图表与文档图像 & \texttt{chartqa}, \texttt{docvqa}, \texttt{spiqa} & 视觉或版面相关证据 \\
-    \hline
-  \end{tabular}
+    图表与文档图像 & \shortstack[l]{\texttt{chartqa}, \texttt{docvqa}\\ \texttt{spiqa}} & 视觉或版面相关证据 \\
+    \bottomrule
+  \end{tabularx}
 \end{table}
 
 这些数据来源覆盖了开放域问答、表格问答、生物医学问答、科学证据核验、金融数值推理以及图表和文档视觉问答等已有研究方向\parencite{kwiatkowski2019natural,pasupat2015compositional,tsatsaronis2015bioasq,wadden2020scifact,chen2021finqa,zhu2021tatqa,masry2022chartqa,mathew2021docvqa}。本文将这些数据集组织为不同数据源角色的代表，使其在评测中呈现可区分的内容边界。这样处理会增加构建成本，但有助于在后续实验中分析路由错误究竟发生在领域边界还是证据形式边界。
@@ -57,18 +58,18 @@
   \caption{内容边界确定流程}
   \label{tab:boundary-construction-procedure}
   \small
-  \begin{tabular}{p{2.0cm}p{4.1cm}p{7.2cm}}
-    \hline
+  \begin{tabularx}{\textwidth}{@{}L{2.0cm}L{4.0cm}Y@{}}
+    \toprule
     步骤 & 操作内容 & 形成的依据 \\
-    \hline
+    \midrule
     字段盘点 & 整理查询、答案、文档、表格、图像和元数据字段 & 明确哪些信息可用于描述数据集功能角色 \\
     文本清理 & 统一空白、大小写、标点和明显异常字符 & 减少格式噪声对词频与聚类的影响 \\
     语义观察 & 统计高频词、主题词、任务词和噪声词 & 获得数据集的主题分布和常见问法 \\
     样本抽查 & 按主题桶、长度桶和语义簇抽取代表样本 & 覆盖中心样本、边缘样本和疑似重叠样本 \\
     边界归纳 & 结合样本阅读、语义聚类和相邻数据集比较 & 形成核心边界、灰区边界和剔除线索 \\
     规则落地 & 将边界说明转化为查询筛选的正向与负向信号 & 支持第一阶段保留、复核和剔除判定 \\
-    \hline
-  \end{tabular}
+    \bottomrule
+  \end{tabularx}
 \end{table}
 
 每个数据集的边界说明保留四类信息。第一类是数据集角色，包括所属领域、主要证据形式和典型任务；第二类是核心边界特征，包括专业术语、模态词和证据定位方式；第三类是相邻数据集关系，用于记录容易混淆的数据源及其差异；第四类是灰区与噪声线索，用于说明哪些查询需要复核或剔除。通过上述记录，内容边界可以从概念描述进入后续筛选规则和错误分析。
@@ -82,6 +83,63 @@
 第二，查询应具备上下文独立性。所谓上下文独立性，是指查询脱离原始文档、页面或表格之后，问题本身仍然能被理解。该条件检验的是问题表述的完整性——至于回答所需的外部证据，仍交由后续检索过程提供。上下文依赖问题最典型的表现是指代对象缺失，像”该表””上述方法””图中第一项”这类表达。它们在原始数据集里可能是完全合理的问题，但一旦放到仅查询路由评测中，输入的自足性和标签解释的稳定性都会打折扣。
 
 基于这两个条件，查询筛选被拆成两个阶段：第一阶段处理路由可分性，第二阶段处理上下文独立性。拆开的好处是能够区分两类不同的失效原因——“路由线索不足”和”查询脱离上下文后无法独立成立”。
+
+图\ref{fig:query-filtering-flow} 给出了两阶段筛选的整体流程。第一阶段以原始查询和数据集边界说明为输入，输出保留、复核和剔除三类结果；其中保留样本进入第二阶段。第二阶段只使用查询文本本身，通过规范化、去重、聚类和上下文独立性判定，产出最终可进入路由评测的代表查询。这样设计使筛选过程的每一步都保留明确的输入、输出和失败原因。
+
+\begin{figure}[htbp]
+  \centering
+  \resizebox{\textwidth}{!}{%
+  \begin{tikzpicture}[
+    node distance=1.0cm,
+    box/.style={draw, rounded corners, align=center, minimum height=1.0cm, text width=3.2cm},
+    smallbox/.style={draw, rounded corners, align=center, minimum height=0.85cm, text width=2.8cm},
+    arrow/.style={->, thick}
+  ]
+    \node[box] (raw) at (0,0) {原始查询集合\\原始数据集记录};
+    \node[box] (boundary) at (4.2,1.35) {内容边界说明\\正向与负向信号};
+    \node[box] (stageone) at (4.2,0) {第一阶段\\路由可分性筛选};
+    \node[smallbox] (keep) at (8.2,1.45) {保留\\进入第二阶段};
+    \node[smallbox] (review) at (8.2,0) {复核\\边界调整参考};
+    \node[smallbox] (dropone) at (8.2,-1.45) {剔除\\不进入候选池};
+    \node[box] (cluster) at (12.1,1.45) {规范化与去重\\按数据集聚类};
+    \node[box] (stagetwo) at (16.0,1.45) {第二阶段\\上下文独立性判定};
+    \node[smallbox] (selected) at (20.0,2.25) {通过\\代表查询选集};
+    \node[smallbox] (droptwo) at (20.0,0.65) {未通过\\记录依赖类型};
+
+    \draw[arrow] (raw) -- (stageone);
+    \draw[arrow] (boundary) -- (stageone);
+    \draw[arrow] (stageone) -- (keep);
+    \draw[arrow] (stageone) -- (review);
+    \draw[arrow] (stageone) -- (dropone);
+    \draw[arrow] (keep) -- (cluster);
+    \draw[arrow] (cluster) -- (stagetwo);
+    \draw[arrow] (stagetwo) -- (selected);
+    \draw[arrow] (stagetwo) -- (droptwo);
+  \end{tikzpicture}%
+  }
+  \caption{两阶段查询筛选流程}
+  \label{fig:query-filtering-flow}
+\end{figure}
+
+表\ref{tab:query-filtering-examples} 用若干简化查询示例说明两阶段筛选的判定差异。第一阶段主要判断查询是否提供足够的数据源线索；第二阶段则进一步判断查询脱离原始文档、表格或图像后是否仍然自足。
+
+\begin{table}[htbp]
+  \centering
+  \caption{查询筛选判定示例}
+  \label{tab:query-filtering-examples}
+  \small
+  \begin{tabularx}{\textwidth}{@{}C{2.0cm}Y C{1.7cm}Y@{}}
+    \toprule
+    阶段 & 查询示例 & 判定 & 说明 \\
+    \midrule
+    第一阶段 & 某疾病的常用治疗方案有哪些？ & 保留 & 含有明确生物医学语义，目标数据源线索较强 \\
+    第一阶段 & 这个项目的结果是什么？ & 剔除 & 缺少领域、模态和证据形态线索，难以解释路由标签 \\
+    第一阶段 & 图中最高的柱形对应哪个类别？ & 保留 & 含有图表证据线索，适合作为视觉或图表类候选 \\
+    第二阶段 & 2022 年该公司的净利润是多少？ & 未通过 & “该公司”缺少独立主体，需要原始文档补足对象 \\
+    第二阶段 & 美国最高法院在 Miranda v. Arizona 案中确立了什么原则？ & 通过 & 查询对象完整，仍需检索证据，但问题本身可以独立理解 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
 
 \section{第一阶段：路由可分性筛选}
 
@@ -98,15 +156,15 @@
   \caption{第一阶段筛选的判定类别}
   \label{tab:stage1-decision-rule}
   \small
-  \begin{tabular}{p{2.2cm}p{5.0cm}p{6.2cm}}
-    \hline
+  \begin{tabularx}{\textwidth}{@{}C{2.1cm}Y Y@{}}
+    \toprule
     判定类别 & 主要条件 & 后续处理 \\
-    \hline
+    \midrule
     保留 & 查询命中足够的数据源信号，且负向混淆较弱 & 进入第二阶段上下文独立性筛选 \\
     复核 & 查询与目标数据集有关，但归属线索或相邻边界关系仍需人工确认 & 作为边界调整和误差分析参考 \\
     剔除 & 查询缺少路由线索，或强烈指向其他数据源、其他模态或依赖原始材料补足判断 & 排除在正式路由候选池之外 \\
-    \hline
-  \end{tabular}
+    \bottomrule
+  \end{tabularx}
 \end{table}
 
 第一阶段输出保留样本索引、复核样本索引、剔除样本索引和对应判定理由。判定理由包括命中的正向信号、命中的负向信号、信号角色和综合得分。上述记录用于复核边界规则，也用于解释某一数据集保留比例偏高或偏低的原因。
@@ -125,6 +183,48 @@
 
 第二阶段的判定结果以簇为单位存盘。每个簇会记录代表查询、候选查询数量、判定尝试次数、最终入选查询及依赖类型；每次模型判定则记录查询文本、判定结论、简要理由和置信信息。对于未入选的样本，这些记录可以用于回溯失败原因；对于入选样本，记录则说明了它在同簇查询中的代表性来源。通过这一设计，最终评测集中任何一条查询，都能从选集向上追溯到原始候选池和聚类过程。
 
+表\ref{tab:filtering-parameters} 给出第二阶段筛选的主要实现参数。提示模板由任务说明、判定标准和结构化输出要求组成：任务说明限定判定输入为查询文本；判定标准要求区分“需要检索才能回答”和“问题表述本身缺少必要对象”；结构化输出要求记录判定结论、简要理由和依赖类型。模板中包含通过和未通过两类示例，覆盖完整主体、局部指代、表格编号和隐含主体等情形。
+
+\begin{table}[htbp]
+  \centering
+  \caption{第二阶段筛选的主要实现参数}
+  \label{tab:filtering-parameters}
+  \small
+  \begin{tabularx}{\textwidth}{@{}L{3.5cm}Y@{}}
+    \toprule
+    项目 & 设置 \\
+    \midrule
+    输入范围 & 第一阶段标记为保留的查询集合 \\
+    查询处理 & 对查询文本进行规范化和去重 \\
+    语义表示 & 使用 BGE-base 语义向量，批大小为 32，并进行向量归一化 \\
+    聚类设置 & 在每个数据集内部使用小批量 K 均值聚类，每个数据集最多形成 1000 个查询簇，随机种子为 42 \\
+    访问策略 & 按簇规模降序访问，每个簇最多检查 8 条代表查询，选取首个通过上下文独立性判定的样本 \\
+    判定设置 & 大语言模型温度为 0，输出包含判定结论、理由和依赖类型 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+表\ref{tab:context-dependency-types} 列出上下文独立性判定中的主要依赖类型。这些类型既用于解释第二阶段筛选的剔除原因，也为后续错误分析提供可回溯线索。
+
+\begin{table}[htbp]
+  \centering
+  \caption{上下文独立性判定中的主要依赖类型}
+  \label{tab:context-dependency-types}
+  \small
+  \begin{tabularx}{\textwidth}{@{}L{3.5cm}Y@{}}
+    \toprule
+    依赖类型 & 含义说明 \\
+    \midrule
+    指代依赖 & 查询包含“它”“该公司”“上述方法”等缺少明确对象的表达 \\
+    文档局部依赖 & 查询依赖原始文档中的章节、标题、编号或前文说明 \\
+    \twoline{表格或图表}{元素依赖} & 查询依赖特定表项、图项、坐标、曲线或页面位置 \\
+    隐含主体依赖 & 查询默认读者已经知道讨论对象或研究对象 \\
+    特定实体缺失 & 查询需要原始材料补充公司、样本、方法或数据集名称 \\
+    无明显依赖 & 查询脱离原始材料后仍可独立理解 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
 \section{构建结果统计}
 
 筛选比例在本文中用于描述数据构建过程的规模统计和适配性，不作为原始数据集质量评价。第一阶段保留池用于形成具有较明确路由指向的候选查询；第二阶段在候选池上继续进行上下文独立性筛选。在完整运行中，第二阶段共处理候选查询 448,974 条，形成 12,010 个查询簇，并得到 9,435 条上下文独立的代表查询。该结果说明两阶段筛选已经形成可用于后续评测抽样的查询资源池。
@@ -136,18 +236,18 @@
   \caption{最终评测选集的领域与证据形态分布}
   \label{tab:final-selected-overview}
   \small
-  \begin{tabular}{lrrrr}
-    \hline
-    领域 & 文本与文献证据 & 表格与结构化证据 & 图表与文档图像证据 & 合计 \\
-    \hline
+  \begin{tabularx}{\textwidth}{@{}L{2.2cm}*{4}{>{\centering\arraybackslash}X}@{}}
+    \toprule
+    领域 & \thead{文本与\\文献证据} & \thead{表格与\\结构化证据} & \thead{图表与\\文档图像证据} & 合计 \\
+    \midrule
     开放域 & 100（1） & 100（1） & 211（3） & 411 \\
     科学与生医 & 400（4） & 100（1） & 200（2） & 700 \\
     法律 & 300（3） & 0（0） & 0（0） & 300 \\
     金融 & 100（1） & 0（0） & 100（1） & 200 \\
-    \hline
+    \midrule
     合计 & 900（9） & 200（2） & 511（6） & 1,611（17） \\
-    \hline
-  \end{tabular}
+    \bottomrule
+  \end{tabularx}
 \end{table}
 
 该选集同时保留总体指标和分组指标。总体指标用于观察系统在完整异构环境中的平均表现，分组指标用于减少类别数量和样本规模差异带来的解释偏差。由于该选集采用面向评测的均衡抽样方式，相关结论的适用范围限定在本文的路由评测设置内。

@@ -4,9 +4,9 @@
   \caption{开放路由主切分上的类别画像消融结果}
   \label{tab:exp-open-router-profile}
   \small
-  \begin{tabular}{lrrrrr}
+  \begin{tabularx}{\textwidth}{@{}L{3.4cm}*{5}{Z}@{}}
     \toprule
-    方法 & Acc & 已见Acc & 未见Acc & Hit@3 & 未见Hit@3 \\
+    方法 & Acc & \thead{已见\\Acc} & \thead{未见\\Acc} & Hit@3 & \thead{未见\\Hit@3} \\
     \midrule
     随机候选 & 0.125 & 0.125 & 0.124 & 0.369 & 0.364 \\
     朴素双编码器 & 0.345 & 0.533 & 0.089 & -- & -- \\
@@ -15,7 +15,7 @@
     去除支持样例 & 0.238 & 0.222 & 0.259 & 0.571 & 0.665 \\
     完整类别画像 & 0.323 & 0.207 & 0.484 & 0.581 & 0.674 \\
     \bottomrule
-  \end{tabular}
+  \end{tabularx}
 \end{table}
 
 \begin{table}[htbp]
@@ -23,13 +23,13 @@
   \caption{完整类别画像在不同开放切分上的结果}
   \label{tab:exp-open-router-split}
   \small
-  \begin{tabular}{lrrrrr}
+  \begin{tabularx}{\textwidth}{@{}L{3.4cm}*{5}{Z}@{}}
     \toprule
-    切分 & Acc & 已见Acc & 未见Acc & Hit@3 & 未见Hit@3 \\
+    切分 & Acc & \thead{已见\\Acc} & \thead{未见\\Acc} & Hit@3 & \thead{未见\\Hit@3} \\
     \midrule
     主切分 & 0.323 & 0.207 & 0.484 & 0.581 & 0.674 \\
     替代切分一 & 0.306 & 0.427 & 0.142 & 0.756 & 0.930 \\
     替代切分二 & 0.207 & 0.233 & 0.186 & 0.366 & 0.234 \\
     \bottomrule
-  \end{tabular}
+  \end{tabularx}
 \end{table}

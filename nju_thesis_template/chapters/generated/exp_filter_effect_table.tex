@@ -4,7 +4,7 @@
   \caption{查询筛选前后的路由结果比较}
   \label{tab:exp-filter-effect}
   \small
-  \begin{tabular}{llrrrrr}
+  \begin{tabularx}{\textwidth}{@{}L{3.2cm}L{2.5cm}C{1.3cm}*{4}{Z}@{}}
     \toprule
     数据范围 & 最优模型 & 测试数 & Acc & Macro-F1 & 领域Acc & 组别Acc \\
     \midrule
@@ -12,5 +12,5 @@
     第一阶段保留池 & TF-IDF+SVM & 335 & 0.869 & 0.863 & 0.958 & 0.937 \\
     第二阶段选集 & TF-IDF+SVM & 314 & 0.892 & 0.872 & 0.952 & 0.936 \\
     \bottomrule
-  \end{tabular}
+  \end{tabularx}
 \end{table}
