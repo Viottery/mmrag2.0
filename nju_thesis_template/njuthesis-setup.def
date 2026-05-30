@@ -11,7 +11,7 @@
 % info 类用于录入个人信息
 %   带*号的为对应英文字段
 \njusetup[info]{
-    title = {一种多模态异构数据检索增强生成评测基准的设计与实现},
+    title = {一种多模态数据检索增强生成评测基准的设计与实现},
     % 中文题目
     % 直接填写标题就是自动换行
     % 可以使用换行控制符(\\)手动指定换行位置
@@ -26,11 +26,11 @@
     % 作者英文姓名
     % 一般使用拼音
     %
-    keywords = {检索增强生成,多模态,异构数据,评测基准,RAG},
+    keywords = {检索增强生成,多模态,评测基准,RAG},
     % 中文关键词列表
     % 使用英文半角逗号(,)分隔
     %
-    keywords* = {RAG,Multimodal,Heterogeneous Data,Benchmark,Evaluation},
+    keywords* = {RAG,Multimodal,Benchmark,Evaluation},
     % 英文关键词
     % 使用英文半角逗号(,)分隔
     %

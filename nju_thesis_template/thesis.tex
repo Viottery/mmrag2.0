@@ -56,12 +56,12 @@
 \raggedbottom
 
 \begin{abstract}
-检索增强生成（RAG）系统部署到实际场景时，往往需要跨多个异构文档源获取信息。此时，查询应当发往哪个数据集——即数据集路由——对端到端质量有关键影响。本文围绕这一问题，构建了一个统一的异构知识评测环境。该环境将文本、表格、长文档以及视觉问答等不同形态的数据统一纳入同一框架，显式地刻画了路由与下游问答链路之间的耦合。同时，以内容边界作为前提，确保路由标签具备可解释性。在数据组织的基础上，本文设计了两阶段查询筛选流程：第一阶段剔除路由特征不明显的样本，第二阶段过滤脱离原始上下文后即失去独立性的问题。基于筛选后的评测集，本文分别设置了模块化和端到端两类评测方案，考察跨领域、跨模态混合条件下的鲁棒性与误差传播行为。实验结果显示，异构混合会带来明显的性能下降；路由错误构成了端到端 RAG 系统的重要瓶颈；视觉输入能有效提升视觉问答表现，但多模态检索环节仍有较大改进余地。整体上，本文为异构知识场景下的 RAG 路由评测、误差定位和基准复现提供了相对系统的实验基础。
+检索增强生成（RAG）系统部署到实际场景时，往往需要跨多个数据源获取信息。此时，查询应当发往哪个数据集——即数据集路由——对端到端质量有关键影响。本文围绕这一问题，构建了一个统一的多模态文档评测环境。该环境将文本、表格、长文档以及视觉问答等不同形态的数据统一纳入同一框架，显式地刻画了路由与下游问答链路之间的耦合。同时，以内容边界作为前提，确保路由标签具备可解释性。在数据组织的基础上，本文设计了两阶段查询筛选流程：第一阶段剔除路由特征不明显的样本，第二阶段过滤脱离原始上下文后即失去独立性的问题。基于筛选后的评测集，本文分别设置了模块化和端到端两类评测方案，考察跨领域、跨模态混合条件下的鲁棒性与误差传播行为。实验结果显示，跨领域与跨模态混合会带来明显的性能下降；路由错误构成了端到端 RAG 系统的重要瓶颈；视觉输入能有效提升视觉问答表现，但多模态检索环节仍有较大改进余地。整体上，本文为多模态文档场景下的 RAG 路由评测、误差定位和基准复现提供了相对系统的实验基础。
 
 \end{abstract}
 
 \begin{abstract*}
-In real-world deployments, Retrieval-Augmented Generation (RAG) systems must select among heterogeneous document sources — making dataset routing a decisive factor for end-to-end quality. This thesis constructs a unified heterogeneous knowledge environment that spans text, tables, long documents, and visual question answering. Within this framework, the coupling between routing decisions and downstream QA performance is made explicit, and content boundaries are enforced as a prerequisite for interpretable routing labels. A two-stage query filtering pipeline is introduced: the first stage discards samples lacking clear routing signals, and the second removes queries that become underspecified once divorced from their original document context. Modular and end-to-end evaluation protocols are then defined to assess robustness and error propagation under cross-domain and cross-modal mixture conditions. Experimental results reveal three main findings: heterogeneous mixtures cause significant performance degradation; routing errors represent a critical bottleneck in end-to-end RAG; and while visual inputs consistently boost VQA accuracy, multimodal retrieval still falls short. Collectively, this work supplies systematic experimental evidence for routing evaluation, error attribution, and benchmark reproducibility in heterogeneous knowledge settings.
+In real-world deployments, Retrieval-Augmented Generation (RAG) systems must select among multiple data sources, making dataset routing a decisive factor for end-to-end quality. This thesis constructs a unified multimodal document evaluation environment spanning text, tables, long documents, and visual question answering. Within this framework, the coupling between routing decisions and downstream QA performance is made explicit, and content boundaries are enforced as a prerequisite for interpretable routing labels. A two-stage query filtering pipeline is introduced: the first stage discards samples lacking clear routing signals, and the second removes queries that become underspecified once divorced from their original document context. Modular and end-to-end evaluation protocols are then defined to assess robustness and error propagation under cross-domain and cross-modal mixture conditions. Experimental results reveal three main findings: cross-domain and cross-modal mixtures cause significant performance degradation; routing errors represent a critical bottleneck in end-to-end RAG; and while visual inputs consistently boost VQA accuracy, multimodal retrieval still falls short. Collectively, this work supplies systematic experimental evidence for routing evaluation, error attribution, and benchmark reproducibility in multimodal document settings.
 
 \end{abstract*}
 
@@ -81,15 +81,21 @@ In real-world deployments, Retrieval-Augmented Generation (RAG) systems must sel
 \begin{acknowledgement}
 本科阶段的学习即将结束，回顾过去四年的学习、科研与生活经历，心中充满感激。
 
-衷心感谢程龚教授在本科阶段对我的指导与培养。从大创项目到后续课题研究与论文工作，老师始终给予我耐心指导与鼓励，使我受益匪浅。也感谢陈乔晟博士在科研过程中的帮助与支持，在论文阅读、实验设计和论文写作等方面给予了我许多细致指导。三年的课题组经历，让我逐渐学会如何开展科研工作。从大创到完成 mmRAG 相关工作并发表，这段经历对我而言意义深远。
+首先，衷心感谢程龚教授在本科阶段对我的悉心指导与培养。从大创项目到后续课题研究与论文工作，老师始终给予我耐心细致的指导，使我逐渐明确研究方向，并在知识体系构建和科研能力培养等方面获益良多。与此同时，也感谢陈乔晟博士在科研过程中的帮助与支持，在论文阅读、研究方法、实验设计以及论文写作等方面给予了许多细致指导。
 
-此外，我也想感谢一些特别的人和经历。感谢南京大学交响乐团的老师、指挥与朋友们，让我四年的大学生活能够继续有音乐相伴，能够有一段段难忘的集体回忆。；感谢我的女朋友长久以来的陪伴、帮助与理解，在迷茫与压力之中始终给予我支持与鼓励。
+三年在Websoft课题组的经历，让我逐渐学会如何开展科研工作。从参与大创项目，到完成 mmRAG 相关研究并发表成果，再到最终独立完成本科毕业论文，这段经历对我而言意义深远，也成为本科阶段最为珍贵的成长历程之一。
+
+此外，我也想感谢一些特别的人和经历。感谢南京大学交响乐团的老师、指挥以及所有朋友们，让音乐始终陪伴着我的大学时光，也让我收获了一段段难忘而珍贵的集体记忆。感谢身边的朋友们，有幸在人生不同阶段与你们相遇，相知同行，共同经历成长，也共同分享欢乐与感动。
+
+感谢我的女朋友长久以来的陪伴、理解与支持。在迷茫与压力之中，你始终给予我鼓励与力量。四年间跨越三百公里的距离，每一次重逢与告别都历历在目，共同构成了属于我们的独特回忆。
 
 也感谢那些曾在平凡日子里给予我力量的人与故事。在追随真理的道路上，我逐渐学会保持思考、理性与清醒，也因此拥有了继续前行的勇气。那些与书页、风雪和漫长夜晚相伴的时光，也终将成为记忆中温柔而珍贵的一部分。
 
-最后，感谢我的家人一直以来的理解、支持与包容。在过去四年的学习与生活中，是你们给予了我始终坚定前行的底气，让我能够在迷茫与压力之中，依旧安心追寻自己热爱的方向。
+最后，感谢我的家人一直以来的理解、支持与包容。在过去四年的学习与生活中，正是你们给予我坚定前行的底气，让我能够在迷茫与压力之中，依然安心追寻自己热爱的方向。
 
-此外，感谢 njuthesis 提供的开源论文{\LaTeX}模板，在此向项目全体维护者表示感谢。
+此外，感谢 njuthesis 提供的开源论文{\LaTeX}模板，在此向项目全体维护者致以诚挚谢意。
+
+
 \end{acknowledgement}
 
 \appendix
