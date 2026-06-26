@@ -788,6 +788,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     p.add_argument("--out", default=None, help="Write markdown report to this path")
     p.add_argument("--write-fixed-bib", default=None, help="Write a DBLP-synced .bib to this path (keeps cite keys; leaves not_found untouched)")
     p.add_argument("--limit", type=int, default=0, help="Only check first N entries (0 = all)")
+    p.add_argument("--keys", default=None, help="Only check these cite keys (comma-separated)")
     p.add_argument("--sleep", type=float, default=0.2, help="Sleep seconds between DBLP requests")
     args = p.parse_args(argv)
 
@@ -803,6 +804,10 @@ def main(argv: Optional[List[str]] = None) -> int:
     except BibTeXParseError as e:
         print(f"BibTeX parse error: {e}", file=sys.stderr)
         return 2
+
+    if args.keys:
+        wanted = {k.strip() for k in args.keys.split(",") if k.strip()}
+        entries = [e for e in entries if e.key in wanted]
 
     if args.limit and args.limit > 0:
         entries = entries[: args.limit]

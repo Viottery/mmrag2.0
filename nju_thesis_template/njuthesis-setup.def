@@ -46,7 +46,7 @@
     department* = {Kuang Yaming Honors School},
     % 院系
     %
-    major = {理科强化班（计算机科学）},
+    major = {计算机科学与技术},
     major* = {Science Intensive Program (Computer Science)},
     % 专业
     %
@@ -63,7 +63,7 @@
     % 第二导师全称
     % 如果确实没有第二导师，不填写即可
     %
-    % submit-date = {2022-05-20},
+    submit-date = {2026-06-04},
     % 提交日期
     % 格式为 yyyy-mm-dd
     % 不填就是编译当天日期
