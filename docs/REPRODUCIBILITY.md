@@ -1,15 +1,21 @@
 # Reproducibility Guide
 
-This document explains how to reproduce the current mmRAG2 local artifact from the repository scripts. It is written for paper reviewers, future maintainers, and anyone trying to regenerate the main tables from a clean checkout plus permitted upstream data access.
+This guide explains how to rebuild the current mmRAG2 artifact from a clean checkout plus permitted upstream data access. It is written for reviewers and future maintainers who want clear commands rather than a chronological engineering log.
 
-## 1. Environment
+## Before you start
 
-The repository is developed with Python 3.10+ style code. Use a fresh virtual environment or a project-specific conda environment; the commands below avoid relying on author-specific paths.
+You need:
 
-Recommended setup:
+1. Python 3.10+.
+2. Disk space for selected datasets and generated outputs.
+3. Permission to access any gated or manual datasets you plan to use.
+4. Optional OpenAI-compatible API credentials for LLM filtering, generation, and judging.
+
+Large raw data and generated outputs are not versioned in git.
+
+## 1. Environment setup
 
 ```bash
-cd mmrag2
 python3 -m venv .venv
 . .venv/bin/activate
 python3 -m pip install --upgrade pip
@@ -17,7 +23,7 @@ python3 -m pip install -e .
 python3 -m pip install -r requirements.txt
 ```
 
-Alternative conda setup:
+Conda alternative:
 
 ```bash
 conda env create -f environment.yml
@@ -26,21 +32,17 @@ python3 -m pip install -e .
 python3 -m pip install -r requirements.txt
 ```
 
-If a script is run without editable installation, use `PYTHONPATH=src`:
+If you do not install the package, prefix script commands with `PYTHONPATH=src`.
 
-```bash
-PYTHONPATH=src python3 scripts/run_query_context_independence_filter.py --help
-```
+## 2. API configuration
 
-## 2. Secrets and API Configuration
-
-API-backed runs read `.env` from the repository root. Start from the template:
+Copy the template and fill in your own OpenAI-compatible endpoint settings:
 
 ```bash
 cp .env.example .env
 ```
 
-Required for LLM generation, judging, and context-independence filtering:
+Typical required variables are:
 
 ```text
 OPENAI_API_KEY=...
@@ -48,13 +50,11 @@ OPENAI_BASE_URL=...
 OPENAI_MODEL=...
 ```
 
-The code uses OpenAI-compatible chat endpoints. Do not commit `.env`; it is ignored by `.gitignore`.
+Do not commit `.env`.
 
-## 3. Data Registry and Local Access
+## 3. Dataset registry and local audit
 
-The dataset registry is `configs/datasets.yaml`. It currently registers 24 candidate datasets across wiki/open-domain, science, finance, legal, and PDF/multimodal groups.
-
-Basic checks:
+The dataset registry is `configs/datasets.yaml`. Use the CLI to inspect and audit local availability:
 
 ```bash
 python3 scripts/mmrag_data.py doctor
@@ -63,36 +63,36 @@ python3 scripts/mmrag_data.py status
 python3 scripts/mmrag_data.py audit
 ```
 
-Preview one dataset:
+Preview examples:
 
 ```bash
 python3 scripts/mmrag_data.py preview chartqa --limit 1
 python3 scripts/mmrag_data.py manifest natural_questions --artifact qa
 ```
 
-Download public datasets when needed:
+Download public non-gated/non-manual datasets when needed:
 
 ```bash
 python3 scripts/mmrag_data.py download --all --allow-remote-code --skip-gated --skip-manual
 ```
 
-Important data-use note: raw datasets inherit upstream licenses and access restrictions. Gated or manual datasets should be obtained only through permitted channels.
+Respect all upstream licenses and access controls.
 
-## 4. Boundary Specs and Query Selection
+## 4. Boundary specs and query selection
 
-Versioned boundary and query-routing specs live under:
+Versioned boundary specs live in:
 
 ```text
 data/processed/boundaries/
 ```
 
-The formal stage-2 output used by the current paper experiments is:
+The audited formal stage-2 output used by current paper experiments is:
 
 ```text
 outputs/query_context_independent_filtering_formal_complete_current/
 ```
 
-Local audit summary for this output:
+Snapshot:
 
 | Metric | Value |
 |---|---:|
@@ -102,7 +102,7 @@ Local audit summary for this output:
 | Selected queries | 9,435 |
 | LLM judgments | 19,924 |
 
-To rerun or smoke-test stage-2 context-independence filtering:
+Smoke-test stage-2 preparation without API calls:
 
 ```bash
 PYTHONPATH=src python3 scripts/run_query_context_independence_filter.py \
@@ -111,39 +111,39 @@ PYTHONPATH=src python3 scripts/run_query_context_independence_filter.py \
   --limit-per-dataset 100
 ```
 
-For a real API-backed run, remove `--prepare-only` and ensure `.env` is configured.
+For a real run, remove `--prepare-only` and configure `.env`.
 
-## 5. Paper Evaluation V1
+## 5. Paper evaluation V1
 
-The V1 paper suite is organized under `experiments/paper_eval_v1/`.
+The main V1 suite lives under `experiments/paper_eval_v1/`.
 
-Smoke test all core experiments:
+Run the lightweight smoke test:
 
 ```bash
 sh scripts/paper_eval_v1/smoke_test_all.sh
 ```
 
-Preflight check:
+Run preflight checks:
 
 ```bash
 sh scripts/paper_eval_v1/preflight_check.sh
 ```
 
-Full run with the paper seeds:
+Run the full suite with paper seeds:
 
 ```bash
 SEEDS="42 43 44" SAMPLE_PER_SOURCE=250 MAX_SOURCES=0 \
   sh scripts/paper_eval_v1/run_full_all.sh outputs/paper_eval_v1_full
 ```
 
-Single-seed quick run:
+Run a smaller debug suite:
 
 ```bash
 SEEDS="42" SAMPLE_PER_SOURCE=80 MAX_SOURCES=6 \
   sh scripts/paper_eval_v1/run_full_all.sh outputs/paper_eval_v1_debug
 ```
 
-Expected output layout:
+Expected outputs follow this pattern:
 
 ```text
 outputs/paper_eval_v1_full/seed_42/E0_data_audit/summary.json
@@ -152,19 +152,15 @@ outputs/paper_eval_v1_full/seed_42/E1_stage1_routing_effectiveness/summary.json
 outputs/paper_eval_v1_full/seed_42/E12_error_analysis/summary.json
 ```
 
-The current synthesis document is `docs/PAPER_EVAL_RESULTS_SYNTHESIS_2026-05-13.md`.
+## 6. Open-world routing
 
-## 6. Open-World Routing
-
-Open-world routing experiments evaluate candidate-conditioned routing where some inference candidates may be unseen during training.
-
-Run E17-E20:
+Open-world routing evaluates candidate-conditioned source selection with unseen or growing label spaces.
 
 ```bash
 sh scripts/paper_eval_v1/run_open_world_all.sh
 ```
 
-Train/evaluate the BGE-small open-router variants:
+BGE-small open-router variants:
 
 ```bash
 sh experiments/open_router_bge_small/run_v2.sh
@@ -173,26 +169,16 @@ sh experiments/open_router_bge_small/run_v2_split_alt1.sh
 sh experiments/open_router_bge_small/run_v2_split_alt2.sh
 ```
 
-Primary output files:
+Primary outputs include:
 
 ```text
 outputs/paper_eval_open/
-outputs/open_router/bge_small_biencoder_eval/summary.json
-outputs/open_router/bge_small_biencoder_v2_eval/summary.json
-outputs/open_router/open_router_v2_summary_table.json
+outputs/open_router/
 ```
 
-See `docs/OPEN_WORLD_ROUTING_EXPERIMENTS_2026-05-13.md` for protocol and result interpretation.
+## 7. RAG V2 text-only runs
 
-## 7. RAG V2 Text-Only Evaluation
-
-RAG V2 excludes visual sources and evaluates direct answering, oracle-document answering, and chunk-retrieval RAG. The configuration is:
-
-```text
-experiments/paper_eval_v2_rag/config.yaml
-```
-
-Shard commands:
+RAG V2 uses stricter text-only retrieval and generation shards.
 
 ```bash
 SAMPLE_PER_SOURCE=80 MAX_SOURCES=6 sh scripts/paper_eval_v2/run_rag_v2_shard_1.sh
@@ -201,59 +187,25 @@ SAMPLE_PER_SOURCE=80 MAX_SOURCES=6 sh scripts/paper_eval_v2/run_rag_v2_shard_3.s
 SAMPLE_PER_SOURCE=80 MAX_SOURCES=6 sh scripts/paper_eval_v2/run_rag_v2_shard_4.sh
 ```
 
-Shard mapping:
+See `PAPER_EVAL_RAG_V2_EXECUTION_GUIDE.md` for shard details and judging workflow.
 
-| Shard | Modes | Retrievers |
-|---|---|---|
-| `shard1` | `rag` | `bm25`, `dense_bge_base` |
-| `shard2` | `rag` | `dense_e5_base`, `dense_contriever` |
-| `shard3` | `rag` | `hybrid_rrf_bge`, `bm25_rerank_bge` |
-| `shard4_baselines` | `direct`, `oracle` | none |
+## 8. Result synthesis
 
-Expected outputs:
+After rerunning experiments, compare or update:
 
-```text
-outputs/paper_eval_v2_rag/seed_42/shard1/results/summary.json
-outputs/paper_eval_v2_rag/seed_42/shard2/results/summary.json
-outputs/paper_eval_v2_rag/seed_42/shard3/results/summary.json
-outputs/paper_eval_v2_rag/seed_42/shard4_baselines/results/summary.json
-```
+- `PAPER_EVAL_RESULTS_SYNTHESIS_2026-05-13.md`
+- `OPEN_WORLD_ROUTING_EXPERIMENTS_2026-05-13.md`
+- `PAPER_EVAL_RAG_V2_EXECUTION_GUIDE.md`
+- any small summary JSON files selected for release
 
-See `docs/PAPER_EVAL_RAG_V2_EXECUTION_GUIDE.md` for the detailed RAG V2 protocol.
+If prompts, APIs, model versions, filters, or datasets change, treat old numeric results as historical rather than final.
 
-## 8. LLM-as-Judge
+## 9. Release hygiene checklist
 
-V1 incremental judge script:
+Before publishing:
 
-```bash
-PYTHONPATH=src python3 scripts/paper_eval_v1/run_llm_judge_incremental.py --help
-```
-
-V2 judge scripts:
-
-```bash
-sh scripts/paper_eval_v2/run_llm_judge_v2_deepseek.sh
-sh scripts/paper_eval_v2/run_llm_judge_v2_glm.sh
-sh scripts/paper_eval_v2/run_llm_judge_v2_kimi.sh
-```
-
-Judge outputs are written under the corresponding `outputs/` experiment roots. The current V1 synthesis includes only completed judge branches.
-
-## 9. Generated Paper/Thesis Assets
-
-Experiment-derived LaTeX assets are generated by:
-
-```bash
-PYTHONPATH=src python3 scripts/paper_eval_v1/generate_thesis_experiment_assets.py
-PYTHONPATH=src python3 scripts/paper_eval_v1/materialize_visual_assets.py
-```
-
-Generated thesis files live under `nju_thesis_template/`. The thesis directory is useful for local writing but should be reviewed carefully before a public artifact release because it includes generated binaries and institution-specific template files.
-
-## 10. Known Caveats
-
-1. API model names and hosted model behavior may change over time; rerun final tables before publication.
-2. `outputs/` is generated and ignored by git, so a clean checkout will not contain local summaries unless they are separately packaged.
-3. Some datasets are gated, restricted, or manual placeholders; public releases must not redistribute them without permission.
-4. V1 E7 retrieval can appear artificially high because of the current self-document pairing setup; interpret it as a controlled diagnostic rather than a solved retrieval result.
-5. RAG V2 currently reports seed-42 shard outputs in the local audit; multi-seed aggregation should be rerun before final publication claims.
+1. Confirm there is no `.env`, token, private key, gated raw data, checkpoint, or private log in git.
+2. Confirm the repository-level license.
+3. Add final citation metadata.
+4. Publish only redistributable data summaries or scripts.
+5. Document the exact model endpoints and dates used for final LLM-backed runs.

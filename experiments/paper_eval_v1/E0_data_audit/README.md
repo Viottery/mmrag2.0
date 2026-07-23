@@ -1,15 +1,29 @@
-# E0_data_audit
+# E0 Data Audit
 
-目标：数据资产与可复现性审计
+## Purpose
 
-## 运行（默认小规模 dry-run）
+Checks whether selected benchmark records are traceable, readable, and usable as evidence.
+
+## Files
+
+| File | Role |
+|---|---|
+| `config.yaml` | Experiment configuration and defaults. |
+| `run.sh` | Convenience launcher for this experiment. |
+| `README.md` | This short user-facing guide. |
+
+## Run
+
+From the repository root:
 
 ```bash
-./run.sh
+sh experiments/paper_eval_v1/E0_data_audit/run.sh
 ```
 
-## 直接命令
+Or call the shared runner directly:
 
 ```bash
 python scripts/paper_eval_v1/run_experiment.py --config experiments/paper_eval_v1/E0_data_audit/config.yaml --dry-run --sample-per-source 80 --max-sources 6
 ```
+
+For full-suite commands, see `experiments/paper_eval_v1/README.md` and `docs/REPRODUCIBILITY.md`.

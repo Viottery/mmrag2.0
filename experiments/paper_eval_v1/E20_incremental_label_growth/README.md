@@ -1,9 +1,29 @@
-# E20_incremental_label_growth
+# E20 Incremental Label Growth
 
-开放式路由实验（candidate-conditioned, train-unseen classes allowed in inference candidates）。
+## Purpose
 
-运行：
+Measures how routing changes as the candidate label set grows.
+
+## Files
+
+| File | Role |
+|---|---|
+| `config.yaml` | Experiment configuration and defaults. |
+| `run.sh` | Convenience launcher for this experiment. |
+| `README.md` | This short user-facing guide. |
+
+## Run
+
+From the repository root:
 
 ```bash
-./run.sh
+sh experiments/paper_eval_v1/E20_incremental_label_growth/run.sh
 ```
+
+Or call the shared runner directly:
+
+```bash
+python scripts/paper_eval_v1/run_experiment.py --config experiments/paper_eval_v1/E20_incremental_label_growth/config.yaml --dry-run --sample-per-source 80 --max-sources 6
+```
+
+For full-suite commands, see `experiments/paper_eval_v1/README.md` and `docs/REPRODUCIBILITY.md`.

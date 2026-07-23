@@ -1,81 +1,69 @@
-# paper_eval_v1 Experiments
+# Paper Evaluation V1
 
-该目录为 E0-E12 的独立实验入口，每个子目录包含：
+This directory contains the main mmRAG2 experiment suite. Each experiment asks one project-level question about the RAG pipeline rather than only running an isolated script.
 
-1. `config.yaml`
-2. `run.sh`
-3. `README.md`
+## How to read this suite
 
-统一轻量约束（适配单卡 4090 24G，且不预下载大模型）：
+```text
+E0          data traceability and usability
+E1-E4       query filtering, source routing, and risk control
+E5-E6       cross-domain and cross-modal stress tests
+E7-E10      retrieval, generation, and end-to-end RAG behavior
+E11-E12     evaluator reliability and error analysis
+E17-E20     candidate-conditioned open-world routing
+```
 
-1. 默认 `dry_run: true`
-2. 默认 `sample_per_source: 80`
-3. 默认 `max_sources: 6`
-4. 默认仅启用可本地快速运行的轻量基线
+Every experiment directory contains:
 
-批量 smoke test：
+1. `config.yaml` — reproducible parameters.
+2. `run.sh` — convenient entry point.
+3. `README.md` — short purpose and command reference.
+
+## Quick smoke test
 
 ```bash
 sh scripts/paper_eval_v1/smoke_test_all.sh
 ```
 
-正式全量运行（非 dry-run，默认 42/43/44 三种子）：
+## Full V1 run
 
 ```bash
 sh scripts/paper_eval_v1/preflight_check.sh
-sh scripts/paper_eval_v1/run_full_all.sh
+SEEDS="42 43 44" SAMPLE_PER_SOURCE=250 MAX_SOURCES=0 \
+  sh scripts/paper_eval_v1/run_full_all.sh outputs/paper_eval_v1_full
 ```
 
-可选：指定输出目录、只跑部分 seed：
+## Small debug run
 
 ```bash
-SEEDS="42" sh scripts/paper_eval_v1/run_full_all.sh outputs/paper_eval_v1_full
+SEEDS="42" SAMPLE_PER_SOURCE=80 MAX_SOURCES=6 \
+  sh scripts/paper_eval_v1/run_full_all.sh outputs/paper_eval_v1_debug
 ```
 
-入口完整性检查：
-
-```bash
-for d in experiments/paper_eval_v1/E*; do
-  [ -d "$d" ] || continue
-  base=$(basename "$d")
-  ok=1
-  [ -f "$d/config.yaml" ] || ok=0
-  [ -f "$d/run.sh" ] || ok=0
-  [ -f "$d/README.md" ] || ok=0
-  [ -x "$d/run.sh" ] || ok=0
-  if [ $ok -eq 1 ]; then
-    echo "PASS $base"
-  else
-    echo "FAIL $base"
-  fi
-done
-```
-
-实验目录与ID映射：
-
-1. `E0_data_audit` -> `E0`
-2. `E1_stage1_routing_effectiveness` -> `E1`
-3. `E2_stage2_context_independence` -> `E2`
-4. `E3_router_benchmark` -> `E3`
-5. `E4_hierarchical_risk_coverage` -> `E4`
-6. `E5_cross_domain_mixed_routing` -> `E5`
-7. `E6_cross_modal_mixed_routing` -> `E6`
-8. `E7_retriever_benchmark` -> `E7`
-9. `E8_generator_benchmark` -> `E8`
-10. `E9_rag_matrix` -> `E9`
-11. `E10_adaptive_rag` -> `E10`
-12. `E11_evaluator_study` -> `E11`
-13. `E12_error_analysis` -> `E12`
-
-开放式路由实验包（2026-05-13，candidate-conditioned open-world）：
-
-1. `E17_open_candidate_routing`
-2. `E18_unseen_generalization`
-3. `E19_open_reject_risk`
-4. `E20_incremental_label_growth`
-
-批量入口：
+## Open-world routing run
 
 ```bash
 sh scripts/paper_eval_v1/run_open_world_all.sh
 ```
+
+## Experiment map
+
+| ID | Directory | Question |
+|---|---|---|
+| E0 | `E0_data_audit` | Are selected records traceable and usable? |
+| E1 | `E1_stage1_routing_effectiveness` | Does stage-1 filtering improve source routing? |
+| E2 | `E2_stage2_context_independence` | Does stage-2 filtering keep standalone questions? |
+| E3 | `E3_router_benchmark` | Which routers are strongest under closed labels? |
+| E4 | `E4_hierarchical_risk_coverage` | Can routing risk be controlled by abstention or hierarchy? |
+| E5 | `E5_cross_domain_mixed_routing` | What breaks when domains are mixed? |
+| E6 | `E6_cross_modal_mixed_routing` | What breaks when modalities are mixed? |
+| E7 | `E7_retriever_benchmark` | Which retrievers find usable evidence? |
+| E8 | `E8_generator_benchmark` | How do generators behave given evidence? |
+| E9 | `E9_rag_matrix` | Which retriever/generator combinations work best? |
+| E10 | `E10_adaptive_rag` | Can adaptive strategies improve pipeline behavior? |
+| E11 | `E11_evaluator_study` | How reliable are automatic evaluators? |
+| E12 | `E12_error_analysis` | What error types dominate? |
+| E17 | `E17_open_candidate_routing` | Can routers choose among candidate labels at inference time? |
+| E18 | `E18_unseen_generalization` | Can routers generalize to unseen sources? |
+| E19 | `E19_open_reject_risk` | Can routers reject unsuitable candidates? |
+| E20 | `E20_incremental_label_growth` | How does routing change as the label space grows? |
