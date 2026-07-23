@@ -1,141 +1,79 @@
-# 数据集盘点与访问
+# Dataset Inventory
 
-## 1. 文档目标
+This page explains the dataset side of mmRAG2 in user-facing terms: what kinds of sources are registered, which ones are ready for benchmark use, and how they should be interpreted.
 
-这份文档统一整理当前数据集盘点、完整性、模态、访问方式和待补齐情况。
+## Purpose
 
-它替代之前分散的：
+mmRAG2 evaluates whether a RAG system can route a query to the right knowledge source before retrieval and answer generation. The dataset inventory therefore tracks more than “downloaded or not downloaded”: it tracks domain, modality, local access mode, boundary readiness, and suitability for query selection.
 
-- 下载完整性修复手册
-- 多模态调用手册
-- 统一访问说明
-- 临时待办清单
+## Dataset groups
 
-## 2. 当前总体结论
+| Group | Role in the benchmark | Examples |
+|---|---|---|
+| Wiki / open-domain | General-domain routing and retrieval baseline sources. | `natural_questions`, `wikitablequestions`, `lc_quad_2`, `qald_9_plus` |
+| Science / biomedical | Domain-specific scientific evidence and paper-like QA. | `bioasq`, `scifact`, `scirgen_geo`, `scidqa`, `chemlit_qa` |
+| Finance | Financial reports, structured facts, charts, and PDF-style evidence. | `omnieval`, `finragbench_v`, `fintextqa` |
+| Legal | Legal statutes, cases, bar-exam style questions, and domain QA. | `open_australian_legal_qa`, `barexam_qa`, `housing_qa`, `lexrag`, `legalbench_rag` |
+| PDF / multimodal | Document images, charts, tables, scientific PDFs, and mixed media. | `spiqa`, `pdf_mvqa`, `scigraphqa`, `chartqa`, `docvqa`, `dochop_qa`, `mrag_bench` |
 
-当前数据集可以按四类理解：
+## Readiness levels
 
-1. 已完整，且可直接进入统一访问与分析流程
-2. 本地已有数据本体，但仍需标准化或整理
-3. 只有 repo / snapshot / 占位，不等于 benchmark 数据本体
-4. 仍缺失或上游尚未锁定
+| Level | Meaning | How to use it |
+|---|---|---|
+| Ready | Local artifacts are complete enough for unified access and downstream analysis. | Safe for boundary analysis, query filtering, and experiments. |
+| Needs standardization | Data exists locally but still has raw snapshot or dataset-specific structure. | Normalize before including in formal benchmark runs. |
+| Placeholder / snapshot only | A repository, pointer, or marker exists, but not a usable benchmark payload. | Do not count as usable evidence until completed. |
+| Missing / restricted | Data requires upstream permission, manual access, or final source locking. | Track separately and avoid redistribution. |
 
-## 3. 模态视角下的当前划分
+## Modalities
 
-### 3.1 纯文本或文本主导
+### Text-first sources
 
-这类数据集是当前 query-routing 主线的主要推进对象。
+Text-first datasets currently form the most stable routeability and RAG evaluation backbone. They are easiest to normalize and easiest to compare across retrievers and generators.
 
-### 3.2 表格或表文混合
+### Tables and table-text sources
 
-这类数据集中，部分已经可以进入边界与 query 收缩主流程，典型如：
+Table-aware datasets such as `wikitablequestions`, `scidqa`, and `dochop_qa` are important because they test whether content boundaries survive when evidence is structured rather than plain prose.
 
-- `wikitablequestions`
-- `scidqa`
-- `dochop_qa`
+### Visual and PDF sources
 
-### 3.3 视觉或图文混合
+Visual, chart, document-image, and PDF datasets require additional handling for image extraction, page-level evidence, and modality-specific prompts. See `VISUAL_AND_GRAPH_BOUNDARY_PLAN.md` for the integration strategy.
 
-这类数据集需要进一步分层处理，详见：
+### Graph-oriented sources
 
-- [VISUAL_AND_GRAPH_BOUNDARY_PLAN.md](VISUAL_AND_GRAPH_BOUNDARY_PLAN.md)
+Graph-style QA sources are tracked separately because their evidence may require graph dumps, entity/relation normalization, or query-to-graph mapping rather than only text retrieval.
 
-### 3.4 图谱数据集
+## Unified access layer
 
-图谱数据集当前重点是：
+The data package and CLI provide a common way to:
 
-- 统一标准化
-- 确认是否需要 graph dump 作为交付支撑
+- inspect registered datasets;
+- audit local availability;
+- read manifests;
+- preview samples;
+- distinguish complete artifacts from placeholders;
+- support downstream boundary analysis and query filtering without duplicating dataset-specific loaders.
 
-## 4. 完整性分级
+Start with:
 
-### 4.1 已完整且可直接使用
+```bash
+python3 scripts/mmrag_data.py doctor
+python3 scripts/mmrag_data.py list
+python3 scripts/mmrag_data.py audit
+```
 
-代表性结论：
+## Practical interpretation
 
-- SPIQA 附件已补齐
-- FinRAGBench-V 附件已补齐
-- 多个主线数据集已可通过统一接口访问
+When reading local data status, keep these distinctions clear:
 
-### 4.2 已有数据本体，但仍需标准化整理
+1. A Git repository is not the same as a benchmark-ready dataset.
+2. A local directory is not proof of completeness.
+3. A raw snapshot may still require schema normalization.
+4. Gated or manual datasets must not be redistributed without permission.
+5. Formal experiments should prefer sources with stable local access, clear boundaries, and reproducible sample extraction.
 
-这类数据集的问题通常不是“没下载”，而是：
+## Recommended next steps
 
-- 还没有整理成统一 benchmark payload
-- 仍保留为原始 snapshot 或原始包形态
-
-### 4.3 仅有 repo 或 placeholder
-
-这类集合当前不能直接视为 benchmark 数据本体。
-
-### 4.4 仍缺失或未锁定
-
-当前仍需要继续处理的代表性集合包括：
-
-- `FinTextQA`
-- `LegalBench-RAG`
-- `PDF-MVQA`
-- `ChemLit-QA`
-- `LexRAG`
-
-## 5. 统一访问能力
-
-当前已经形成的统一访问能力包括：
-
-- 读取审计信息
-- 读取结构化样本
-- 处理原始文件包
-- 按索引访问
-- 顺序访问
-- 获取原始结构
-
-统一访问的价值在于：
-
-- 让上层边界分析和 query 筛选尽量不依赖每个数据集的特殊读取逻辑
-
-## 6. 多模态数据集当前调用口径
-
-当前多模态数据集大致分为几类：
-
-1. 图像字节内嵌在结构化样本中
-2. 表格/文本作为结构化字段直接保存在样本中
-3. parquet snapshot
-4. `json + zip` 的图文 bundle
-5. `queries + qrels + archive member` 的检索式组织
-
-这部分已经足够支撑：
-
-- 统一抽样
-- 边界观察
-- 后续按模态细分的接入策略
-
-## 7. 当前待补齐事项
-
-当前仍应继续追踪：
-
-- 上游仍是 placeholder 的集合
-- 本地只有 repo、没有 benchmark payload 的集合
-- 需要补齐附件或原始文件的集合
-
-## 8. 推荐的下游接入策略
-
-### 8.1 现在就可进入主线
-
-- 文本主导集合
-- 已完整的表格与表文混合集合
-
-### 8.2 先做整理，再进入主线
-
-- 原始 snapshot 仍未统一标准化的集合
-
-### 8.3 先补数据，再讨论边界
-
-- placeholder / missing 集合
-
-## 9. 当前结论
-
-现在的数据侧已经具备支撑主线工作的条件，但仍要明确：
-
-- “有 repo”不等于“有 benchmark 数据本体”
-- “本地有文件”不等于“已经整理到统一可用形态”
-- 后续 query 与边界主线，应优先使用已完整且可统一访问的数据集
+- Use ready text-first and table-text sources for the current main benchmark.
+- Standardize raw snapshots before adding them to formal experiments.
+- Keep restricted or missing sources visible in the registry, but exclude them from publishable artifacts until access and licensing are clear.

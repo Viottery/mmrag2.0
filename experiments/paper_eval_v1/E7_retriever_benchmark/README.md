@@ -1,15 +1,29 @@
-# E7_retriever_benchmark
+# E7 Retriever Benchmark
 
-目标：检索器横向评测
+## Purpose
 
-## 运行（默认小规模 dry-run）
+Compares retrievers by their ability to find usable evidence.
+
+## Files
+
+| File | Role |
+|---|---|
+| `config.yaml` | Experiment configuration and defaults. |
+| `run.sh` | Convenience launcher for this experiment. |
+| `README.md` | This short user-facing guide. |
+
+## Run
+
+From the repository root:
 
 ```bash
-./run.sh
+sh experiments/paper_eval_v1/E7_retriever_benchmark/run.sh
 ```
 
-## 直接命令
+Or call the shared runner directly:
 
 ```bash
 python scripts/paper_eval_v1/run_experiment.py --config experiments/paper_eval_v1/E7_retriever_benchmark/config.yaml --dry-run --sample-per-source 80 --max-sources 6
 ```
+
+For full-suite commands, see `experiments/paper_eval_v1/README.md` and `docs/REPRODUCIBILITY.md`.

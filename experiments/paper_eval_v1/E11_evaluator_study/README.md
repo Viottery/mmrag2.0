@@ -1,15 +1,29 @@
-# E11_evaluator_study
+# E11 Evaluator Study
 
-目标：评测方法调研（evaluation-of-evaluators）
+## Purpose
 
-## 运行（默认小规模 dry-run）
+Compares automatic evaluation signals and judge behavior.
+
+## Files
+
+| File | Role |
+|---|---|
+| `config.yaml` | Experiment configuration and defaults. |
+| `run.sh` | Convenience launcher for this experiment. |
+| `README.md` | This short user-facing guide. |
+
+## Run
+
+From the repository root:
 
 ```bash
-./run.sh
+sh experiments/paper_eval_v1/E11_evaluator_study/run.sh
 ```
 
-## 直接命令
+Or call the shared runner directly:
 
 ```bash
 python scripts/paper_eval_v1/run_experiment.py --config experiments/paper_eval_v1/E11_evaluator_study/config.yaml --dry-run --sample-per-source 80 --max-sources 6
 ```
+
+For full-suite commands, see `experiments/paper_eval_v1/README.md` and `docs/REPRODUCIBILITY.md`.
